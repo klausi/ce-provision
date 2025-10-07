@@ -54,7 +54,7 @@ As we stated already, you can completely disregard the consolidated login page i
 
 If you use the above, clearly `path/to/your/includes` needs to match the `saml_include_path` variable in this role.
 
-To make use of the [LinOTP2](https://linotp.org/) integration supported here, see our SimpleSAMLphp module on GitHub: https://github.com/codeenigma/ce2fa
+To make use of the [LinOTP2](https://linotp.org/) integration supported here, see our SimpleSAMLphp module on GitLab: https://gitlab.com/code-enigma/ce2fa
 
 If you intend to use LDAP groups for the groups variables you will need to configure the `ldap` module for SimpleSAMLphp correctly, specifically the `ldap:AttributeAddUsersGroups` filter which is documented here: https://simplesamlphp.org/docs/stable/ldap:ldap#section_3
 

@@ -8,7 +8,7 @@ When triggered from a deployment tool, the stack will clone the codebase and "pl
 <!--TOC-->
 ## [Install](install/README.md)
 You can install either:
-- through [ce-provision](https://github.com/codeenigma/ce-provision)
+- through [ce-provision](https://gitlab.com/code-enigma/ce-provision)
 - manually by running a local playbook
 - with Docker (soon)
 
@@ -28,9 +28,3 @@ Ansible roles and group of roles that constitute the deploy stack.
 
 ### [Documentation](contribute/README.md#documentation)
 <!--ENDTOC-->
-
-<a href="https://github.com/codeenigma/ce-provision/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=codeenigma/ce-provision" />
-</a>
-
-Made with [contrib.rocks](https://contrib.rocks).
