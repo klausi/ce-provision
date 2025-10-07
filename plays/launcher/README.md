@@ -1,5 +1,5 @@
 # Base playbook to configure a new target server
-This playbook configures a new target server, and should just work if you have followed the installation and configuration instructions [in our GitHub wiki](https://github.com/codeenigma/ce-provision/wiki/Installation). It will add the server to `hosts` in your config repository and install Ansible dependencies and the controller user on the target host. Once this is done you can orchestrate its future configuration with ce-provision.
+This playbook configures a new target server, and should just work if you have followed the installation and configuration instructions [in our GitLab wiki](https://gitlab.com/code-enigma/ce-provision/-/wikis/Installation). It will add the server to `hosts` in your config repository and install Ansible dependencies and the controller user on the target host. Once this is done you can orchestrate its future configuration with ce-provision.
 
 ## Prerequisites
 * You have followed the official installation instructions for your controller

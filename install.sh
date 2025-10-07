@@ -13,7 +13,7 @@ usage(){
   /usr/bin/echo 'Available options:'
   /usr/bin/echo '--version: ce-provision version to use (default: 2.x)'
   /usr/bin/echo '--user: Ansible controller user (default: controller)'
-  /usr/bin/echo '--config: Git URL to your ce-provision Ansible config repository (default: https://github.com/codeenigma/ce-provision-config-example.git)'
+  /usr/bin/echo '--config: Git URL to your ce-provision Ansible config repository (default: https://gitlab.com/code-enigma/ce-provision-config-example.git/)'
   /usr/bin/echo '--config-branch: branch of your Ansible config repository to use (default: 2.x)'
   /usr/bin/echo '--hostname: the server hostname to set (default: depends on system or provider)'
   /usr/bin/echo '--no-firewall: skip installing iptables with ports 22, 80 and 443 open'
@@ -81,7 +81,7 @@ parse_options(){
 # Set default variables.
 VERSION="2.x"
 CONTROLLER_USER="controller"
-CONFIG_REPO="https://github.com/codeenigma/ce-provision-config-example.git"
+CONFIG_REPO="https://gitlab.com/code-enigma/ce-provision-config-example.git"
 CONFIG_REPO_BRANCH="2.x"
 GITLAB_URL="no"
 LE_SUPPORT="no"
@@ -162,7 +162,7 @@ fi
 /usr/bin/echo "Install ce-provision."
 /usr/bin/echo "-------------------------------------------------"
 if [ ! -d "/home/$CONTROLLER_USER/ce-provision" ]; then
-  /usr/bin/su - "$CONTROLLER_USER" -c "git clone --branch $VERSION https://github.com/codeenigma/ce-provision.git /home/$CONTROLLER_USER/ce-provision"
+  /usr/bin/su - "$CONTROLLER_USER" -c "git clone --branch $VERSION https://gitlab.com/code-enigma/ce-provision.git /home/$CONTROLLER_USER/ce-provision"
   /usr/bin/su - "$CONTROLLER_USER" -c "git clone --branch $CONFIG_REPO_BRANCH $CONFIG_REPO /home/$CONTROLLER_USER/ce-provision/config"
   /usr/bin/su - "$CONTROLLER_USER" -c "/usr/bin/ln -s /home/$CONTROLLER_USER/ce-provision/config/ansible.cfg /home/$CONTROLLER_USER/ce-provision/ansible.cfg"
 else
@@ -221,7 +221,7 @@ ce_provision:
   ssh_key_bits: "521"
   ssh_key_type: ed25519
   public_key_name: id_ed25519.pub
-  own_repository: "https://github.com/codeenigma/ce-provision.git"
+  own_repository: "https://gitlab.com/code-enigma/ce-provision.git"
   own_repository_branch: "${VERSION}"
   own_repository_skip_checkout: false
   local_dir: "/home/${CONTROLLER_USER}/ce-provision"

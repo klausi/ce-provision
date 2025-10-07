@@ -78,7 +78,7 @@
 
 - name: Ensure provision scripts are presents.
   ansible.builtin.git:
-    repo: "{{ ce_provision.own_repository | default('https://github.com/codeenigma/ce-provision.git') }}"
+    repo: "{{ ce_provision.own_repository | default('https://gitlab.com/code-enigma/ce-provision.git') }}"
     dest: "{{ ce_provision.local_dir }}"
     version: "{{ ce_provision.own_repository_branch | default('main') }}"
     update: true
