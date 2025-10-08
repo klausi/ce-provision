@@ -11,7 +11,7 @@
 
 - name: Get functions.
   ansible.builtin.include_tasks: get_functions.yml
-  loop: "{{ aws_management.functions }}"
+  loop: "{{ aws_management.function_list }}"
   loop_control:
     loop_var: function_name
-  when: aws_management.functions is defined and aws_management.functions | length > 0
+  when: aws_management.function_list is defined and aws_management.function_list | length > 0
