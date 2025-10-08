@@ -1,0 +1,47 @@
+- name: "Create a role and attach policies for event {{ _requirements.name }}."
+  ansible.builtin.include_role:
+    name: aws/aws_iam_role
+  vars:
+    aws_iam_role:
+      name: "{{ _requirements.name }}_event"
+      source: "{{ _requirements.name }}"
+      aws_profile: "{{ _aws_profile }}"
+      inline_policies:
+        name: "{{ _requirements.name }}_event"
+        resource: "arn:aws:lambda:{{ _aws_region }}:{{ _acc_id }}:function:{{ _requirements.name }}"
+        action:
+          - "lambda:InvokeFunction"
+      policy_document: "{{ lookup('template', 'event_document_policy.json.j2') }}"
+
+# Event pattern can be templated, update _requirements.waiting_for to _requirements.type
+- name: "Create EventBridge {{ _requirements.name }}."
+  amazon.aws.cloudwatchevent_rule:
+    name: "{{ _requirements.name }}"
+    description: "{{ _requirements.description }}"
+    state: present
+    region: "{{ _aws_region }}"
+    role_arn: "arn:aws:iam::{{ _acc_id }}:role/{{ _requirements.name }}_event"
+    event_pattern: >-
+      {{ _requirements.event_pattern | default(
+        {
+          "source": ["aws.backup"],
+          "detail-type": ["Restore Job State Change"],
+          "detail": {
+            "resourceType": [ _requirements.type ],
+            "status": ["COMPLETED"]
+          }
+        } | to_json
+      ) }}
+    targets:
+      - id: "{{ _requirements.name }}"
+        arn: "arn:aws:lambda:{{ _aws_region }}:{{ _acc_id }}:function:{{ _requirements.name }}"
+
+- name: Update Lambda policies.
+  amazon.aws.lambda_policy:
+    state: present
+    function_name: "{{ _requirements.name }}"
+    statement_id: "{{ _requirements.name }}"
+    action: lambda:InvokeFunction
+    principal: events.amazonaws.com
+    source_arn:  "arn:aws:events:{{ _aws_region }}:{{ _acc_id }}:rule/{{ _requirements.name }}"
+    region: "{{ _aws_region }}"
