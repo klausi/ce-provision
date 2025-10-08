@@ -46,7 +46,7 @@
 
 - name: Ensure deploy scripts are presents.
   ansible.builtin.git:
-    repo: "{{ ce_deploy.own_repository | default('https://github.com/codeenigma/ce-deploy.git') }}"
+    repo: "{{ ce_deploy.own_repository | default('https://gitlab.com/code-enigma/ce-deploy.git') }}"
     dest: "{{ ce_deploy.local_dir }}"
     version: "{{ ce_deploy.own_repository_branch | default('main') }}"
     update: true
