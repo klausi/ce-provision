@@ -1,4 +1,9 @@
 ---
+- name: Fail if no public key is defined.
+  ansible.builtin.fail:
+    msg: "You have not defined a public key for the controller user, please set the aws_ec2_with_eip.pubkey variable to continue."
+  when: aws_ec2_with_eip.pubkey|length == 0
+
 - name: Gather IAM role info.
   amazon.aws.iam_role_info:
     profile: "{{ aws_ec2_with_eip.aws_profile }}"
