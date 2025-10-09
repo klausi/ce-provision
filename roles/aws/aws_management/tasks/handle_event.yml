@@ -22,12 +22,12 @@
     region: "{{ _aws_region }}"
     role_arn: "arn:aws:iam::{{ _acc_id }}:role/{{ _requirements.name }}_event"
     event_pattern: >-
-      {{ _requirements.event_pattern | default(
+      {{ _requirements.event.event_pattern | default(
         {
           "source": ["aws.backup"],
           "detail-type": ["Restore Job State Change"],
           "detail": {
-            "resourceType": [ _requirements.type ],
+            "resourceType": [ _requirements.event.type ],
             "status": ["COMPLETED"]
           }
         } | to_json
