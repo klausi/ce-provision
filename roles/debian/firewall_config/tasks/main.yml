@@ -104,3 +104,12 @@
 - name: Apply firewall rules.
   ansible.builtin.import_role:
     name: geerlingguy.firewall
+
+- name: Add docker restart line to script.
+  ansible.builtin.blockinfile:
+    path: /etc/firewall.bash
+    prepend_newline: true
+    block: |
+      # Restart docker
+      service docker restart
+  when: firewall_config.restart_docker

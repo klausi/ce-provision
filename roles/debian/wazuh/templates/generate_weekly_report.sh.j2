@@ -21,6 +21,8 @@ log_message "Starting weekly report generation"
   -u "{{ wazuh.mitre_report.visualization_url }}" \
   -a basic \
   -c "$USERNAME:$PASSWORD" \
+  --selfsignedcerts true \
+  -f pdf \
   -n "$REPORT_NAME" \
   -e smtp \
   -s "{{ wazuh.mitre_report.e_mail_from }}" \

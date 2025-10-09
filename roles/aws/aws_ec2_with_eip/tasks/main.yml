@@ -1,4 +1,9 @@
 ---
+- name: Fail if no public key is defined.
+  ansible.builtin.fail:
+    msg: "You have not defined a public key for the controller user, please set the aws_ec2_with_eip.pubkey variable to continue."
+  when: aws_ec2_with_eip.pubkey|length == 0
+
 - name: Gather IAM role info.
   amazon.aws.iam_role_info:
     profile: "{{ aws_ec2_with_eip.aws_profile }}"
@@ -16,6 +21,10 @@
     _aws_hostname: "{{ item }}"
   with_inventory_hostnames:
     - "_{{ aws_ec2_with_eip.hostname|regex_replace('-', '_') }}"
+
+- name: Check the hostname.
+  ansible.builtin.debug:
+    msg: "Ansible hostname set to: {{ _aws_hostname }}"
 
 # Subnet ID is stored in ce-provision's data directory
 - name: Ensure server data directory exists.
@@ -105,7 +114,7 @@
     msg: "No AMI found using the provided filters, exiting!"
   when: _aws_ec2_with_eip_ami_images.images | length == 0
 
-# Do not create an instance if _aws_hostname is not an EC2 generated address unless `force: true`
+# Create an instance if _aws_hostname is set (it cannot be unless there is an EC2 generated address in a tagged hostgroup) unless `force: true`
 - name: Create new EC2 instance.
   amazon.aws.ec2_instance:
     profile: "{{ aws_ec2_with_eip.aws_profile }}"
