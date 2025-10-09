@@ -133,7 +133,9 @@
   ansible.builtin.service:
     name: nslcd
     state: restarted
-  when: _nslcd_service_check is defined
+  when:
+    - _nslcd_service_check.status is defined
+    - _nslcd_service_check.status.LoadState == "loaded"
 
 - name: Check if nscd service exists.
   ansible.builtin.systemd:
@@ -146,7 +148,9 @@
   ansible.builtin.service:
     name: nscd
     state: restarted
-  when: _nscd_service_check is defined
+  when:
+    - _nslcd_service_check.status is defined
+    - _nslcd_service_check.status.LoadState == "loaded"
 
 - name: Restart SSH service.
   ansible.builtin.service:
