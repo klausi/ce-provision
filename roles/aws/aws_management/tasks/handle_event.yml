@@ -14,6 +14,7 @@
       policy_document: "{{ lookup('template', 'event_document_policy.json.j2') }}"
 
 # Event pattern can be templated, update _requirements.waiting_for to _requirements.type
+# Event pattern can target certain arn like we have for Aurora testing
 - name: "Create EventBridge {{ _requirements.name }}."
   amazon.aws.cloudwatchevent_rule:
     name: "{{ _requirements.name }}"
