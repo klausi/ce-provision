@@ -9,10 +9,10 @@ The main prerequesites are obviously Ansible and git. Depending on how you setup
 You will also need a local user to install locally, by convention we'll name it `controller`, but you can override that.
 
 ### Installation
-Download [the `install.sh` file](https://raw.githubusercontent.com/codeenigma/ce-provision/devel-2.x/install.sh) on to the target server and make it executable, then run it - for example:
+Download [the `install.sh` file](https://gitlab.com/code-enigma/ce-provision/-/raw/2.x/install.sh) on to the target server and make it executable, then run it - for example:
 
 ```sh
-curl -LO https://raw.githubusercontent.com/codeenigma/ce-provision/devel-2.x/install.sh
+curl -LO https://gitlab.com/code-enigma/ce-provision/-/raw/2.x/install.sh
 chmod +x ./install.sh
 sudo ./install.sh -h # for usage information
 # Default installation (ce-provision only)
