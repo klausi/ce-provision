@@ -567,7 +567,7 @@ html_errors = {{ php.cli.html_errors }}
 ; Example:
 ;error_log = php_errors.log
 ; Log errors to syslog (Event Log on Windows).
-error_log = {{ php.cli.error_log }}
+error_log = /var/log/php{{ version }}-error.log
 
 ;windows.show_crt_warning
 ; Default value: 0

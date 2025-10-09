@@ -16,7 +16,6 @@ php:
     display_errors: "{% if _env_type == 'prod' %}Off{% else %}On{% endif %}"
     display_startup_errors: "{% if _env_type == 'prod' %}Off{% else %}On{% endif %}"
     html_errors: "{% if _env_type == 'prod' %}Off{% else %}On{% endif %}"
-    error_log: "/var/log/php{{ version }}-error.log"
     engine: "On"
     short_open_tag: "Off"
     max_execution_time: 120
