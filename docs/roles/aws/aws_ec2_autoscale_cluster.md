@@ -1,7 +1,7 @@
 # Autoscale cluster
 Supports either AWS EC2 Autoscaling Groups (ASGs) or AWS ECS clusters. Note, this role only deals with setting up the config and surrounding services, it does not handle any deployment of code or containers. If you want to use Code Enigma complementary tools, see these two roles in our `ce-deploy` project:
-* https://github.com/codeenigma/ce-deploy/tree/1.x/roles/deploy_container (ECS)
-* https://github.com/codeenigma/ce-deploy/tree/1.x/roles/deploy_code (EC2)
+* https://gitlab.com/code-enigma/ce-deploy/-/tree/1.x/roles/deploy_container (ECS)
+* https://gitlab.com/code-enigma/ce-deploy/-/tree/1.x/roles/deploy_code (EC2)
 
 Note also that the `deploy_code` role needs to be used in tandem with this `ce-provision` role, which ensures there is a `cloud-init` script in place to install the code in the event of an instance replacement:
 * https://gitlab.com/code-enigma/ce-provision/-/tree/2.x/roles/debian/mount_sync
