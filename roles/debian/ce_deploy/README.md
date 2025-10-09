@@ -26,7 +26,7 @@ ce_deploy:
   ssh_key_type: ed25519 # set to rsa to create an RSA key or ecdsa to create an ECDSA key
   public_key_name: id_ed25519.pub # this might be id_rsa.pub for RSA keys or id_ecdsa.pub for ECDSA keys, existing users may have a key of a different name
   username: "{{ _ce_deploy.username }}"
-  own_repository: "https://github.com/codeenigma/ce-deploy.git"
+  own_repository: "https://gitlab.com/code-enigma/ce-deploy.git"
   own_repository_branch: "master"
   config_repository: ""
   config_repository_branch: "master"
