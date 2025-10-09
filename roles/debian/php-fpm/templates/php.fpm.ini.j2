@@ -567,7 +567,7 @@ html_errors = {{ php.fpm.html_errors }}
 ; Example:
 ;error_log = php_errors.log
 ; Log errors to syslog (Event Log on Windows).
-error_log = /var/log/php/cli-error.log
+error_log = {{ php.fpm.error_log }}
 
 ;windows.show_crt_warning
 ; Default value: 0
