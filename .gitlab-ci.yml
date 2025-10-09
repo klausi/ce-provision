@@ -15,7 +15,7 @@ ansible-lint:
   script:
     - ansible-lint --show-relpath roles
   rules:
-    - if: $CI_COMMIT_BRANCH != "$CI_DEFAULT_BRANCH"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_PIPELINE_SOURCE == "schedule"
       when: never
 
@@ -25,7 +25,7 @@ yamllint:
   script:
     - yamllint roles
   rules:
-    - if: $CI_COMMIT_BRANCH != "$CI_DEFAULT_BRANCH"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_PIPELINE_SOURCE == "schedule"
       when: never
 
