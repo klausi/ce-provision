@@ -16,6 +16,10 @@
     file: /tmp/funct/requirements.yml
     name: _requirements
 
+- name: print _requirements var.
+  ansible.builtin.debug:
+    msg: "{{ _requirements }}"
+
 - name: Find all .j2 template files.
   ansible.builtin.find:
     paths: "/tmp/funct"
