@@ -7,6 +7,10 @@
   become: true
   become_user: "{{ ce_provision.username }}"
 
+- name: Build fresh _requirements per item.
+  ansible.builtin.set_fact:
+    _requirements: {}
+
 - name: Include the vars from requirements.yml file.
   ansible.builtin.include_vars:
     file: /tmp/funct/requirements.yml
