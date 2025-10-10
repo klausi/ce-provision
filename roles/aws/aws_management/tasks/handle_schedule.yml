@@ -20,7 +20,7 @@
     description: "Run validation reporting."
     region: "{{ _aws_region }}"
     role_arn: "arn:aws:iam::{{ _acc_id }}:role/{{ _requirements.name }}_event"
-    schedule_expression: "{{ _requirements.schedule }}"
+    schedule_expression: "{{ _requirements.schedule.expression }}"
     targets:
       - id: "{{ _requirements.name }}"
         arn: "arn:aws:lambda:{{ _aws_region }}:{{ _acc_id }}:function:{{ _requirements.name }}"
