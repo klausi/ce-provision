@@ -59,12 +59,6 @@
   ansible.builtin.include_tasks: handle_event.yml
   when: _requirements.event is defined
 
-- name: Register restore testing plans if function name is validation_report.
-  ansible.builtin.command: >
-    aws backup list-restore-testing-plans --region {{ _aws_region }}
-  register: _testing_plans
-  when: function_name == "validation_report"
-
 - name: Handle Scheduled task.
   ansible.builtin.include_tasks: handle_schedule.yml
   when: _requirements.schedule is defined
