@@ -2,7 +2,7 @@
 set -eu
 if [ -f /run/reboot-required ] && [ ! -f /run/reboot-mail-sent ]; then
   HOST=$(/bin/hostname -f)
-  printf 'A reboot is required on %s\n\nFlag: /run/reboot-required\n\nDesired reboot time: {{ apt_unattended_upgrades.rebootschedule }}\n' "$HOST" \
+  printf 'A reboot is required on %s\n\nFlag: /run/reboot-required\n\nDesired reboot time: {{ apt_unattended_upgrades.rebootschedule }}\n\nIMPORTANT: ONLY REBOOT IF /run/reboot-required STILL EXISTS ON THE HOST\n' "$HOST" \
     | /usr/bin/mail -s "Reboot required on $HOST" -r "{{ apt_unattended_upgrades.rebootnotifymailfrom }}" "{{ apt_unattended_upgrades.rebootnotifymailto }}"
   /usr/bin/touch /run/reboot-mail-sent
 fi
