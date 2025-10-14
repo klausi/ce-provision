@@ -1,0 +1,9 @@
+aws_management:
+  repo_domain: "gitlab.com"
+  repo_group: "functions"
+  function_list:
+    - ec2_test_instance
+    - rds_test_instance
+    - aurora_create_instance
+    - aurora_test_instance
+    - validation_report

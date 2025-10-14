@@ -1,0 +1,17 @@
+- name: Get account ID for ARN.
+  ansible.builtin.command: >-
+    aws sts get-caller-identity
+    --query Account
+    --output text
+  register: _acc_id
+
+- name: Setting previous command output into variable.
+  ansible.builtin.set_fact:
+    _acc_id: "{{ _acc_id.stdout }}"
+
+- name: Get functions.
+  ansible.builtin.include_tasks: get_functions.yml
+  loop: "{{ aws_management.function_list }}"
+  loop_control:
+    loop_var: function_name
+  when: aws_management.function_list is defined and aws_management.function_list | length > 0
