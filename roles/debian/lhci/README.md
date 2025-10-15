@@ -35,7 +35,7 @@ You can enable VNC support for an environment by setting the `lhci.enable_vnc` v
 x11vnc -display :99 &
 ```
 
-Note, this is not protected and should not be enabled in general. See also the ce-deploy CI counterpart: https://github.com/codeenigma/ce-deploy/tree/1.x/roles/lhci_run
+Note, this is not protected and should not be enabled in general. See also the ce-deploy CI counterpart: https://gitlab.com/code-enigma/ce-deploy/-/tree/1.x/roles/tests/tests_lhci
 
 <!--ROLEVARS-->
 ## Default variables

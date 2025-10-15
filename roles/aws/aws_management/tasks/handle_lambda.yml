@@ -29,6 +29,6 @@
       role: "{{ aws_iam_role._result[_requirements.name + '_lambda'] }}"
       runtime: "{{ _requirements.lambda.runtime }}"
       function_file: "/tmp/{{ _requirements.name }}.zip"
-      handler: "{{ _requirements.lambda.main_file }}/{{ _requirements.lambda.main_function }}"
+      handler: "{{ _requirements.lambda.main_file }}.{{ _requirements.lambda.main_function }}"
       tags:
         Name: "{{ _requirements.name }}"

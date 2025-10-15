@@ -52,7 +52,7 @@
     state: present
     runtime: "{{ aws_lambda.runtime }}"
     role: "{{ aws_lambda.role.iam_role.arn }}"
-    handler: "{{ aws_lambda.name }}.{{ aws_lambda.handler }}"
+    handler: "{{ aws_lambda.handler }}"
     tags: "{{ aws_lambda.tags }}"
   register: _aws_lambda_result
 

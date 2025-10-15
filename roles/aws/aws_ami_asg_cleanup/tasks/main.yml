@@ -8,7 +8,7 @@
       - arn:aws:iam::aws:policy/CloudWatchLogsFullAccess
   register: _created_iam_lambda_cleanup_role
 
-# TODO: Use aws_lambda role to create function
+# TODO: Use aws_lambda role to create function, or better to switch to aws_management entirely
 - name: Ensure python script is removed.
   ansible.builtin.file:
     path: "{{ _ce_provision_build_dir }}/clean_up_ami.py"
