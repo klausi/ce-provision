@@ -43,9 +43,23 @@
     mode: '0644'
   register: config_service
 
-- name: Get all hosts from the _util group
+- name: Get target private IPs
+  command: >
+    aws ec2 describe-instances
+    --profile dummy
+    --region eu-west-1
+    --filters "Name=tag:Name,Values={{ fluent_bit.grafana_server_tag_search }}" "Name=instance-state-name,Values=running" "Name=tag:Ansible,Values=managed"
+    --query "Reservations[].Instances[].PrivateIpAddress"
+    --output yaml
+  register: grafana_server_private_ip
+
+- name: Convert to list
+  set_fact:
+    grafana_server_private_ip: "{{ grafana_server_private_ip.stdout | from_yaml }}"
+
+- name: Show parsed list
   debug:
-    msg: "{{ lookup('ansible.builtin.inventory_hostnames', '_util') }}"
+    var: grafana_server_private_ip
 
 - name: Create or update main configuration file.
   ansible.builtin.template:
