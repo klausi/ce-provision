@@ -8,6 +8,12 @@
 - name: Setting previous command output into variable.
   ansible.builtin.set_fact:
     _acc_id: "{{ _acc_id.stdout }}"
+    _api_gate: {}
+    _api_res_list: []
+
+- name: Setup API Gateway prior to function association.
+  ansible.builtin.include_tasks: set_api.yml
+  when: aws_management.api_gateway is defined and aws_management.api_gateway.create
 
 - name: Get functions.
   ansible.builtin.include_tasks: get_functions.yml
@@ -15,3 +21,20 @@
   loop_control:
     loop_var: function_name
   when: aws_management.function_list is defined and aws_management.function_list | length > 0
+
+- name: Deploy API gateway prior to attaching WAF.
+  ansible.builtin.command: >-
+    aws apigateway create-deployment
+    --rest-api-id "{{ _api_gate.id }}"
+    --stage-name "prod"
+    --region "{{ _aws_region }}"
+  when: aws_management.api_gateway is defined and aws_management.api_gateway.create
+
+- name: Add API gateway to waf.
+  community.aws.wafv2_resources:
+    name: "{{ _aws_profile }}_admin_tools"
+    scope: REGIONAL
+    state: present
+    region: "{{ _aws_region }}"
+    arn: "arn:aws:apigateway:{{ _aws_region }}::/restapis/{{ _api_gate.id }}/stages/prod"
+  when: aws_management.api_gateway is defined and aws_management.api_gateway.create
