@@ -3,12 +3,12 @@
   block:
     - name: Get the repository key.
       ansible.builtin.get_url:
-        url: "{{ fluent_bit_repo_key_url }}"
-        dest: "{{ fluent_bit_key_location }}"
+        url: "{{ fluent_bit.repo_key_url }}"
+        dest: "{{ fluent_bit.key_location }}"
 
     - name: Set apt source.
       ansible.builtin.apt_repository:
-        repo: "{{ fluent_bit_apt_source }}"
+        repo: "{{ fluent_bit.apt_source }}"
         state: present
 
 - name: Install Fluent-bit.
