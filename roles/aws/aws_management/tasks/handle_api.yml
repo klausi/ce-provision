@@ -52,10 +52,10 @@
     --http-method "{{ _requirements.api.method }}"
     --type AWS
     --content-handling CONVERT_TO_TEXT
-    --integration-http-method {{ 'GET' if _requirements.resource == 's3' else 'POST' }}
+    --integration-http-method {{ 'GET' if _requirements.api.target_resource == 's3' else 'POST' }}
     --uri "{{ _target_arn }}"
     --region {{ _aws_region }}
-    {{ '--credentials "arn:aws:iam::' + _acc_id + ':role/api_get_s3"' if _requirements.resource == 's3' else '' }}
+    {{ '--credentials "arn:aws:iam::' + _acc_id + ':role/api_get_s3"' if _requirements.api.target_resource == 's3' else '' }}
   when: _requirements.api.url_params is not defined or _requirements.api.url_params | length == 0
 
 - name: Generate URL parameters string
