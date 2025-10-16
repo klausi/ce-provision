@@ -19,7 +19,7 @@
 - name: Get list of configuration files that come with the pacakge installation.
   ansible.builtin.find:
     path: /etc/fluent-bit
-    patterns: .*conf
+    patterns: *.conf
   register: conf
 
 - name: Remove configuration files that come with the package installation.
