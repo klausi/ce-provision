@@ -43,6 +43,10 @@
     mode: '0644'
   register: config_service
 
+- name: Get all hosts from the _util group
+  debug:
+    msg: "{{ lookup('ansible.builtin.inventory_hostnames', '_util') }}"
+
 - name: Create or update main configuration file.
   ansible.builtin.template:
     src: fluent-bit.config.yml.j2
