@@ -51,8 +51,9 @@
     --filters "Name=tag:Name,Values={{ fluent_bit.grafana_server_tag_search }}" "Name=instance-state-name,Values=running" "Name=tag:Ansible,Values=managed"
     --query "Reservations[].Instances[].PrivateIpAddress"
     --output yaml
-  register: grafana_server_private_ip
   delegate_to: localhost
+  become_user: "{{ _ce_provision_username }}"
+  register: grafana_server_private_ip
 
 - name: Convert to list.
   set_fact:
