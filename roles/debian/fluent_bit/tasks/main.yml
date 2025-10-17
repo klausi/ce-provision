@@ -43,6 +43,37 @@
     mode: '0644'
   register: config_service
 
+- name: Get Grafana Loki host private IP.
+  ansible.builtin.shell: >
+    aws ec2 describe-instances
+    --profile {{ _aws_profile }}
+    --region {{ _aws_region }}
+    --filters "Name=tag:Name,Values={{ fluent_bit.grafana_loki_host_tag_search }}" "Name=instance-state-name,Values=running" "Name=tag:Ansible,Values=managed"
+    --query "Reservations[].Instances[].PrivateIpAddress"
+    --output yaml
+  delegate_to: localhost
+  become: true
+  become_user: "{{ _ce_provision_username }}"
+  register: grafana_server_private_ip_lookup
+
+- name: Convert to list.
+  set_fact:
+    grafana_server_private_ip_list: "{{ grafana_server_private_ip_lookup.stdout | from_yaml }}"
+
+- name: Show parsed list.
+  debug:
+    var: grafana_server_private_ip_list
+
+- name: Set a private IP for host var if only one IP is returned.
+  set_fact:
+    grafana_server_private_ip: "{{ grafana_server_private_ip_list }}"
+  when: grafana_server_private_ip_list | length == 1
+
+- name: Set localhost for host var if none or multiple IPs are returned.
+  set_fact:
+    grafana_server_private_ip: "127.0.0.1"
+  when: grafana_server_private_ip_list | length != 1
+
 - name: Create or update main configuration file.
   ansible.builtin.template:
     src: fluent-bit.config.yml.j2
