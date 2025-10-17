@@ -52,6 +52,7 @@
     --query "Reservations[].Instances[].PrivateIpAddress"
     --output yaml
   delegate_to: localhost
+  become: true
   become_user: "{{ _ce_provision_username }}"
   register: grafana_server_private_ip_lookup
 
