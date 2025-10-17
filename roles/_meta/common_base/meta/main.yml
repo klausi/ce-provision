@@ -37,7 +37,7 @@ dependencies:
     when: is_local is not defined or not is_local
   - role: debian/rkhunter
     when: is_local is not defined or not is_local
-  - role: debian/fluent-bit
+  - role: debian/fluent_bit
     when: is_local is not defined or not is_local
   - role: debian/postfix
   - role: debian/clamav
