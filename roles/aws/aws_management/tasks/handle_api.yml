@@ -122,7 +122,7 @@
 - name: Update Lambda triggers.
   ansible.builtin.command: >-
     aws lambda add-permission
-    --function-name "api_{{ _requirements.name }}"
+    --function-name "{{ _requirements.name }}"
     --statement-id "{{ _requirements.name }}"
     --action "lambda:InvokeFunction"
     --principal apigateway.amazonaws.com
