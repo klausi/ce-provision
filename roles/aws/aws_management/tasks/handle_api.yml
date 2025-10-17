@@ -123,7 +123,7 @@
   ansible.builtin.command: >-
     aws lambda add-permission
     --function-name "{{ _requirements.name }}"
-    --statement-id "{{ _requirements.name }}"
+    --statement-id "{{ _requirements.name }}_{{ _rand_str }}"
     --action "lambda:InvokeFunction"
     --principal apigateway.amazonaws.com
     --source-arn arn:aws:execute-api:{{ _aws_region }}:{{ _acc_id }}:{{ _api_gate.id }}/*/{{ _requirements.api.method }}/{{ _requirements.name }}
