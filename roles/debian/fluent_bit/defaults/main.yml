@@ -6,6 +6,6 @@ fluent_bit:
   key_location: /usr/share/keyrings/fluentbit-keyring.asc
   apt_source: "deb [signed-by=/usr/share/keyrings/fluentbit-keyring.asc] https://packages.fluentbit.io/debian/{{ ansible_distribution_release }} {{ ansible_distribution_release }} main"
   startup_command: /opt/fluent-bit/bin/fluent-bit -c /etc/fluent-bit/fluent-bit.yml
-  grafana_server_tag_search: "*deploy*" # This searches through AWS EC2 tags for a server based on the value of the Name key, and extracts it's private IP which can then be used by the Loki output for the target host field. - https://docs.fluentbit.io/manual/data-pipeline/outputs/loki
+  grafana_loki_server_tag_search: "*deploy*" # This searches through AWS EC2 tags for a server based on the value of the Name key, and extracts it's private IP which can then be used by the Loki output for the target host field. - https://docs.fluentbit.io/manual/data-pipeline/outputs/loki
   loki_host: "{{ grafana_server_private_ip }}"
   configuration: ""
