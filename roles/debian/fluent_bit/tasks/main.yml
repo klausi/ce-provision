@@ -48,7 +48,7 @@
     aws ec2 describe-instances
     --profile {{ _aws_profile }}
     --region {{ _aws_region }}
-    --filters "Name=tag:Name,Values={{ fluent_bit.grafana_loki_server_tag_search }}" "Name=instance-state-name,Values=running" "Name=tag:Ansible,Values=managed"
+    --filters "Name=tag:Name,Values={{ fluent_bit.grafana_loki_host_tag_search }}" "Name=instance-state-name,Values=running" "Name=tag:Ansible,Values=managed"
     --query "Reservations[].Instances[].PrivateIpAddress"
     --output yaml
   delegate_to: localhost
