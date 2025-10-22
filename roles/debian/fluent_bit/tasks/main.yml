@@ -43,6 +43,14 @@
     mode: '0644'
   register: config_service
 
+- name: Set empty IP list.
+  ansible.builtin.set_fact:
+    grafana_server_private_ip_list: []
+
+- name: Set localhost as a default.
+  set_fact:
+    grafana_server_private_ip: "127.0.0.1"
+
 - name: Get Grafana Loki host private IP.
   ansible.builtin.shell: >
     aws ec2 describe-instances
@@ -65,10 +73,6 @@
   when:
     - _aws_profile is defined
     - _aws_profile | length > 0
-
-- name: Set localhost as a default.
-  set_fact:
-    grafana_server_private_ip: "127.0.0.1"
 
 - name: Set a private IP for host var if only one IP is returned.
   set_fact:
