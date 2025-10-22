@@ -55,13 +55,13 @@
     process_manager:
       process_name: slapd
   when:
-    - _ldap_server_slapd_config.changed or ldap_server.config.import | length > 0
+    - _ldap_server_slapd_config.changed or ldap_server.config.import
 
 - name: Purge existing LDAP schema files.
   ansible.builtin.file:
     path: /usr/local/src/custom-ldap-schemas
     state: absent
-  when: ldap_server.config.purge | length > 0
+  when: ldap_server.config.purge
 
 - name: Check if LDAP schema directory exists.
   ansible.builtin.stat:
@@ -81,7 +81,7 @@
     mode: 0644
   when:
     - _ldap_server_ldifs.stat.exists
-    - ldap_server.config.import | length > 0
+    - ldap_server.config.import
 
 - name: Find LDIF files.
   ansible.builtin.find:
@@ -92,7 +92,7 @@
   register: _ldap_server_config_ldifs
   when:
     - _ldap_server_ldifs.stat.exists
-    - ldap_server.config.import | length > 0
+    - ldap_server.config.import
 
 - name: Delete existing slapd config prior to import.
   ansible.builtin.file:
@@ -100,7 +100,7 @@
     state: absent
   when:
     - _ldap_server_ldifs.stat.exists
-    - ldap_server.config.import | length > 0
+    - ldap_server.config.import
 
 - name: Recreate slapd config directory.
   ansible.builtin.file:
@@ -111,7 +111,7 @@
     mode: 0700
   when:
     - _ldap_server_ldifs.stat.exists
-    - ldap_server.config.import | length > 0
+    - ldap_server.config.import
 
 - name: Install the available schemas.
   ansible.builtin.command:
@@ -120,7 +120,7 @@
   become: true
   when:
     - _ldap_server_ldifs.stat.exists
-    - ldap_server.config.import | length > 0
+    - ldap_server.config.import
   loop: "{{ _ldap_server_config_ldifs.files | flatten(levels=1) | sort(attribute='path') }}"
   loop_control:
     label: "{{ item.path }}"
@@ -166,7 +166,7 @@
   ansible.builtin.include_tasks: replication.yml
   when:
     - ldap_server.replication.host | length > 0
-    - ldap_server.config.import | length > 0
+    - ldap_server.config.import
 
 - name: Create the slapd backup script.
   ansible.builtin.template:
@@ -175,7 +175,7 @@
     owner: root
     group: root
     mode: 0755
-  when: ldap_server.config.backup | length > 0
+  when: ldap_server.config.backup
 
 - name: Create systemd timer for slapd backups.
   ansible.builtin.include_role:
