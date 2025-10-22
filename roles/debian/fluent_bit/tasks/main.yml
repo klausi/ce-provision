@@ -55,24 +55,23 @@
   become: true
   become_user: "{{ _ce_provision_username }}"
   register: grafana_server_private_ip_lookup
+  when: _aws_profile | length > 0
 
 - name: Convert to list.
   set_fact:
     grafana_server_private_ip_list: "{{ grafana_server_private_ip_lookup.stdout | from_yaml }}"
-
-- name: Show parsed list.
-  debug:
-    var: grafana_server_private_ip_list
+  when: _aws_profile | length > 0
 
 - name: Set a private IP for host var if only one IP is returned.
   set_fact:
     grafana_server_private_ip: "{{ grafana_server_private_ip_list }}"
   when: grafana_server_private_ip_list | length == 1
+  when: _aws_profile | length > 0
 
-- name: Set localhost for host var if none or multiple IPs are returned.
+- name: Set localhost for host var if none or multiple IPs are returned, or if we are not on AWS.
   set_fact:
     grafana_server_private_ip: "127.0.0.1"
-  when: grafana_server_private_ip_list | length != 1
+  when: grafana_server_private_ip_list | length != 1 or _aws_profile | length > 0
 
 - name: Create or update main configuration file.
   ansible.builtin.template:
