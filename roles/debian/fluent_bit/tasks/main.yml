@@ -55,7 +55,9 @@
   become: true
   become_user: "{{ _ce_provision_username }}"
   register: grafana_server_private_ip_lookup
-  when: _aws_profile | length > 0
+  when: 
+    - _aws_profile | length > 0
+    - _aws_profile is defined
 
 - name: Convert to list.
   set_fact:
