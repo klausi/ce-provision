@@ -165,7 +165,7 @@
 - name: Set up replication.
   ansible.builtin.include_tasks: replication.yml
   when:
-    - ldap_server.replication.host
+    - ldap_server.replication.host | length > 0
     - ldap_server.config.import
 
 - name: Create the slapd backup script.
