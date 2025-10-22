@@ -34,8 +34,8 @@
     mode: "0755"
     force: true
   when:
-    - apt_unattended_upgrades.enable
-    - apt_unattended_upgrades.linotp
+    - apt_unattended_upgrades.enable is truthy
+    - apt_unattended_upgrades.linotp is truthy
 
 - name: Copy unattended-upgrades linotp configuration file.
   ansible.builtin.template:
