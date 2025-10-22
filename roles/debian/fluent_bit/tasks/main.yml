@@ -65,7 +65,7 @@
 - name: Set a private IP for host var if only one IP is returned.
   set_fact:
     grafana_server_private_ip: "{{ grafana_server_private_ip_list }}"
-  when: 
+  when:
     - grafana_server_private_ip_list | length == 1
     - _aws_profile | length > 0
 
