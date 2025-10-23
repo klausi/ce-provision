@@ -47,10 +47,6 @@
   ansible.builtin.set_fact:
     grafana_server_private_ip_list: []
 
-- name: Set localhost as a default.
-  set_fact:
-    grafana_server_private_ip: "127.0.0.1"
-
 - name: Get Grafana Loki host private IP.
   ansible.builtin.shell: >
     aws ec2 describe-instances
