@@ -64,4 +64,7 @@
 
 - name: Handle API Gateway.
   ansible.builtin.include_tasks: handle_api.yml
-  when: _requirements.api is defined
+  when:
+   - aws_management.api_gateway is defined
+   - aws_management.api_gateway.create
+   - _requirements.api is defined
