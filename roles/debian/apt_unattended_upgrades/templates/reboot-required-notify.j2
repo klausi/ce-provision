@@ -2,20 +2,19 @@
 
 set -eu
 
-# ====== CONFIG ======
-# Notify when the kernel bump is at least this significant:
-#   MAJOR | MINOR | PATCH | ABI
+# Notify when the kernel bump is at least this significant
+#   MAJOR | MINOR | PATCH | ABI | SECURITY
 NOTIFY_LEVEL="{{ apt_unattended_upgrades.rebootnotifylevel }}"
-# ====================
 
-# Map notify level to a numeric threshold (lower number = more significant)
+# Map notify level to a numeric significance threshold
+# SECURITY is handled separately and mapped to rank 0 here.
 level_rank() {
-  # echo rank to stdout
   case "$1" in
     MAJOR|major) echo 1 ;;
     MINOR|minor) echo 2 ;;
     PATCH|patch) echo 3 ;;
     ABI|abi)     echo 4 ;;
+    SECURITY|security) echo 0 ;;
     *)           echo 1 ;;  # default to MAJOR on unknown
   esac
 }
@@ -26,13 +25,12 @@ rank_to_str() {
     2) echo "MINOR" ;;
     3) echo "PATCH" ;;
     4) echo "ABI" ;;
+    0) echo "SECURITY" ;;
     *) echo "UNKNOWN" ;;
   esac
 }
 
-# Extract X.Y.Z (upstream) and ABI (string) from a kernel release like:
-#   6.1.0-40-cloud-amd64
-#   6.1.0-0.deb12.9-amd64     (Debian-style ABI with dots)
+# Extract X.Y.Z (upstream) and ABI (string) from a kernel release like
 extract_upstream_and_abi() {
   kr="$1"
   upstream="${kr%%-*}"           # before first '-': e.g. 6.1.0
@@ -41,8 +39,8 @@ extract_upstream_and_abi() {
   printf '%s %s\n' "$upstream" "$abi"
 }
 
-# Compare two upstream versions X.Y.Z numerically; echo first differing level
-# Returns: echo 1 for MAJOR, 2 for MINOR, 3 for PATCH, 0 for equal
+# Compare two upstream versions X.Y.Z numerically
+# Output: echo 1 for MAJOR, 2 for MINOR, 3 for PATCH, 0 for equal
 diff_level_upstream() {
   a="$1" b="$2"
   IFS=.; set -- $a; aM=${1:-0}; am=${2:-0}; ap=${3:-0}
@@ -53,14 +51,10 @@ diff_level_upstream() {
   echo 0
 }
 
-# Version-aware max of kernel versions listed in /run/reboot-required.pkgs.
-# Reads kernel lines like linux-image-6.1.0-40-amd64 and outputs "upstream abi".
+# Reads kernel lines from /run/reboot-required.pkgs
 find_latest_kernel_from_pkgs() {
   pkgs_file="$1"
-  # Get kernel image lines; tolerate any flavour after the ABI
-  # Produce "upstream-ABI" (e.g. 6.1.0-40 or 6.1.0-0.deb12.9), then pick the highest with sort -V
-  # If none found, echo empty string
-  if grep -q '^linux-image-' "$pkgs_file"; then
+  if [ -r "$pkgs_file" ] && grep -q '^linux-image-' "$pkgs_file"; then
     latest="$(grep '^linux-image-' "$pkgs_file" \
       | sed 's/^linux-image-//' \
       | sed 's/-[^-]*$//' \
@@ -76,85 +70,99 @@ find_latest_kernel_from_pkgs() {
   echo ""
 }
 
-should_send_for_kernel_bump() {
+# Uses apt-cache policy and looks for typical security pocket markers
+is_pkg_security_update() {
+  pkg="$1"
+  out="$(apt-cache policy "$pkg" 2>/dev/null || true)"
+  # Match common security indicators:
+  # - security.debian.org / debian-security
+  # - suites like bookworm-security/bullseye-security
+  # - historical "oldstable/updates" style
+  echo "$out" | grep -Eqi '(debian-security|security\.debian\.org|-security(/| )|/updates )'
+}
+
+# Compute kernel bump info WITHOUT using return codes to signal decisions.
+# Prints: "<diff_rank> <diff_label>"
+kernel_bump_info() {
   current_rel="$1"     # uname -r
   latest_up="$2"       # e.g. 6.1.0
   latest_abi="$3"      # e.g. 40 or 0.deb12.9
-  want_rank="$4"       # numeric threshold
 
-  # Parse current
   set -- $(extract_upstream_and_abi "$current_rel")
   cur_up="$1"
   cur_abi="$2"
 
-  # Decide difference level
   up_diff_rank=$(diff_level_upstream "$cur_up" "$latest_up")
-  if [ "$up_diff_rank" -eq 1 ]; then diff_rank=1; diff_label="MAJOR"
-  elif [ "$up_diff_rank" -eq 2 ]; then diff_rank=2; diff_label="MINOR"
-  elif [ "$up_diff_rank" -eq 3 ]; then diff_rank=3; diff_label="PATCH"
+  if [ "$up_diff_rank" -eq 1 ]; then
+    echo "1 MAJOR"; return 0
+  elif [ "$up_diff_rank" -eq 2 ]; then
+    echo "2 MINOR"; return 0
+  elif [ "$up_diff_rank" -eq 3 ]; then
+    echo "3 PATCH"; return 0
   else
-    # Upstream equal → compare ABI (string compare, but treat as versionish using sort -V)
-    # If ABIs differ, it's an ABI bump
     if [ "$cur_abi" = "$latest_abi" ]; then
-      # No kernel difference at all
-      diff_rank=0
-      diff_label="NONE"
-    else
-      # Determine if latest ABI is actually newer than current ABI.
-      # Create two lines and check which is last with sort -V.
-      ordered="$(printf '%s\n%s\n' "$cur_abi" "$latest_abi" | sort -V | tail -n1)"
-      if [ "$ordered" = "$latest_abi" ]; then
-        diff_rank=4
-        diff_label="ABI"
-      else
-        # Latest is not newer than current – no bump that matters
-        diff_rank=0
-        diff_label="NONE"
-      fi
+      echo "0 NONE"; return 0
     fi
-  fi
-
-  # Export globals for the caller via echo (rank label)
-  printf '%s %s\n' "$diff_rank" "$diff_label"
-
-  # Return status: 0 = send, 1 = don't send
-  if [ "$diff_rank" -ne 0 ] && [ "$diff_rank" -le "$want_rank" ]; then
-    return 0
-  else
-    return 1
+    ordered="$(printf '%s\n%s\n' "$cur_abi" "$latest_abi" | sort -V | tail -n1)"
+    if [ "$ordered" = "$latest_abi" ]; then
+      echo "4 ABI"; return 0
+    else
+      echo "0 NONE"; return 0
+    fi
   fi
 }
 
 if [ -f /run/reboot-required ] && [ ! -f /run/reboot-mail-sent ]; then
   HOST=$(/bin/hostname -f)
-  REBOOTREQPKGS=$(cat /run/reboot-required.pkgs || true)
+  REBOOTREQPKGS="$(cat /run/reboot-required.pkgs 2>/dev/null || true)"
   CURRENTKERNEL=$(/bin/uname -r)
 
-  # Determine desired threshold rank
   WANT_RANK="$(level_rank "$NOTIFY_LEVEL")"
-
-  # Try to find the latest kernel in the pkgs file
   LATEST="$(find_latest_kernel_from_pkgs /run/reboot-required.pkgs || true)"
 
   SEND_MAIL_REASON="(default)"
   SEND_MAIL=1
 
   if [ -n "$LATEST" ]; then
-    # We have a kernel candidate in reboot-required.pkgs
+    # We have at least one kernel in reboot-required.pkgs
     set -- $LATEST
     LATEST_UP="$1"
     LATEST_ABI="$2"
 
-    set -- $(should_send_for_kernel_bump "$CURRENTKERNEL" "$LATEST_UP" "$LATEST_ABI" "$WANT_RANK")
-    DIFF_RANK="$1"
-    DIFF_LABEL="$2"
+    if [ "$WANT_RANK" -eq 0 ]; then
+      # SECURITY mode: send if ANY linux-image-* in reboot-required.pkgs
+      SEC_HIT=1
+      if printf '%s\n' "$REBOOTREQPKGS" | grep -q '^linux-image-'; then
+        printf '%s\n' "$REBOOTREQPKGS" \
+        | grep '^linux-image-' \
+        | while IFS= read -r pkg; do
+            if is_pkg_security_update "$pkg"; then
+              echo hit
+              break
+            fi
+          done \
+        | grep -q '^hit$' && SEC_HIT=0 || SEC_HIT=1
+      fi
 
-    if should_send_for_kernel_bump "$CURRENTKERNEL" "$LATEST_UP" "$LATEST_ABI" "$WANT_RANK"; then
-      SEND_MAIL=0
-      SEND_MAIL_REASON="kernel bump >= $NOTIFY_LEVEL (detected: $DIFF_LABEL)"
+      if [ "$SEC_HIT" -eq 0 ]; then
+        SEND_MAIL=0
+        SEND_MAIL_REASON="at least one kernel package is from Debian security (NOTIFY_LEVEL=SECURITY)"
+      else
+        SEND_MAIL=1
+        SEND_MAIL_REASON="no kernel package from Debian security (suppressing)"
+      fi
     else
-      SEND_MAIL=1
-      SEND_MAIL_REASON="kernel bump <$NOTIFY_LEVEL (detected: $DIFF_LABEL) – suppressing"
+      set -- $(kernel_bump_info "$CURRENTKERNEL" "$LATEST_UP" "$LATEST_ABI")
+      DIFF_RANK="$1"
+      DIFF_LABEL="$2"
+
+      if [ "$DIFF_RANK" -ne 0 ] && [ "$DIFF_RANK" -le "$WANT_RANK" ]; then
+        SEND_MAIL=0
+        SEND_MAIL_REASON="kernel bump >= $NOTIFY_LEVEL (detected: $DIFF_LABEL)"
+      else
+        SEND_MAIL=1
+        SEND_MAIL_REASON="kernel bump < $NOTIFY_LEVEL (detected: $DIFF_LABEL) – suppressing"
+      fi
     fi
   else
     # No kernel lines; still send because a reboot is required for other packages
