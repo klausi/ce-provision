@@ -86,3 +86,15 @@
   ansible.builtin.systemd_service:
     daemon_reload: true
   when: config_service.changed
+
+- name: Restart Fluent-bit to apply config updates.
+  ansible.builtin.service:
+    name: "fluent-bit.service"
+    state: restarted
+  when: config.changed
+
+- name: Check that service is enabled and started.
+  ansible.builtin.systemd_service:
+    name: fluent-bit.service
+    enabled: true
+    state: started
