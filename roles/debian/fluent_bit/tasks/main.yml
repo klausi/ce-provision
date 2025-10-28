@@ -44,6 +44,9 @@
   register: config_service
 
 - name: Get Grafana host private IP and set facts.
+  when:
+    - _aws_profile is defined
+    - _aws_profile | length > 0
   block:
     - name: Search for Grafana Loki host private IP.
       ansible.builtin.shell: >
@@ -71,9 +74,6 @@
         grafana_server_private_ip: "{{ grafana_server_private_ip_list }}"
       when:
         - grafana_server_private_ip_list | length == 1
-  when:
-    - _aws_profile is defined
-    - _aws_profile | length > 0
 
 - name: Create or update main configuration file.
   ansible.builtin.template:
