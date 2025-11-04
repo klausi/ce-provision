@@ -37,7 +37,7 @@ wazuh:
     indexer_network_host: 127.0.0.1
     indexer_http_port: 9200
     indexer_api_protocol: https
-    indexer_custom_user: ""
+    indexer_custom_user: false
     indexer_custom_user_role: "admin"
     indexer_admin_password: changeme
     minimum_master_nodes: 1
