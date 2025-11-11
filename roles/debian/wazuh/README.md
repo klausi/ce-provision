@@ -15,7 +15,7 @@ wazuh_agent_sources_installation:
 wazuh:
   path: wazuh
   #roles_directory: "/path/to/roles" # defaults to /home/controller/.ansible/roles/wazuh-ansible
-  branch: "v4.7.2" # wazuh-ansible git branch to checkout - not to be confused with wazuh_version!
+  branch: "main" # wazuh-ansible git branch to checkout - not to be confused with wazuh_version!
   # Agent variables, installed locally by default
   # Role defaults - https://github.com/wazuh/wazuh-ansible/blob/master/roles/wazuh/ansible-wazuh-agent/defaults/main.yml
   agent:
@@ -48,7 +48,7 @@ wazuh:
     indexer_network_host: 127.0.0.1
     indexer_http_port: 9200
     indexer_api_protocol: https
-    indexer_custom_user: ""
+    indexer_custom_user: false
     indexer_custom_user_role: "admin"
     indexer_admin_password: changeme
     minimum_master_nodes: 1
