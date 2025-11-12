@@ -40,7 +40,7 @@
     dest: "/tmp/{{ _requirements.name }}.zip"
     format: zip
 
-- name: Remove function directory
+- name: Remove function directory.
   ansible.builtin.file:
     path: /tmp/funct
     state: absent
@@ -48,6 +48,10 @@
 - name: Handle Lambda function.
   ansible.builtin.include_tasks: handle_lambda.yml
   when: _requirements.lambda is defined
+
+- name: Handle CloudFront function.
+  ansible.builtin.include_tasks: handle_cf_function.yml
+  when: _requirements.cf_function is defined
 
 - name: Remove zip file used for Lambda function.
   ansible.builtin.file:

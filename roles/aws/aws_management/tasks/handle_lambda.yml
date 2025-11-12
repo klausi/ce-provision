@@ -14,6 +14,23 @@
         action: "{{ _requirements.lambda.policy }}"
       policy_document: "{{ lookup('template', 'lambda_document_policy.json.j2') }}"
 
+- name: Create a Lambda@Edge role.
+  ansible.builtin.include_role:
+    name: aws/aws_iam_role
+  vars:
+    aws_iam_role:
+      name: "{{ _requirements.name }}_lambda_edge"
+      aws_profile: "{{ _aws_profile }}"
+      managed_policies:
+#        - arn:aws:iam::aws:policy/AWSLambda_FullAccess
+        - arn:aws:iam::aws:policy/CloudWatchLogsFullAccess
+      inline_policies:
+        name: "{{ _requirements.name }}_lambda_edge"
+        resource: "*"
+        action:
+        - "lambda:GetFunction"
+      policy_document: "{{ lookup('template', 'lambda_edge_policy.json') }}"
+  when: _requirements.cloudfront is defined
 # need task to configure cloudwatch log group and use it for function
 
 # git_url to override current function with client specific
@@ -32,3 +49,54 @@
       handler: "{{ _requirements.lambda.main_file }}.{{ _requirements.lambda.main_function }}"
       tags:
         Name: "{{ _requirements.name }}"
+  when: _requirements.cloudfront is not defined
+
+- name: Create Lambda@edge functions from git url.
+  ansible.builtin.include_role:
+    name: aws/aws_lambda
+  vars:
+    aws_lambda:
+      name: "{{ _requirements.name }}"
+      region: "us-east-1"
+      description: "{{ _requirements.description }}"
+      timeout: "{{ _requirements.lambda.timeout }}"
+      role: "{{ aws_iam_role._result[_requirements.name + '_lambda'] }}"
+      runtime: "{{ _requirements.lambda.runtime }}"
+      function_file: "/tmp/{{ _requirements.name }}.zip"
+      handler: "{{ _requirements.lambda.main_file }}.{{ _requirements.lambda.main_function }}"
+      s3_bucket: "codeenigma-{{ _aws_profile }}-general-storage-us-east-1"
+      s3_bucket_prefix: "lambda-functions"
+      tags:
+        Name: "{{ _requirements.name }}"
+  when: _requirements.cloudfront is defined
+
+- name: Build function dict to add to list.
+  ansible.builtin.set_fact:
+    _new_function:
+      type: lambda
+      arn: "{{ aws_lambda._result[_requirements.name] }}"
+      event: "{{ _requirements.cloudfront.set_as }}"
+  when: _requirements.cloudfront is defined
+
+- name: Append functions to _cf_paths.
+  ansible.builtin.set_fact:
+    new_items: >-
+      {{ new_items + [
+          (
+            item
+            | combine({
+                'functions':
+                  (
+                    (item.functions | default([]))
+                    + ([_new_function] if _new_function not in (item.functions | default([])) else [])
+                  )
+              })
+          ) if item.path in _requirements.cloudfront.on or _requirements.cloudfront.on[0] == 'all' else item
+        ] }}
+  loop: "{{ _cf_paths }}"
+  when: _requirements.cloudfront is defined
+
+- name: Write back the updated structure
+  ansible.builtin.set_fact:
+    _cf_paths: "{{ _cf_paths | combine(new_items) }}"
+  when: _requirements.cloudfront is defined

@@ -8,6 +8,23 @@
 - name: Setting previous command output into variable.
   ansible.builtin.set_fact:
     _acc_id: "{{ _acc_id.stdout }}"
+    _api_gate: {}
+    _api_res_list: []
+    _cf_paths: []
+
+- name: Setup API Gateway prior to function association.
+  ansible.builtin.include_tasks: set_api.yml
+  when: aws_management.api_gateway is defined and aws_management.api_gateway.create
+
+- name: Build dict of all paths from CF distro.
+  ansible.builtin.set_fact:
+    _cf_paths: >-
+      {{ (aws_management.cf_distro.cache_behaviors.items | default([]))
+         | map(attribute='path_pattern')
+         | map('community.general.dict_kv', 'path')
+         | map('combine', {'functions': []})
+         | list }}
+  when: aws_management.cf_distro is defined
 
 - name: Get functions.
   ansible.builtin.include_tasks: get_functions.yml
@@ -15,3 +32,36 @@
   loop_control:
     loop_var: function_name
   when: aws_management.function_list is defined and aws_management.function_list | length > 0
+
+- name: Deploy API gateway prior to attaching WAF.
+  ansible.builtin.command: >-
+    aws apigateway create-deployment
+    --rest-api-id "{{ _api_gate.id }}"
+    --stage-name "prod"
+    --region "{{ _aws_region }}"
+  when: aws_management.api_gateway is defined and aws_management.api_gateway.create
+
+- name: Add API gateway to waf.
+  community.aws.wafv2_resources:
+    name: "{{ _aws_profile }}_admin_tools"
+    scope: REGIONAL
+    state: present
+    region: "{{ _aws_region }}"
+    arn: "arn:aws:apigateway:{{ _aws_region }}::/restapis/{{ _api_gate.id }}/stages/prod"
+  when: aws_management.api_gateway is defined and aws_management.api_gateway.create
+
+- name: Configure CF distro.
+  when: aws_management.cf_distro is defined
+  block:
+  - name: Get CloudFront distro.
+    ansible.builtin.shell: "aws cloudfront get-distribution-config --id {{ aws_management.cf_distro.id }} --output json > /tmp/dist-config.json"
+
+  - name: Add functions to cf distro.
+    ansible.builtin.include_tasks: add_functions.yml
+    loop: "{{ _cf_paths }}"
+
+  - name: Change ETag to IfMatch.
+    ansible.builtin.command: "sed -i 's,ETag,IfMatch,g' /tmp/dist-config.json"
+
+  - name: Update CF distro.
+    ansible.builtin.command: aws cloudfront update-distribution --id {{ _aws_cloudfront_distribution.id }} --cli-input-json file:///tmp/dist-config.json
