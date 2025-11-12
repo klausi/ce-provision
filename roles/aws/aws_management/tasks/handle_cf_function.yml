@@ -1,6 +1,7 @@
 - name: Check if CF function exists.
   ansible.builtin.command: "aws cloudfront list-functions --query \"FunctionList.Items[?Name=='{{ _requirements.name }}']\""
   register: _cf_funct_list_result
+  failed_when: false
 
 - name: Get details of CloudFront function
   ansible.builtin.command: "aws cloudfront get-function --name {{ _requirements.name }} /tmp/cf_funct"
