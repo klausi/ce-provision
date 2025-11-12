@@ -16,6 +16,11 @@
   ansible.builtin.include_tasks: set_api.yml
   when: aws_management.api_gateway is defined and aws_management.api_gateway.create
 
+- name: Debug CF distribution structure
+  ansible.builtin.debug:
+    var: aws_management.cf_distro.cache_behaviors
+  when: aws_management.cf_distro is defined
+
 - name: Build dict of all paths from CF distro.
   ansible.builtin.set_fact:
     _cf_paths: "{{ _cf_paths + [ { 'path': item.path_pattern, 'functions': [] } ] }}"
@@ -23,7 +28,7 @@
   when: aws_management.cf_distro is defined
 
 - name: Add default path to the list.
-  set_fact:
+  ansible.builtin.set_fact:
     _cf_paths: "{{ [ { 'path': 'default', 'functions': [] } ] + _cf_paths }}"
   when: aws_management.cf_distro is defined
 
