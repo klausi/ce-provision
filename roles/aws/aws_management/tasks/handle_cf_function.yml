@@ -74,4 +74,3 @@
 - name: Write back the updated structure.
   ansible.builtin.set_fact:
     _cf_paths: "{{ _cf_paths | combine(new_items) }}"
-
