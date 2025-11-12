@@ -19,7 +19,7 @@
 - name: Build dict of all paths from CF distro.
   ansible.builtin.set_fact:
     _cf_paths: >-
-      {{ (aws_management.cf_distro.cache_behaviors | default([]))
+      {{ (aws_management.cf_distro.cache_behaviors.items | default([]))
          | map(attribute='path_pattern')
          | map('community.general.dict_kv', 'path')
          | map('combine', {'functions': []})
