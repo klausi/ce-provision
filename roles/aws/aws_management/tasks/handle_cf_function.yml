@@ -1,0 +1,77 @@
+- name: Check if CF function exists.
+  ansible.builtin.command: "aws cloudfront list-functions --query \"FunctionList.Items[?Name=='{{ _requirements.name }}']\""
+  register: _cf_funct_list_result
+
+- name: Get details of CloudFront function
+  ansible.builtin.command: "aws cloudfront get-function --name {{ _requirements.name }} /tmp/cf_funct"
+  register: _cf_funct_result
+  when: _cf_funct_list_result.stdout | length > 0
+
+- name: Setting command output into variable.
+  ansible.builtin.set_fact:
+    _cf_funct_result: "{{ _cf_funct_result.stdout | from_json }}"
+  when: _cf_funct_list_result.stdout | length > 0
+
+- name: Create CF function ARN.
+  ansible.builtin.set_fact:
+    _cf_function_arn: "arn:aws:cloudfront::{{ _acc_id }}:function/{{ _requirements.name }}"
+
+- name: Create config for CloudFront function.
+  ansible.builtin.template:
+    src: "config.j2"
+    dest: "/tmp/cf_config"
+    owner: controller
+    group: controller
+    mode: 0644
+
+- name: Create CF function.
+  ansible.builtin.command: "aws cloudfront create-function --function-config file:///tmp/cf_config --name {{ _requirements.name }} --function-code fileb://{{ _ce_provision_build_dir }}/files/{{ _funct.code }}"
+  register: _cf_function
+  when: _cf_funct_list_result.stdout | length == 0
+
+- name: Setting previous command output into variable.
+  ansible.builtin.set_fact:
+    _cf_function: "{{ _cf_function.stdout | from_json }}"
+  when: _cf_funct_list_result.stdout | length == 0
+
+- name: Update CloudFront function.
+  ansible.builtin.command: "aws cloudfront update-function --name {{ _requirements.name }} --if-match {{ _cf_funct_result.ETag }} --function-config file:///tmp/cf_config --function-code fileb://{{ _ce_provision_build_dir }}/files/{{ _funct.code }}"
+  register: _cf_function
+  when: _cf_funct_list_result.stdout | length > 0
+
+- name: Setting previous command output into variable.
+  ansible.builtin.set_fact:
+    _cf_function: "{{ _cf_function.stdout | from_json }}"
+  when: _cf_funct_list_result.stdout | length > 0
+
+- name: Publish CloudFront function.
+  ansible.builtin.command: "aws cloudfront publish-function --name {{ _requirements.name }} --if-match {{ _cf_function.ETag }}"
+
+- name: Build function dict to add to list.
+  ansible.builtin.set_fact:
+    _new_function:
+      type: cf
+      arn: "{{ _cf_function_arn }}"
+      event: "{{ requirements.cloudfront.set_as }}"
+
+- name: Append functions to _cf_paths.
+  ansible.builtin.set_fact:
+    new_items: >-
+      {{ new_items + [
+          (
+            item
+            | combine({
+                'functions':
+                  (
+                    (item.functions | default([]))
+                    + ([_new_function] if _new_function not in (item.functions | default([])) else [])
+                  )
+              })
+          ) if item.path == path_to_match or _requirements.cloudfront.on[0] == 'all' else item
+        ] }}
+  loop: "{{ _cf_paths }}"
+
+- name: Write back the updated structure.
+  ansible.builtin.set_fact:
+    _cf_paths: "{{ _cf_paths | combine(new_items) }}"
+
