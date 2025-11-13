@@ -75,8 +75,12 @@
     _new_function:
       type: lambda
       arn: "{{ aws_lambda._result[_requirements.name] }}"
-      event: "{{ _requirements.cloudfront.set_as }}"
+      event: "{{ _requirements.cloudfront.event_type }}"
   when: _requirements.cloudfront is defined
+
+- name: Set empty list for updated items.
+  ansible.builtin.set_fact:
+    new_items: []
 
 - name: Append functions to _cf_paths.
   ansible.builtin.set_fact:
@@ -91,7 +95,7 @@
                     + ([_new_function] if _new_function not in (item.functions | default([])) else [])
                   )
               })
-          ) if item.path in _requirements.cloudfront.on or _requirements.cloudfront.on[0] == 'all' else item
+          ) if item.path in _requirements.cloudfront.paths or _requirements.cloudfront.paths[0] == 'all' else item
         ] }}
   loop: "{{ _cf_paths }}"
   when: _requirements.cloudfront is defined
