@@ -70,6 +70,7 @@
                'functions': (item.functions + ([_new_function] if (item.path in _requirements.cloudfront.paths or _requirements.cloudfront.paths[0] == 'all') and _new_function not in (item.functions) else []))
              }
          ) | list }}
+  loop: "{{ _cf_paths | list }}"
 
 - name: Write back the updated structure.
   ansible.builtin.set_fact:
