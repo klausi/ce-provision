@@ -82,27 +82,15 @@
   ansible.builtin.set_fact:
     new_items: []
 
-- name: Print cf function details.
-  ansible.builtin.debug:
-    msg: "{{ _cf_paths }}"
-
 - name: Append functions to _cf_paths.
   ansible.builtin.set_fact:
-    new_items: >-
-      {{ new_items + [
-          (
-            item
-            | combine({
-                'functions':
-                  (
-                    (item.functions | default([]))
-                    + ([_new_function] if _new_function not in (item.functions | default([])) else [])
-                  )
-              })
-          ) if item.path in _requirements.cloudfront.paths or _requirements.cloudfront.paths[0] == 'all' else item
-        ] }}
-  loop: "{{ _cf_paths | list }}"
-  when: _requirements.cloudfront is defined
+    _cf_paths: >-
+      {{ _cf_paths | map('dict2items') | map('items2dict') | list |
+         map('combine',
+             {
+               'functions': (item.functions + ([_new_function] if (item.path in _requirements.cloudfront.paths or _requirements.cloudfront.paths[0] == 'all') and _new_function not in (item.functions) else []))
+             }
+         ) | list }}
 
 - name: Write back the updated structure
   ansible.builtin.set_fact:
