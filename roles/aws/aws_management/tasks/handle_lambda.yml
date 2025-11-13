@@ -92,8 +92,3 @@
              }
          ) | list }}
   loop: "{{ _cf_paths | list }}"
-
-- name: Write back the updated structure
-  ansible.builtin.set_fact:
-    _cf_paths: "{{ _cf_paths | combine(new_items) }}"
-  when: _requirements.cloudfront is defined
