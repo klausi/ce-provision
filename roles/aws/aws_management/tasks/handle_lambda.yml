@@ -82,6 +82,10 @@
   ansible.builtin.set_fact:
     new_items: []
 
+- name: Print cf function details.
+  ansible.builtin.debug:
+    msg: "{{ _cf_paths }}"
+
 - name: Append functions to _cf_paths.
   ansible.builtin.set_fact:
     new_items: >-
