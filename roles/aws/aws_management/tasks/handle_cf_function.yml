@@ -47,10 +47,6 @@
       ansible.builtin.set_fact:
         _cf_function: "{{ _cf_function_res.stdout | from_json }}"
 
-- name: Print cf function details.
-  ansible.builtin.debug:
-    msg: "{{ _cf_function }}"
-
 - name: Publish CloudFront function.
   ansible.builtin.command: "aws cloudfront publish-function --name {{ _requirements.name }} --if-match {{ _cf_function.ETag }}"
 

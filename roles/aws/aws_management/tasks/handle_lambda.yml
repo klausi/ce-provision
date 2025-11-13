@@ -74,7 +74,7 @@
   ansible.builtin.set_fact:
     _new_function:
       type: lambda
-      arn: "{{ aws_lambda._result[_requirements.name] }}"
+      arn: "{{ aws_lambda._result[_requirements.name].configuration.function_arn }}"
       event: "{{ _requirements.cloudfront.event_type }}"
   when: _requirements.cloudfront is defined
 
