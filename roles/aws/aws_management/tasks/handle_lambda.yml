@@ -97,7 +97,7 @@
               })
           ) if item.path in _requirements.cloudfront.paths or _requirements.cloudfront.paths[0] == 'all' else item
         ] }}
-  loop: "{{ _cf_paths }}"
+  loop: "{{ _cf_paths | list }}"
   when: _requirements.cloudfront is defined
 
 - name: Write back the updated structure
