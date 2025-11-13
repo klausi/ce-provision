@@ -4,6 +4,7 @@
     name: aws/aws_acl
   when:
     - aws_cloudfront_distribution.web_acl is defined
+    - aws_cloudfront_distribution.web_acl
     - aws_acl.name is defined
     - aws_acl.scope is defined
     - aws_acl.scope == 'CLOUDFRONT'
