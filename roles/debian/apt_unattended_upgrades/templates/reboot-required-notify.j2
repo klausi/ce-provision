@@ -264,7 +264,7 @@ if [ -f /run/reboot-required ] && [ ! -f /run/reboot-mail-sent ]; then
   fi
 
   if [ "$SEND_MAIL" -eq 0 ]; then
-    printf 'A reboot is required on %s\n\nFlag: /run/reboot-required\n\nDesired reboot time: "No mandated schedule"\n\nPackages awaiting reboot:\n%s\n\nCurrent running kernel: %s\n\nNotify policy: %s (NOTIFY_LEVELS=%s)\n\nIMPORTANT: ONLY REBOOT IF /run/reboot-required STILL EXISTS ON THE HOST\n' \
+    printf 'A reboot is required on %s\n\nFlag: /run/reboot-required\n\nDesired reboot time: {{ apt_unattended_upgrades.rebootschedule }}\n\nPackages awaiting reboot:\n%s\n\nCurrent running kernel: %s\n\nNotify policy: %s (NOTIFY_LEVELS=%s)\n\nIMPORTANT: ONLY REBOOT IF /run/reboot-required STILL EXISTS ON THE HOST\n' \
       "$HOST" "$REBOOTREQPKGS" "$CURRENTKERNEL" "$SEND_MAIL_REASON" "$NOTIFY_LEVELS" \
     | /usr/bin/mail -s "Reboot required on $HOST" -r "{{ apt_unattended_upgrades.rebootnotifymailfrom }}" "{{ apt_unattended_upgrades.rebootnotifymailto }}"
     /usr/bin/touch /run/reboot-mail-sent
