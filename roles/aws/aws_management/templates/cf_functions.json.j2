@@ -1,11 +1,11 @@
 
 "FunctionAssociations": {
   "Items": [
-{% for association in _function_associations_list %}
+{% for association in _cf_functions %}
     {
       "EventType": "{{ association.event_type }}",
-      "FunctionARN": "{{ _cf_function_arn }}"
+      "FunctionARN": "{{ association.arn }}"
     }{% if not loop.last %},{% endif %}
 {% endfor %}
   ],
-  "Quantity": {{ _function_associations_list | length }}
+  "Quantity": {{ _cf_functions | length }}
