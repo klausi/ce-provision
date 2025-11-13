@@ -36,12 +36,12 @@
 - name: Set default cache behavior for _regex_find if path is default.
   ansible.builtin.set_fact:
     _regex_find: "DefaultCacheBehavior"
-  when: item.path == default
+  when: item.path == "default"
 
 - name: Set _regex_find if path is not default.
   ansible.builtin.set_fact:
     _regex_find: "{{ item.path }}"
-  when: item.path != default
+  when: item.path != "default"
 
 - name: Replace FunctionAssociations using shell script.
   ansible.builtin.shell: |
