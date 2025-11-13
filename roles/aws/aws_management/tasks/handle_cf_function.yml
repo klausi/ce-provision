@@ -3,6 +3,10 @@
   register: _cf_funct_list_result
   failed_when: false
 
+- name: Print results.
+  ansible.builtin.debug:
+    msg: "{{ _cf_funct_list_result }}"
+
 - name: Get details of CloudFront function
   ansible.builtin.command: "aws cloudfront get-function --name {{ _requirements.name }} /tmp/cf_funct"
   register: _cf_funct_result
