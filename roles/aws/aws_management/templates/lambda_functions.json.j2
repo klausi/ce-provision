@@ -3,7 +3,7 @@
   "Items": [
 {% for association in _lambda_functions %}
     {
-      "EventType": "{{ association.event_type }}",
+      "EventType": "{{ association.event }}",
       "LambdaFunctionARN": "{{ association.arn }}",
       "IncludeBody": false
     }{% if not loop.last %},{% endif %}

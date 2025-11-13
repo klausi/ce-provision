@@ -3,7 +3,7 @@
   "Items": [
 {% for association in _cf_functions %}
     {
-      "EventType": "{{ association.event_type }}",
+      "EventType": "{{ association.event }}",
       "FunctionARN": "{{ association.arn }}"
     }{% if not loop.last %},{% endif %}
 {% endfor %}
