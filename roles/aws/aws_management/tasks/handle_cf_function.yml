@@ -25,25 +25,27 @@
     group: controller
     mode: 0644
 
-- name: Create CF function.
-  ansible.builtin.command: "aws cloudfront create-function --function-config file:///tmp/cf_config --name {{ _requirements.name }} --function-code fileb:///tmp/funct/function.js"
-  register: _cf_function
+- name: Tasks if CF function doesn't exist.
   when: (_cf_funct_list_result.stdout | from_json | length) == 0
+  block:
+  - name: Create CF function
+    ansible.builtin.command: "aws cloudfront create-function --function-config file:///tmp/cf_config --name {{ _requirements.name }} --function-code fileb:///tmp/funct/function.js"
+    register: _cf_function
 
-- name: Setting previous command output into variable.
-  ansible.builtin.set_fact:
-    _cf_function: "{{ _cf_function.stdout | from_json }}"
-  when: (_cf_funct_list_result.stdout | from_json | length) == 0
+  - name: Setting previous command output into variable.
+    ansible.builtin.set_fact:
+      _cf_function: "{{ _cf_function.stdout | from_json }}"
 
-- name: Update CloudFront function.
-  ansible.builtin.command: "aws cloudfront update-function --name {{ _requirements.name }} --if-match {{ _cf_funct_result.ETag }} --function-config file:///tmp/cf_config --function-code fileb:///tmp/funct/function.js"
-  register: _cf_function
+- name: Tasks if CF function exists.
   when: (_cf_funct_list_result.stdout | from_json | length) > 0
+  block:
+  - name: Update CloudFront function.
+    ansible.builtin.command: "aws cloudfront update-function --name {{ _requirements.name }} --if-match {{ _cf_funct_result.ETag }} --function-config file:///tmp/cf_config --function-code fileb:///tmp/funct/function.js"
+    register: _cf_function
 
-- name: Setting previous command output into variable.
-  ansible.builtin.set_fact:
-    _cf_function: "{{ _cf_function.stdout | from_json }}"
-  when: (_cf_funct_list_result.stdout | from_json | length) > 0
+  - name: Setting previous command output into variable.
+    ansible.builtin.set_fact:
+      _cf_function: "{{ _cf_function.stdout | from_json }}"
 
 - name: Print cf function details.
   ansible.builtin.debug:
