@@ -10,7 +10,7 @@
 - name: Get details of CloudFront function
   ansible.builtin.command: "aws cloudfront get-function --name {{ _requirements.name }} /tmp/cf_funct"
   register: _cf_funct_result
-  when: _cf_funct_list_result.stdout | length > 0
+  when: (_cf_funct_list_result.stdout | from_json | length) > 0
 
 - name: Setting command output into variable.
   ansible.builtin.set_fact:
