@@ -40,6 +40,10 @@
     dest: "/tmp/{{ _requirements.name }}.zip"
     format: zip
 
+- name: Handle CloudFront function.
+  ansible.builtin.include_tasks: handle_cf_function.yml
+  when: _requirements.cf_function is defined
+
 - name: Remove function directory.
   ansible.builtin.file:
     path: /tmp/funct
