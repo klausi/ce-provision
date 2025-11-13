@@ -29,7 +29,7 @@
         resource: "*"
         action:
         - "lambda:GetFunction"
-      policy_document: "{{ lookup('template', 'lambda_edge_policy.json') }}"
+      policy_document: "{{ lookup('template', 'lambda_edge_policy.json.j2') }}"
   when: _requirements.cloudfront is defined
 # need task to configure cloudwatch log group and use it for function
 
