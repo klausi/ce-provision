@@ -74,7 +74,7 @@
                     + ([_new_function] if _new_function not in (item.functions | default([])) else [])
                   )
               })
-          ) if item.path == path_to_match or _requirements.cloudfront.on[0] == 'all' else item
+          ) if item.path in _requirements.cloudfront.on or _requirements.cloudfront.on[0] == 'all' else item
         ] }}
   loop: "{{ _cf_paths }}"
 
