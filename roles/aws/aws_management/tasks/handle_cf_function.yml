@@ -57,7 +57,7 @@
     _new_function:
       type: cf
       arn: "{{ _cf_function_arn }}"
-      event: "{{ requirements.cloudfront.set_as }}"
+      event: "{{ _requirements.cloudfront.set_as }}"
 
 - name: Append functions to _cf_paths.
   ansible.builtin.set_fact:
