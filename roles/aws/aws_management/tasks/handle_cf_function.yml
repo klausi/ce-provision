@@ -3,10 +3,6 @@
   register: _cf_funct_list_result
   failed_when: false
 
-- name: Print results.
-  ansible.builtin.debug:
-    msg: "{{ _cf_funct_list_result }}"
-
 - name: Get details of CloudFront function
   ansible.builtin.command: "aws cloudfront get-function --name {{ _requirements.name }} /tmp/cf_funct"
   register: _cf_funct_result
@@ -30,7 +26,7 @@
     mode: 0644
 
 - name: Create CF function.
-  ansible.builtin.command: "aws cloudfront create-function --function-config file:///tmp/cf_config --name {{ _requirements.name }} --function-code fileb://{{ _ce_provision_build_dir }}/files/{{ _funct.code }}"
+  ansible.builtin.command: "aws cloudfront create-function --function-config file:///tmp/cf_config --name {{ _requirements.name }} --function-code fileb:///tmp/funct/function.js"
   register: _cf_function
   when: (_cf_funct_list_result.stdout | from_json | length) == 0
 
@@ -40,7 +36,7 @@
   when: (_cf_funct_list_result.stdout | from_json | length) == 0
 
 - name: Update CloudFront function.
-  ansible.builtin.command: "aws cloudfront update-function --name {{ _requirements.name }} --if-match {{ _cf_funct_result.ETag }} --function-config file:///tmp/cf_config --function-code fileb://{{ _ce_provision_build_dir }}/files/{{ _funct.code }}"
+  ansible.builtin.command: "aws cloudfront update-function --name {{ _requirements.name }} --if-match {{ _cf_funct_result.ETag }} --function-config file:///tmp/cf_config --function-code fileb:///tmp/funct/function.js"
   register: _cf_function
   when: (_cf_funct_list_result.stdout | from_json | length) > 0
 
