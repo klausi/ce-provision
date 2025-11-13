@@ -15,7 +15,7 @@
 - name: Setting command output into variable.
   ansible.builtin.set_fact:
     _cf_funct_result: "{{ _cf_funct_result.stdout | from_json }}"
-  when: _cf_funct_list_result.stdout | length > 0
+  when: (_cf_funct_list_result.stdout | from_json | length) > 0
 
 - name: Create CF function ARN.
   ansible.builtin.set_fact:
@@ -32,22 +32,22 @@
 - name: Create CF function.
   ansible.builtin.command: "aws cloudfront create-function --function-config file:///tmp/cf_config --name {{ _requirements.name }} --function-code fileb://{{ _ce_provision_build_dir }}/files/{{ _funct.code }}"
   register: _cf_function
-  when: _cf_funct_list_result.stdout | length == 0
+  when: (_cf_funct_list_result.stdout | from_json | length) == 0
 
 - name: Setting previous command output into variable.
   ansible.builtin.set_fact:
     _cf_function: "{{ _cf_function.stdout | from_json }}"
-  when: _cf_funct_list_result.stdout | length == 0
+  when: (_cf_funct_list_result.stdout | from_json | length) == 0
 
 - name: Update CloudFront function.
   ansible.builtin.command: "aws cloudfront update-function --name {{ _requirements.name }} --if-match {{ _cf_funct_result.ETag }} --function-config file:///tmp/cf_config --function-code fileb://{{ _ce_provision_build_dir }}/files/{{ _funct.code }}"
   register: _cf_function
-  when: _cf_funct_list_result.stdout | length > 0
+  when: (_cf_funct_list_result.stdout | from_json | length) > 0
 
 - name: Setting previous command output into variable.
   ansible.builtin.set_fact:
     _cf_function: "{{ _cf_function.stdout | from_json }}"
-  when: _cf_funct_list_result.stdout | length > 0
+  when: (_cf_funct_list_result.stdout | from_json | length) > 0
 
 - name: Publish CloudFront function.
   ansible.builtin.command: "aws cloudfront publish-function --name {{ _requirements.name }} --if-match {{ _cf_function.ETag }}"
