@@ -61,7 +61,7 @@
       arn: "{{ _cf_function_arn }}"
       event: "{{ _requirements.cloudfront.event_type }}"
 
-- name: Append functions to _cf_paths.
+- name: Set empty list for updated items.
   ansible.builtin.set_fact:
     new_items: []
 
