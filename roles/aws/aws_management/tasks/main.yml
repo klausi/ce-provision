@@ -57,17 +57,9 @@
   - name: Get CloudFront distro.
     ansible.builtin.shell: "aws cloudfront get-distribution-config --id {{ aws_management.cf_distro.id }} --output json > /tmp/dist-config.json"
 
-  - name: Get CloudFront distro.
-    ansible.builtin.debug:
-      var: lookup('ansible.builtin.file', '/tmp/dist-config.json')
-
   - name: Add functions to cf distro.
     ansible.builtin.include_tasks: add_functions.yml
     loop: "{{ _cf_paths }}"
-
-  - name: Get CloudFront distro.
-    ansible.builtin.debug:
-      var: lookup('ansible.builtin.file', '/tmp/dist-config.json')
 
   - name: Change ETag to IfMatch.
     ansible.builtin.command: "sed -i 's,ETag,IfMatch,g' /tmp/dist-config.json"
