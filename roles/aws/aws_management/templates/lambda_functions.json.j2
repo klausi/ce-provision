@@ -1,0 +1,13 @@
+
+"LambdaFunctionAssociations": {
+  "Items": [
+{% for association in _lambda_functions %}
+    {
+      "EventType": "{{ association.event }}",
+      "LambdaFunctionARN": "{{ association.arn }}",
+      "IncludeBody": false
+    }{% if not loop.last %},{% endif %}
+{% endfor %}
+  ],
+  "Quantity": {{ _lambda_functions | length }}
+}

@@ -40,7 +40,11 @@
     dest: "/tmp/{{ _requirements.name }}.zip"
     format: zip
 
-- name: Remove function directory
+- name: Handle CloudFront function.
+  ansible.builtin.include_tasks: handle_cf_function.yml
+  when: _requirements.cf_function is defined
+
+- name: Remove function directory.
   ansible.builtin.file:
     path: /tmp/funct
     state: absent
@@ -64,4 +68,7 @@
 
 - name: Handle API Gateway.
   ansible.builtin.include_tasks: handle_api.yml
-  when: _requirements.api is defined
+  when:
+   - aws_management.api_gateway is defined
+   - aws_management.api_gateway.create
+   - _requirements.api is defined
