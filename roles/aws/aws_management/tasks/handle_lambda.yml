@@ -88,7 +88,7 @@
       {{ _cf_paths | map('dict2items') | map('items2dict') | list |
          map('combine',
              {
-               'functions': (item.functions + ([_new_function] if ((item.path in _requirements.cloudfront.paths or _requirements.cloudfront.paths[0] == 'all') and _new_function not in item.functions)))
+               'functions': ((item.functions | default([])) + ([_new_function] if ((item.path in _requirements.cloudfront.paths or _requirements.cloudfront.paths[0] == 'all') and _new_function not in item.functions)))
              }
          ) | list }}
   loop: "{{ _cf_paths | list }}"
