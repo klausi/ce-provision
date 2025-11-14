@@ -78,9 +78,9 @@
       event: "{{ _requirements.cloudfront.event_type }}"
   when: _requirements.cloudfront is defined
 
-- name: Set empty list for updated items.
-  ansible.builtin.set_fact:
-    new_items: []
+- name: print _cf_paths
+  ansible.builtin.debug:
+    msg: "{{ _cf_paths }}"
 
 - name: Append functions to _cf_paths.
   ansible.builtin.set_fact:

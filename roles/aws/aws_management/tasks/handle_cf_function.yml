@@ -57,13 +57,17 @@
       arn: "{{ _cf_function_arn }}"
       event: "{{ _requirements.cloudfront.event_type }}"
 
+- name: print _cf_paths
+  ansible.builtin.debug:
+    msg: "{{ _cf_paths }}"
+
 - name: Append functions to _cf_paths.
   ansible.builtin.set_fact:
     _cf_paths: >-
       {{ _cf_paths | map('dict2items') | map('items2dict') | list |
          map('combine',
              {
-               'functions': (item.functions + ([_new_function] if (item.path in _requirements.cloudfront.paths or _requirements.cloudfront.paths[0] == 'all') and _new_function not in (item.functions)))
+               'functions': (item.functions + ([_new_function] if (item.path in _requirements.cloudfront.paths or _requirements.cloudfront.paths[0] == 'all') and _new_function not in (item.functions) else []))
              }
          ) | list }}
   loop: "{{ _cf_paths | list }}"
