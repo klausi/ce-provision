@@ -78,15 +78,11 @@
       event: "{{ _requirements.cloudfront.event_type }}"
   when: _requirements.cloudfront is defined
 
-- name: print _cf_paths
-  ansible.builtin.debug:
-    msg: "{{ _cf_paths }}"
-
-- name: Initialize updated paths
+- name: Initialize updated paths.
   ansible.builtin.set_fact:
     _updated_paths: []
 
-- name: Append functions to _cf_paths
+- name: Append functions to _cf_paths.
   ansible.builtin.set_fact:
     _updated_paths: >-
       {{ _updated_paths + [
@@ -99,10 +95,6 @@
         ] }}
   loop: "{{ _cf_paths }}"
 
-- name: Update _cf_paths
+- name: Update _cf_paths.
   ansible.builtin.set_fact:
     _cf_paths: "{{ _updated_paths }}"
-
-- name: print _cf_paths
-  ansible.builtin.debug:
-    msg: "{{ _cf_paths }}"
