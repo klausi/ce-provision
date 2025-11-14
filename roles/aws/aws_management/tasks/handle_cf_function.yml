@@ -72,3 +72,6 @@
          ) | list }}
   loop: "{{ _cf_paths | list }}"
 
+- name: print _cf_paths
+  ansible.builtin.debug:
+    msg: "{{ _cf_paths }}"
