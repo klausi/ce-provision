@@ -82,16 +82,26 @@
   ansible.builtin.debug:
     msg: "{{ _cf_paths }}"
 
-- name: Append functions to _cf_paths.
+- name: Initialize updated paths
   ansible.builtin.set_fact:
-    _cf_paths: >-
-      {{ _cf_paths | map('dict2items') | map('items2dict') | list |
-         map('combine',
-             {
-               (item.functions | default([])) + ([_new_function] if (item.path in _requirements.cloudfront.paths or _requirements.cloudfront.paths[0] == 'all') and _new_function not in (item.functions | default([])) else [])
-             }
-         ) | list }}
-  loop: "{{ _cf_paths | list }}"
+    _updated_paths: []
+
+- name: Append functions to _cf_paths
+  ansible.builtin.set_fact:
+    _updated_paths: >-
+      {{ _updated_paths + [
+          item | combine({
+            'functions': (
+              (item.functions | default([])) +
+              ([_new_function] if (item.path in _requirements.cloudfront.paths or _requirements.cloudfront.paths[0] == 'all') and _new_function not in (item.functions | default([])) else [])
+            )
+          })
+        ] }}
+  loop: "{{ _cf_paths }}"
+
+- name: Update _cf_paths
+  ansible.builtin.set_fact:
+    _cf_paths: "{{ _updated_paths }}"
 
 - name: print _cf_paths
   ansible.builtin.debug:
