@@ -57,10 +57,6 @@
       arn: "{{ _cf_function_arn }}"
       event: "{{ _requirements.cloudfront.event_type }}"
 
-- name: print _cf_paths
-  ansible.builtin.debug:
-    msg: "{{ _cf_paths }}"
-
 - name: Initialize updated paths
   ansible.builtin.set_fact:
     _updated_paths: []
@@ -81,7 +77,3 @@
 - name: Update _cf_paths
   ansible.builtin.set_fact:
     _cf_paths: "{{ _updated_paths }}"
-
-- name: print _cf_paths
-  ansible.builtin.debug:
-    msg: "{{ _cf_paths }}"
