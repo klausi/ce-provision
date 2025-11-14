@@ -43,7 +43,7 @@
     _regex_find: "{{ item.path }}"
   when: item.path != "default"
 
-- name: Replace FunctionAssociations using shell script
+- name: Replace FunctionAssociations using shell script.
   ansible.builtin.shell: |
     cat > /tmp/replace_script.py << 'SCRIPT'
     import json
@@ -53,7 +53,7 @@
     with open('{{ input_file }}', 'r') as f:
         content = f.read()
 
-    replacement = '''{{ _lambda_replacement.content | b64decode }}'''
+    replacement = '''{{ _cf_replacement.content | b64decode }}'''
 
     # Find position after the specified search term
     default_pos = content.find('"{{ _regex_find }}"')
@@ -91,7 +91,7 @@
     src: /tmp/output_file.json
     dest: /tmp/dist-config.json
 
-- name: Replace LambdaFunctionAssociations using shell script
+- name: Replace LambdaFunctionAssociations using shell script.
   ansible.builtin.shell: |
     cat > /tmp/replace_script.py << 'SCRIPT'
     import json
