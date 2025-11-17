@@ -113,3 +113,24 @@
       # Restart docker
       service docker restart
   when: firewall_config.restart_docker
+
+- name: Install Firewall Drift check
+  when: firewall_config.check_firewall_drift
+  block:
+    - name: Install check-firewall-drift script.
+      ansible.builtin.template:
+        src: "check-firewall-script.sh.j2"
+        dest: "/usr/local/sbin/check-firewall-drift.sh"
+        owner: root
+        group: root
+        mode: 0744
+        force: true
+
+    - name: Create systemd timer and service to execute check-firewall-drift.
+      ansible.builtin.include_role:
+        name: contrib/systemd_timers
+      vars:
+        timers:
+          check-firewall-drift:
+            timer_command: "/usr/local/sbin/check-firewall-drift.sh"
+            timer_OnCalendar: "{{ firewall_config.check_firewall_drift_oncalendar }}"
