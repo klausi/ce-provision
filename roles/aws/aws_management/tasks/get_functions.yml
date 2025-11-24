@@ -9,7 +9,7 @@
 
 - name: Include the vars from requirements.yml file.
   ansible.builtin.set_fact:
-    _requirements: "{{ lookup('file', '/tmp/funct/requirements.yml') | from_yaml }}"
+    _requirements: "{{ lookup('template', '/tmp/funct/requirements.yml') | from_yaml }}"
 
 - name: Find all .j2 template files.
   ansible.builtin.find:
