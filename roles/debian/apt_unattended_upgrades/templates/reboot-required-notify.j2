@@ -2,11 +2,36 @@
 
 set -eu
 
-# Notify when the kernel bump is at least this significant
-#   MAJOR | MINOR | PATCH | ABI | SECURITY
-NOTIFY_LEVEL="{{ apt_unattended_upgrades.rebootnotifylevel }}"
+# Notify when the kernel bump is at least this significant.
+# You can specify:
+#   - a single level:   MAJOR | MINOR | PATCH | ABI | SECURITY
+#   - or multiple:      e.g. "major minor security"
+#
+# Single value → threshold mode (backwards compatible):
+#   major    → MAJOR only
+#   minor    → MAJOR + MINOR
+#   patch    → MAJOR + MINOR + PATCH
+#   abi      → MAJOR + MINOR + PATCH + ABI
+#   security → SECURITY only (from security pocket)
+#
+# Multiple values (space or comma separated) → list mode:
+#   e.g. "major minor security" → MAJOR or MINOR or SECURITY (but NOT patch/abi)
+NOTIFY_LEVEL_RAW="{{ apt_unattended_upgrades.rebootnotifylevel }}"
 
-# Map notify level to a numeric significance threshold
+# Normalise: lowercase, commas → spaces, squeeze spaces, trim ends
+NOTIFY_LEVEL_RAW="${NOTIFY_LEVEL_RAW:-major}"
+NOTIFY_LEVELS="$(printf '%s' "$NOTIFY_LEVEL_RAW" \
+  | tr 'A-Z,' 'a-z ' \
+  | tr -s ' ' \
+  | sed 's/^ //; s/ $//')"
+
+# Decide mode: SINGLE = old threshold behaviour, LIST = multi-select
+case "$NOTIFY_LEVELS" in
+  *" "*) LEVEL_MODE="LIST" ;;  # contains at least one space → multiple tokens
+  *)     LEVEL_MODE="SINGLE" ;;
+esac
+
+# Map notify level to a numeric significance threshold (for SINGLE mode).
 # SECURITY is handled separately and mapped to rank 0 here.
 level_rank() {
   case "$1" in
@@ -30,17 +55,19 @@ rank_to_str() {
   esac
 }
 
-# Extract X.Y.Z (upstream) and ABI (string) from a kernel release like
+# Extract X.Y.Z (upstream) and ABI (string) from a kernel release like:
+#   6.1.0-40-cloud-amd64
+#   6.1.0-0.deb12.9-amd64
 extract_upstream_and_abi() {
   kr="$1"
-  upstream="${kr%%-*}"           # before first '-': e.g. 6.1.0
-  rest="${kr#*-}"                # after first '-': e.g. 40-cloud-amd64 or 0.deb12.9-amd64
-  abi="${rest%%-*}"              # before next '-': e.g. 40 or 0.deb12.9
+  upstream="${kr%%-*}"           # before first '-' e.g. 6.1.0
+  rest="${kr#*-}"                # after first '-' e.g. 40-cloud-amd64 or 0.deb12.9-amd64
+  abi="${rest%%-*}"              # before next '-' e.g. 40 or 0.deb12.9
   printf '%s %s\n' "$upstream" "$abi"
 }
 
-# Compare two upstream versions X.Y.Z numerically
-# Output: echo 1 for MAJOR, 2 for MINOR, 3 for PATCH, 0 for equal
+# Compare two upstream versions X.Y.Z numerically.
+# Output: 1=MAJOR, 2=MINOR, 3=PATCH, 0=equal.
 diff_level_upstream() {
   a="$1" b="$2"
   IFS=.; set -- $a; aM=${1:-0}; am=${2:-0}; ap=${3:-0}
@@ -51,7 +78,7 @@ diff_level_upstream() {
   echo 0
 }
 
-# Reads kernel lines from /run/reboot-required.pkgs
+# Reads kernel lines from /run/reboot-required.pkgs and returns "upstream abi" of the highest.
 find_latest_kernel_from_pkgs() {
   pkgs_file="$1"
   if [ -r "$pkgs_file" ] && grep -q '^linux-image-' "$pkgs_file"; then
@@ -76,9 +103,26 @@ is_pkg_security_update() {
   out="$(apt-cache policy "$pkg" 2>/dev/null || true)"
   # Match common security indicators:
   # - security.debian.org / debian-security
-  # - suites like bookworm-security/bullseye-security
+  # - suites like bookworm-security / bullseye-security
   # - historical "oldstable/updates" style
   echo "$out" | grep -Eqi '(debian-security|security\.debian\.org|-security(/| )|/updates )'
+}
+
+# Scan /run/reboot-required.pkgs for ANY linux-image-* that is from security.
+security_hit_in_pkgs_file() {
+  pkgs_file="$1"
+  [ -r "$pkgs_file" ] || return 1
+  grep -q '^linux-image-' "$pkgs_file" || return 1
+  while IFS= read -r pkg; do
+    case "$pkg" in
+      linux-image-*)
+        if is_pkg_security_update "$pkg"; then
+          return 0
+        fi
+        ;;
+    esac
+  done < "$pkgs_file"
+  return 1
 }
 
 # Compute kernel bump info WITHOUT using return codes to signal decisions.
@@ -117,7 +161,32 @@ if [ -f /run/reboot-required ] && [ ! -f /run/reboot-mail-sent ]; then
   REBOOTREQPKGS="$(cat /run/reboot-required.pkgs 2>/dev/null || true)"
   CURRENTKERNEL=$(/bin/uname -r)
 
-  WANT_RANK="$(level_rank "$NOTIFY_LEVEL")"
+  # Prepare mode-specific config
+  if [ "$LEVEL_MODE" = "SINGLE" ]; then
+    # Old behaviour: a single level string → threshold rank
+    WANT_RANK="$(level_rank "$NOTIFY_LEVELS")"
+    WANT_SECURITY_ONLY=0
+    if [ "$WANT_RANK" -eq 0 ]; then
+      WANT_SECURITY_ONLY=1
+    fi
+  else
+    # LIST mode: flags per level
+    WANT_MAJOR=0
+    WANT_MINOR=0
+    WANT_PATCH=0
+    WANT_ABI=0
+    WANT_SECURITY=0
+    for lvl in $NOTIFY_LEVELS; do
+      case "$lvl" in
+        major)    WANT_MAJOR=1 ;;
+        minor)    WANT_MINOR=1 ;;
+        patch)    WANT_PATCH=1 ;;
+        abi)      WANT_ABI=1 ;;
+        security) WANT_SECURITY=1 ;;
+      esac
+    done
+  fi
+
   LATEST="$(find_latest_kernel_from_pkgs /run/reboot-required.pkgs || true)"
 
   SEND_MAIL_REASON="(default)"
@@ -129,39 +198,63 @@ if [ -f /run/reboot-required ] && [ ! -f /run/reboot-mail-sent ]; then
     LATEST_UP="$1"
     LATEST_ABI="$2"
 
-    if [ "$WANT_RANK" -eq 0 ]; then
-      # SECURITY mode: send if ANY linux-image-* in reboot-required.pkgs
-      SEC_HIT=1
-      if printf '%s\n' "$REBOOTREQPKGS" | grep -q '^linux-image-'; then
-        printf '%s\n' "$REBOOTREQPKGS" \
-        | grep '^linux-image-' \
-        | while IFS= read -r pkg; do
-            if is_pkg_security_update "$pkg"; then
-              echo hit
-              break
-            fi
-          done \
-        | grep -q '^hit$' && SEC_HIT=0 || SEC_HIT=1
-      fi
-
-      if [ "$SEC_HIT" -eq 0 ]; then
-        SEND_MAIL=0
-        SEND_MAIL_REASON="at least one kernel package is from Debian security (NOTIFY_LEVEL=SECURITY)"
+    if [ "$LEVEL_MODE" = "SINGLE" ]; then
+      if [ "${WANT_SECURITY_ONLY:-0}" -eq 1 ]; then
+        # SECURITY only (single mode): ignore version bump, rely purely on security source
+        if security_hit_in_pkgs_file /run/reboot-required.pkgs; then
+          SEND_MAIL=0
+          SEND_MAIL_REASON="at least one kernel package is from Debian security (NOTIFY_LEVEL=security)"
+        else
+          SEND_MAIL=1
+          SEND_MAIL_REASON="no kernel package from Debian security (suppressing)"
+        fi
       else
-        SEND_MAIL=1
-        SEND_MAIL_REASON="no kernel package from Debian security (suppressing)"
+        # Version-based threshold mode (MAJOR/MINOR/PATCH/ABI)
+        set -- $(kernel_bump_info "$CURRENTKERNEL" "$LATEST_UP" "$LATEST_ABI")
+        DIFF_RANK="$1"
+        DIFF_LABEL="$2"
+
+        if [ "$DIFF_RANK" -ne 0 ] && [ "$DIFF_RANK" -le "$WANT_RANK" ]; then
+          SEND_MAIL=0
+          SEND_MAIL_REASON="kernel bump >= $NOTIFY_LEVELS (detected: $DIFF_LABEL)"
+        else
+          SEND_MAIL=1
+          SEND_MAIL_REASON="kernel bump < $NOTIFY_LEVELS (detected: $DIFF_LABEL) – suppressing"
+        fi
       fi
     else
+      # LIST mode: major/minor/patch/abi/security as independent toggles
+      KERNEL_MATCH=0
+      SECURITY_MATCH=0
+
       set -- $(kernel_bump_info "$CURRENTKERNEL" "$LATEST_UP" "$LATEST_ABI")
       DIFF_RANK="$1"
       DIFF_LABEL="$2"
 
-      if [ "$DIFF_RANK" -ne 0 ] && [ "$DIFF_RANK" -le "$WANT_RANK" ]; then
+      case "$DIFF_LABEL" in
+        MAJOR) [ "${WANT_MAJOR:-0}" -eq 1 ] && KERNEL_MATCH=1 ;;
+        MINOR) [ "${WANT_MINOR:-0}" -eq 1 ] && KERNEL_MATCH=1 ;;
+        PATCH) [ "${WANT_PATCH:-0}" -eq 1 ] && KERNEL_MATCH=1 ;;
+        ABI)   [ "${WANT_ABI:-0}"   -eq 1 ] && KERNEL_MATCH=1 ;;
+        *) : ;;
+      esac
+
+      if [ "${WANT_SECURITY:-0}" -eq 1 ] && security_hit_in_pkgs_file /run/reboot-required.pkgs; then
+        SECURITY_MATCH=1
+      fi
+
+      if [ "$KERNEL_MATCH" -eq 1 ] && [ "$SECURITY_MATCH" -eq 1 ]; then
         SEND_MAIL=0
-        SEND_MAIL_REASON="kernel bump >= $NOTIFY_LEVEL (detected: $DIFF_LABEL)"
+        SEND_MAIL_REASON="kernel bump ($DIFF_LABEL) and security-source kernel (NOTIFY_LEVELS=$NOTIFY_LEVELS)"
+      elif [ "$KERNEL_MATCH" -eq 1 ]; then
+        SEND_MAIL=0
+        SEND_MAIL_REASON="kernel bump type allowed by policy (detected: $DIFF_LABEL; NOTIFY_LEVELS=$NOTIFY_LEVELS)"
+      elif [ "$SECURITY_MATCH" -eq 1 ]; then
+        SEND_MAIL=0
+        SEND_MAIL_REASON="security-source kernel allowed by policy (NOTIFY_LEVELS=$NOTIFY_LEVELS)"
       else
         SEND_MAIL=1
-        SEND_MAIL_REASON="kernel bump < $NOTIFY_LEVEL (detected: $DIFF_LABEL) – suppressing"
+        SEND_MAIL_REASON="no bump type or security-source kernel allowed by policy (NOTIFY_LEVELS=$NOTIFY_LEVELS)"
       fi
     fi
   else
@@ -171,8 +264,8 @@ if [ -f /run/reboot-required ] && [ ! -f /run/reboot-mail-sent ]; then
   fi
 
   if [ "$SEND_MAIL" -eq 0 ]; then
-    printf 'A reboot is required on %s\n\nFlag: /run/reboot-required\n\nDesired reboot time: {{ apt_unattended_upgrades.rebootschedule }}\n\nPackages awaiting reboot:\n%s\n\nCurrent running kernel: %s\n\nNotify policy: %s (NOTIFY_LEVEL=%s)\n\nIMPORTANT: ONLY REBOOT IF /run/reboot-required STILL EXISTS ON THE HOST\n' \
-      "$HOST" "$REBOOTREQPKGS" "$CURRENTKERNEL" "$SEND_MAIL_REASON" "$NOTIFY_LEVEL" \
+    printf 'A reboot is required on %s\n\nFlag: /run/reboot-required\n\nDesired reboot time: {{ apt_unattended_upgrades.rebootschedule }}\n\nPackages awaiting reboot:\n%s\n\nCurrent running kernel: %s\n\nNotify policy: %s (NOTIFY_LEVELS=%s)\n\nIMPORTANT: ONLY REBOOT IF /run/reboot-required STILL EXISTS ON THE HOST\n' \
+      "$HOST" "$REBOOTREQPKGS" "$CURRENTKERNEL" "$SEND_MAIL_REASON" "$NOTIFY_LEVELS" \
     | /usr/bin/mail -s "Reboot required on $HOST" -r "{{ apt_unattended_upgrades.rebootnotifymailfrom }}" "{{ apt_unattended_upgrades.rebootnotifymailto }}"
     /usr/bin/touch /run/reboot-mail-sent
   fi
