@@ -5,7 +5,7 @@ Provides a wrapper for managing the APT `unattended-upgrades` configuration.
 <!--ENDTOC-->
 
 ## Overview
-Since Debian 9 the `unattended-upgrades` package and service have been enabled by default. This role allows you to configure that by replacing the standard config with a templated copy. By default we enable `unattended-upgrades` with standard Debian updates and Debian security patches, plus emailing of results in the case of an upgrade error.
+Since Debian 9 the `unattended-upgrades` package and service have been enabled by default. This role allows you to configure that by replacing the standard config with a templated copy. By default we enable `unattended-upgrades` with standard Debian updates and Debian security patches, plus emailing of results in the case of an upgrade error. It also deploys a systemd timer/service which checks for dpkg's reboot-required flag file, and sends an Email if a reboot is required to complete updates - this is an alternative to `automatic_reboot` where ATTENDED reboots are preferred.
 
 ## General settings
 You should make sure you set `apt_unattended_upgrades.mail` in your implementation to get emails from your server when the service runs.
@@ -13,6 +13,8 @@ You should make sure you set `apt_unattended_upgrades.mail` in your implementati
 If you do not want to enable the `unattended-upgrades` service, set `enable: false`. *However*, please note your Debian server will probably have it installed as standard and the role will not *remove* `unattended-upgrades` if it is already installed, you will need to do that manually.
 
 Please review the `50unattended-upgrades.j2` file that ships with this role for inline documentation for all options. You can also see what options are supported by the role by reviewing where variables are inserted into that template.
+
+If you want to receive Email alerts when a host needs a reboot to complete it's updates, set `rebootnotifyallow: true` and `rebootnotifymailfrom`/`rebootnotifymailto` Email addresses. Also, optionally set `rebootschedule` with a text string indicating desired reboot/maintenance window.
 
 ## Adding origins and blocked packages
 Please review the `50unattended-upgrades.j2` file that ships with this role for detailed inline documentation on how to use `apt_unattended_upgrades.origins` and `apt_unattended_upgrades.blocked_packages`.
@@ -67,6 +69,8 @@ apt_unattended_upgrades:
   rebootnotifyallow: false # Send email when reboot is required
   rebootnotifymailfrom: "sysadmins@example.com" # Send reboot notify email from address
   rebootnotifymailto: "sysadmins@example.com" # Send reboot notify email to address
+  rebootschedule: "No mandated schedule"
+  rebootnotifylevel: "major" # Limit reboot notification for specific version component: major, minor, patch, abi or security
 
 ```
 
