@@ -76,7 +76,7 @@
 - name: Set drupal fallback location if defined.
   set_fact:
     drupal_fallback_behavior: "{{ nginx.drupal_fallback }}"
-  when: nginx.drupal_fallback is defined and nginx.drupal_fallback
+  when: nginx.drupal_fallback is defined and (nginx.drupal_fallback | length > 0)
 
 - name: Copy project type-specific configuration in place.
   ansible.builtin.template:
