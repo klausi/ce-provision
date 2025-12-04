@@ -65,7 +65,7 @@
         runtime: "{{ _requirements.lambda.runtime }}"
         function_file: "/tmp/{{ _requirements.name }}.zip"
         handler: "{{ _requirements.lambda.main_file }}.{{ _requirements.lambda.main_function }}"
-        s3_bucket: "codeenigma-{{ _aws_profile }}-general-storage-us-east-1"
+        s3_bucket: "codeenigma-{{ _infra_name }}-general-storage-us-east-1"
         s3_bucket_prefix: "lambda-functions"
         tags:
           Name: "{{ _requirements.name }}"
