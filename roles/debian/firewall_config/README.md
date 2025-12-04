@@ -133,6 +133,7 @@ firewall_config:
   check_firewall_drift_emailfrom: "sysadmins@example.com"
   check_firewall_drift_emailto: "sysadmins@example.com"
   check_firewall_drift_oncalendar: "02:30"
+  template_filename: check-firewall-drift.sh
 
 ```
 
@@ -144,4 +145,3 @@ A script (firewall-drift-check.sh) and a related systemd service/timer is instal
 It's purpose is to check for transient firewall modification (such as during testing, or temporary measures) which should be removed.
 
 It compares the content of /etc/firewall.bash with the current/running iptables configuration, and upon finding differences, will Email a warning to the specified Email address.
-
