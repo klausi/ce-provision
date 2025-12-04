@@ -85,3 +85,4 @@ firewall_config:
   check_firewall_drift_emailfrom: "sysadmins@example.com"
   check_firewall_drift_emailto: "sysadmins@example.com"
   check_firewall_drift_oncalendar: "02:30"
+  template_filename: check-firewall-drift.sh
