@@ -70,7 +70,9 @@ apt_unattended_upgrades:
   rebootnotifymailfrom: "sysadmins@example.com" # Send reboot notify email from address
   rebootnotifymailto: "sysadmins@example.com" # Send reboot notify email to address
   rebootschedule: "No mandated schedule"
-  rebootnotifylevel: "major" # Limit reboot notification for specific version component: major, minor, patch, abi or security
+  # Limit reboot notifications for specific version component: major, minor, patch, abi or security
+  # Allows multiple values, space separated
+  rebootnotifylevel: "major"
 
 ```
 

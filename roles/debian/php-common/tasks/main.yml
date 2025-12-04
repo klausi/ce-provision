@@ -73,6 +73,13 @@
   when:
     - version < 8
 
+- name: Install additional PHP packages
+  ansible.builtin.include_role:
+    name: debian/apt_extra_packages
+  vars:
+    apt_extra_packages: "{{ (php.version | list | map('string')) | product(php.additional_packages) | map('join', '-') | map('regex_replace', '^(.+)-(.+)$', 'php\\1-\\2') | list }}"
+  when: php.additional_packages | length > 0
+
 - name: Setup xdebug.
   ansible.builtin.include_role:
     name: debian/php_xdebug
