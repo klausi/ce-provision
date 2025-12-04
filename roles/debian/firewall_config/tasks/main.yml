@@ -125,6 +125,10 @@
         group: root
         mode: 0744
         force: true
+      with_first_found:
+        - "{{ playbook_dir }}/templates/check-firewall-script.sh.j2"
+        - "{{ _ce_provision_base_dir }}/config/files/templates/check-firewall-script.sh.j2"
+        - "check-firewall-script.sh.j2"
 
     - name: Create systemd timer and service to execute check-firewall-drift.
       ansible.builtin.include_role:
