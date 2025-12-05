@@ -15,7 +15,7 @@ wazuh_agent_sources_installation:
 wazuh:
   path: wazuh
   #roles_directory: "/path/to/roles" # defaults to /home/controller/.ansible/roles/wazuh-ansible
-  branch: "main" # wazuh-ansible git branch to checkout - not to be confused with wazuh_version!
+  branch: "v4.14.0" # wazuh-ansible git branch to checkout - not to be confused with wazuh_version!
   # Agent variables, installed locally by default
   # Role defaults - https://github.com/wazuh/wazuh-ansible/blob/master/roles/wazuh/ansible-wazuh-agent/defaults/main.yml
   agent:
@@ -98,6 +98,8 @@ wazuh:
     wazuh_manager_log_level: 3
     wazuh_manager_email_level: 12
     wazuh_manager_config:
+      ruleset:
+        rules_path: "{{ playbook_dir }}/../roles/debian/wazuh/templates/var-ossec-rules-local_rules.xml.j2"
       decoder_dir: "ruleset/decoders"
       rule_dir: "ruleset/rules"
       active_responses:
