@@ -33,9 +33,9 @@ aws_rds:
   master_user_password: hellothere
   force_update_password: true # not required. Set to True to update your cluster password with I(master_user_password).
   # enable_performance_insights: undefined # not required. Whether to enable Performance Insights for the DB instance.
-  # preferred_backup_window: undefined # not required. The daily time range (in UTC) of at least 30 minutes, during which automated backups are created if automated backups are enabled using I(backup_retention_period). The option must be in the format of "hh24:mi-hh24:mi" and not conflict with I(preferred_maintenance_window).
+  preferred_backup_window: "00:01-01:00" # not required. The daily time range (in UTC) of at least 30 minutes, during which automated backups are created if automated backups are enabled using I(backup_retention_period). The option must be in the format of "hh24:mi-hh24:mi" and not conflict with I(preferred_maintenance_window).
   copy_tags_to_snapshot: true
-  # preferred_maintenance_window: undefined # not required. The weekly time range (in UTC) of at least 30 minutes, during which system maintenance can occur. Sample: "sun:09:31-sun:10:01".
+  preferred_maintenance_window: "fri:02:00-fri:03:00" # not required. The weekly time range (in UTC) of at least 30 minutes, during which system maintenance can occur. Sample: "sun:09:31-sun:10:01".
   allow_major_version_upgrade: false
   # auto_minor_version_upgrade: undefined # not required. Whether minor version upgrades are applied automatically to the DB instance during the maintenance window.
   tags: {}
