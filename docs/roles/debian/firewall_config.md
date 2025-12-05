@@ -129,7 +129,19 @@ firewall_config:
       - "iptables -A INPUT -s 10.8.0.0/24 -i tun0 -j ACCEPT" # Accept traffic from the VPN on all interfaces - change this if you change openvpn_config default addresses
       - "iptables -A FORWARD -i tun0 -o eth0 -j ACCEPT" # Forward traffic from the VPN interface out via eth0
       - "iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE" # Replace the source IP with the eth0 public IP when forwarding outbound
+  check_firewall_drift: false
+  check_firewall_drift_emailfrom: "sysadmins@example.com"
+  check_firewall_drift_emailto: "sysadmins@example.com"
+  check_firewall_drift_oncalendar: "02:30"
+  template_filename: check-firewall-drift.sh
 
 ```
 
 <!--ENDROLEVARS-->
+
+## Firewall Drift Check
+
+A script (firewall-drift-check.sh) and a related systemd service/timer is installed with this role.
+It's purpose is to check for transient firewall modification (such as during testing, or temporary measures) which should be removed.
+
+It compares the content of /etc/firewall.bash with the current/running iptables configuration, and upon finding differences, will Email a warning to the specified Email address.
