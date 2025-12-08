@@ -136,5 +136,5 @@
       vars:
         timers:
           check-firewall-drift:
-            timer_command: "/usr/local/sbin/{{ firewall_config.template_filename }}.sh"
+            timer_command: "/usr/local/sbin/{{ firewall_config.template_filename }}"
             timer_OnCalendar: "{{ firewall_config.check_firewall_drift_oncalendar }}"
