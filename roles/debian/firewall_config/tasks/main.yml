@@ -119,8 +119,8 @@
   block:
     - name: Install check-firewall-drift script.
       ansible.builtin.template:
-        src: "{{ firewall_config.template_filename }}.j2"
-        dest: "{{ firewall_config.template_filename }}"
+        src: "{{ item }}"
+        dest: "/usr/local/sbin/{{ firewall_config.template_filename }}"
         owner: root
         group: root
         mode: 0744
