@@ -24,6 +24,7 @@ nginx:
   # le_cron: Globally defined cron for LE renewals
   user: www-data
   worker_processes: auto
+  hide_server_banner: true  # prevent NGINX from announcing itself as the web server
   events:
     worker_connections: 768
   http:
