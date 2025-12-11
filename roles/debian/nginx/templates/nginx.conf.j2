@@ -21,7 +21,10 @@ http {
     tcp_nodelay on;
     keepalive_timeout {{ nginx.http.keepalive_timeout }};
     types_hash_max_size 2048;
-    server_tokens off;
+    # hide NGINX version
+    server_tokens off;{% if nginx.hide_server_banner %}
+    # clear server banner completely
+    more_clear_headers Server;{% endif %}
 
         log_format  main  '$remote_addr - $remote_user [$time_local] "$request" '
                           '$status $body_bytes_sent "$http_referer" '

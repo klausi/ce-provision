@@ -7,6 +7,12 @@
     cache_valid_time: 240
   register: _nginx_installed
 
+- name: Install NGINX extra modules.
+  ansible.builtin.apt:
+    name: nginx-extras
+    state: present
+  when: nginx.hide_server_banner
+
 - name: Remove default NGINX vhost that could clash with other services running on port 80.
   when:
     # We only need to do this once when Nginx is installed initially.
