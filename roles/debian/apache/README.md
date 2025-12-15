@@ -24,6 +24,9 @@ apache:
   - proxy
   - proxy_fcgi
   - fcgid
+  server_tokens: Prod  # Full | OS | Minimal | Minor | Major | Prod
+  server_signature: "Off"  # On | Off | EMail
+  trace_enable: "Off"  # On | Off | extended
   http:
     server_names_hash_bucket_size: 256
     access_log: /var/log/apache2-access.log

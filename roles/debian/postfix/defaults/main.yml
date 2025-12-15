@@ -10,7 +10,7 @@ postfix:
   ce_dev_delivery_mode: "host"
   message_size: 10240000
   networks: "[::1]/128 [::ffff:127.0.0.0]/104 127.0.0.0/8"
-  protocols: all
+  protocols: all  # can be all, ipv4 or ipv6
   relayhost: ""
   transport_maps: # see Postfix manual examples - https://www.postfix.org/transport.5.html
     - "* discard"
