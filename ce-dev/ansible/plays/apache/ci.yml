@@ -1,0 +1,37 @@
+---
+- hosts: localhost
+  become: true
+
+  vars:
+    project_name: apache
+    is_local: true
+    _ce_provision_base_dir: /home/ce-dev/ce-provision
+    _init:
+      force_play: true
+      vars_dirs:
+        - "{{ _ce_provision_base_dir }}/ce-dev/ansible/vars/_common"
+        - "{{ _ce_provision_base_dir }}/ce-dev/ansible/vars/{{ project_name }}"
+
+  tasks:
+    - ansible.builtin.import_role:
+        name: _init
+    - ansible.builtin.import_role:
+        name: debian/user_provision
+    - ansible.builtin.import_role:
+        name: debian/user_deploy
+    - ansible.builtin.import_role:
+        name: _meta/common_base
+    - ansible.builtin.import_role:
+        name: debian/php-common
+    - ansible.builtin.import_role:
+        name: debian/nodejs
+    - ansible.builtin.import_role:
+        name: debian/php-cli
+    - ansible.builtin.import_role:
+        name: debian/php-fpm
+    - ansible.builtin.import_role:
+        name: debian/php_composer
+    - ansible.builtin.import_role:
+        name: debian/apache
+    - ansible.builtin.import_role:
+        name: _exit
