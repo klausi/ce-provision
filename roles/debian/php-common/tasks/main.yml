@@ -62,7 +62,7 @@
 
 - name: Add opcache for older PHP versions.
   ansible.builtin.set_fact:
-    _php_packages: "{{ _php_packages + [ 'php' + version + '-opcache' ] }}"
+    _php_packages: "{{ _php_packages + [ 'php' + version | string + '-opcache' ] }}"
   with_items: "{{ php.version }}"
   loop_control:
     loop_var: version
