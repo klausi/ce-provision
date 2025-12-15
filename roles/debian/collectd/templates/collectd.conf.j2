@@ -127,7 +127,7 @@ LoadPlugin syslog
 #LoadPlugin md
 #LoadPlugin memcachec
 #LoadPlugin memcached
-LoadPlugin memory
+#LoadPlugin memory
 #LoadPlugin modbus
 #LoadPlugin mqtt
 #LoadPlugin multimeter
@@ -706,10 +706,10 @@ LoadPlugin memory
 #		Port "11211"
 #	</Instance>
 #</Plugin>
-<Plugin memory>
+#<Plugin memory>
 #	ValuesAbsolute true
-	ValuesPercentage true
-</Plugin>
+#	ValuesPercentage true
+#</Plugin>
 #<Plugin modbus>
 #	<Data "data_name">
 #		RegisterBase 1234
