@@ -38,9 +38,9 @@
     name: debian/apt_unattended_upgrades
   when: apt_unattended_upgrades.enable
 
-- name: Install PHP packages.
-  ansible.builtin.apt:
-    pkg:
+- name: Define PHP packages.
+  ansible.builtin.set_fact:
+    _php_packages:
       - "php{{ version }}-apcu"
       - "php{{ version }}-bcmath"
       - "php{{ version }}-curl"
@@ -52,15 +52,26 @@
       - "php{{ version }}-mbstring"
       - "php{{ version }}-memcached"
       - "php{{ version }}-mysql"
-      - "php{{ version }}-opcache"
       - "php{{ version }}-redis"
       - "php{{ version }}-soap"
       - "php{{ version }}-xml"
       - "php{{ version }}-zip"
-    state: present
   with_items: "{{ php.version }}"
   loop_control:
     loop_var: version
+
+- name: Add opcache for older PHP versions.
+  ansible.builtin.set_fact:
+    _php_packages: "{{ _php_packages + [ 'php' + version + '-opcache' ] }}"
+  with_items: "{{ php.version }}"
+  loop_control:
+    loop_var: version
+  when: version | float < 8.5
+
+- name: Install PHP packages.
+  ansible.builtin.apt:
+    pkg: "{{ _php_packages }}"
+    state: present
 
 - name: Install PHP package JSON when PHP < 8.0.
   ansible.builtin.apt:
@@ -70,8 +81,7 @@
   with_items: "{{ php.version }}"
   loop_control:
     loop_var: version
-  when:
-    - version < 8
+  when: version < 8
 
 - name: Install additional PHP packages
   ansible.builtin.include_role:
