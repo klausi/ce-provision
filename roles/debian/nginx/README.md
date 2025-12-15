@@ -15,7 +15,7 @@ Note, the directives are mostly DENY FIRST so if you're expecting to find config
 # Default version should track the php-common role.
 php:
   version:
-    - 8.1 # see https://www.php.net/supported-versions.php
+    - 8.3  # see https://www.php.net/supported-versions.php
 symfony_env: "{{ _env_type }}"
 # Nginx variables actually start here.
 nginx:
