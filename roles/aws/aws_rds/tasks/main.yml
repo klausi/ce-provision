@@ -91,7 +91,7 @@
     engine_version: "{{ aws_rds.engine_version | default(omit) }}"
   when:
     - "'aurora' in aws_rds.engine"
-    - aws_rds.aurora_reader
+    - aws_rds.aurora_reader | bool
 
 - name: Create RDS instance.
   amazon.aws.rds_instance:
