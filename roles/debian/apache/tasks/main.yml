@@ -35,10 +35,24 @@
 - name: Copy main Apache config.
   ansible.builtin.template:
     src: apache2.conf.j2
-    dest: "/etc/apache2/apache2.conf"
+    dest: /etc/apache2/apache2.conf
     owner: root
     group: root
     mode: 0644
+
+- name: Copy Apache security config.
+  ansible.builtin.template:
+    src: security.conf.j2
+    dest: /etc/apache2/conf-available/security.conf
+    owner: root
+    group: root
+    mode: 0644
+
+- name: Enable security config.
+  ansible.builtin.file:
+    src: /etc/apache2/conf-available/security.conf
+    dest: /etc/apache2/conf-enabled/security.conf
+    state: link
 
 - name: Copy PHP config.
   ansible.builtin.template:
