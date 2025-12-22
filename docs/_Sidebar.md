@@ -89,6 +89,7 @@
        - [Python Pip Packages](/roles/debian/python_pip_packages)
        - [rkhunter](/roles/debian/rkhunter)
        - [Rsyslog](/roles/debian/rsyslog)
+       - [Scaleway CLI](/roles/debian/scaleway_cli)
        - [solr](/roles/debian/solr)
        - [SSHD](/roles/debian/ssh_server)
        - [SSL](/roles/debian/ssl)
@@ -106,3 +107,5 @@
        - [AWS client](/roles/_meta/aws_client_instance)
        - [AWS region](/roles/_meta/aws_region)
      - [\_overrides.](/roles/_overrides)
+     - [Scaleway Infrastructure](/roles/scaleway)
+       - [Scaleway credentials](/roles/scaleway/scaleway_credentials)
