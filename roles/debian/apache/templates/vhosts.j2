@@ -13,7 +13,7 @@ Include "/etc/apache2/conf-available/{{ domain.project_type }}.conf"
   RewriteRule ^.*$ https://{{ domain.server_name }}%{REQUEST_URI} [R=301,L]
 {% endif %}
 {% if server.set_cookie_header is defined %}
-  Header edit Set-Cookie {{ server.set_cookie_header }};
+  Header set Set-Cookie {{ server.set_cookie_header }};
 {% endif %}
 {% if domain.webroot is defined %}
   DocumentRoot "{{ domain.webroot }}"
