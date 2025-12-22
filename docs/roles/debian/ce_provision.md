@@ -17,7 +17,8 @@ ce_provision:
   upgrade_timer_name: "{{ _ce_ansible_timer_name }}"
 
   # Other ce-provision settings.
-  aws_support: true # installs boto3
+  aws_support: false  # installs AWS CLI and boto3
+  scaleway_support: false  # installs Scaleway CLI
   new_user: "{{ _init.ce_provision_new_user }}" # see _init defaults, set to false if user already exists or is ephemeral, e.g. an LDAP user
   username: "{{ _ce_provision_username }}" # see _init defaults
   #uid: "{{ _init.ce_provision_uid }}" # see _init defaults, optionally hardcode the UID for this user
