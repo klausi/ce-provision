@@ -12,12 +12,15 @@ Include "/etc/apache2/conf-available/{{ domain.project_type }}.conf"
   RewriteEngine on
   RewriteRule ^.*$ https://{{ domain.server_name }}%{REQUEST_URI} [R=301,L]
 {% endif %}
+{% if server.set_cookie_header is defined %}
+  Header edit Set-Cookie {{ server.set_cookie_header }};
+{% endif %}
 {% if domain.webroot is defined %}
   DocumentRoot "{{ domain.webroot }}"
   <Directory "{{ domain.webroot }}">
     Options FollowSymLinks
 
-    {% if 
+    {% if
         domain.basic_auth.auth_enabled is defined and
         domain.basic_auth.auth_enabled and
         domain.basic_auth.auth_user is defined and
@@ -28,7 +31,7 @@ Include "/etc/apache2/conf-available/{{ domain.project_type }}.conf"
     AuthUserFile /etc/apache2/passwords/{{ domain.server_name }}.htpasswd
     Require valid-user
     {% endif %}
-    {% if 
+    {% if
         domain.basic_auth.auth_enabled is defined and
         domain.basic_auth.auth_enabled and
         domain.basic_auth.auth_file is defined and

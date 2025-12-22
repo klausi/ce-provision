@@ -87,6 +87,7 @@ apache:
         - port: 443
           ssl: true
           https_redirect: false
+          set_cookie_header: "^(.*)$ $1;HttpOnly;Secure"  # this should always be present, see docs: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie
 
 ```
 
