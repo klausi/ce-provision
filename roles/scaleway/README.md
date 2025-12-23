@@ -1,9 +1,29 @@
 # Scaleway Infrastructure
+It is currently a prerequisite that you have the [Scaleway CLI](https://github.com/scaleway/scaleway-cli?tab=readme-ov-file#installation) installed on your controller, because the Ansible/Python support is not yet developed enough to handle all cases. You can install it with `ce-provision` directly by setting `ce_provision.scaleway_support: true` in your variables for your controller, assuming you built the controller with our installer and followed the set-up instructions thereafter.
+
 These roles help you manage assets in Scaleway. Because these roles are Scaleway specific, you should not try to use them in a non-Scaleway environment. There are also some quite specific variables we expect to exist, specifically:
 
 * `_scaleway_region`
 * `_scaleway_profile`
+* `_scaleway_project`
 * `_scaleway_resource_name`
+* `_scaleway_tags`
+* `_scaleway_client_bin`
+
+## API key setup
+You need to [create a policy](https://console.scaleway.com/iam/policies) and you need to have two Rules:
+* Rule 1
+  * Scope: `Organization`
+  * Permission sets: `IAMManager`, `OrganizationManager`, `ProjectManager`
+* Rule 2
+  * Scope: `All current and future Projects`
+  * Permission sets: `AllProductsFullAccess`
+
+Obviously these permissions are wide open, if you know you only want to carry out limited activities feel free to tighten the permission sets accordingly, but if you want to be able to use all the Scaleway roles you will need full admin access for the API.
+
+Then you need to [create an application](https://console.scaleway.com/iam/applications) and attach the policy under `Groups & Policies` after.
+
+Then finally you can [generate an API key](https://console.scaleway.com/iam/api-keys), select `An application`, choose the application you just created and set the other parameters as you see fit.
 
 <!--TOC-->
 <!--ENDTOC-->

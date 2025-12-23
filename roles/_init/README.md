@@ -21,17 +21,33 @@ _env_type: unspecified
 
 # AWS variables - if you are using an AWS account, you can preset certain variables
 # Generally it is recommended to place these in your ce-provision-config repository under hosts/group_vars/all
-#_aws_profile: example # boto profile name
+#_aws_profile: example  # boto profile name
 #_aws_region: eu-west-1
+_aws_tags:  # a dictionary of tags to apply to all infrastructure
+  Name: "{{ _aws_resource_name }}"
 _aws_vpc_cidr_base: 10.0 # used to define internal IP range that is unique for every client
 aws_admin_tools_enable: false # Set to true to include aws_admin_tools role.
 _general_bucket: "codeenigma-{{ _infra_name }}-general-storage-{{ _aws_region }}" # s3 bucket name for lambda functions
 
 # AWS tags
-_aws_resource_name: "" # Name
-# _profile: web_server # Profile
-# _env_type: dev # Env
-# _infra_name: acme # Infra
+_aws_resource_name: ""  # Name
+# _profile: web_server  # Profile
+# _env_type: dev        # Env
+# _infra_name: acme     # Infra
+
+# Scaleway variables - if you are using a Scaleway account, you can present certain variables
+# Generally it is recommended to place these in your ce-provision-config repository under hosts/group_vars/all
+_scaleway_client_bin: /usr/local/bin/scw  # the location of the Scaleway CLI on the controller
+#_scaleway_profile: example # SCW CLI profile name
+#_scaleway_region: par-1
+#_scaleway_project: dev  # we use projects like we use _env_type in AWS infras, to separate environments
+_scaleway_tags:  # a list of tags to apply to all infrastructure
+  - "{{ _scaleway_resource_name }}"
+
+# Scaleway tags
+_scaleway_resource_name: ""  # Name
+# _profile: web_server
+# _infra_name: acme
 
 _init:
   # A list of var directories to include. We only support .yml extensions.

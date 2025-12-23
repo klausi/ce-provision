@@ -1,0 +1,31 @@
+---
+# There do not seem to be modules for account setup tasks yet so using the CLI.
+# A project is a conceptual grouping of infrastructure - we tend to do this with the Env tag at AWS.
+- name: Fetch a list of current projects.
+  ansible.builtin.command:
+    cmd: "{{ scaleway_project.client_bin }} account project list --output json"
+  register: _scaleway_project_list
+
+- name: Convert project list to YAML.
+  ansible.builtin.set_fact:
+    _scaleway_project_list: "{{ _scaleway_project_list.stdout | ansible.builtin.from_yaml }}"
+
+- name: Set empty project names list.
+  ansible.builtin.set_fact:
+    _scaleway_project_names: []
+
+- name: Create list of project names.
+  ansible.builtin.set_fact:
+    _scaleway_project_names: "{{ _scaleway_project_names + [item.name] }}"
+  with_items: "{{ _scaleway_project_list }}"
+
+# Scaleway allows duplicate project names, but we don't want this, so skip if name already exists.
+- name: Create project.
+  ansible.builtin.command:
+    cmd: "{{ scaleway_project.client_bin }} account project create name={{ scaleway_project.project_name }} description='{{ scaleway_project.project_description }}' --output json"
+  when: not lookup('ansible.utils.index_of', _scaleway_project_names, 'eq', scaleway_project.project_name)
+  register: _scaleway_project
+
+- name: Convert new project data to YAML.
+  ansible.builtin.set_fact:
+    _scaleway_project: "{{ _scaleway_project.stdout | ansible.builtin.from_yaml }}"
