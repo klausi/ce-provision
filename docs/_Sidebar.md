@@ -109,3 +109,4 @@
      - [\_overrides.](/roles/_overrides)
      - [Scaleway Infrastructure](/roles/scaleway)
        - [Scaleway credentials](/roles/scaleway/scaleway_credentials)
+       - [Scaleway Project](/roles/scaleway/scaleway_project)
