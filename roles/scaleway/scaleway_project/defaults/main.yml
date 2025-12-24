@@ -1,5 +1,0 @@
----
-scaleway_project:
-  client_bin: "{{ _scaleway_client_bin }}"  # see _init defaults for _scaleway_client_bin
-  project_name: "{{ _env_type }}"  # typically this will be util, dev, stage or prod
-  project_description: "Created by ce-provision and Ansible."
