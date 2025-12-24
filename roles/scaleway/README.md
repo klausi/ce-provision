@@ -25,6 +25,11 @@ Then you need to [create an application](https://console.scaleway.com/iam/applic
 
 Then finally you can [generate an API key](https://console.scaleway.com/iam/api-keys), select `An application`, choose the application you just created and set the other parameters as you see fit.
 
+## Typical layout
+In your Scaleway Organization you can have multiple projects in which you operate. Our standard approach is to create a project per environment, i.e. `util`, `dev`, `stage` and `prod` (if all are applicable), but of course how you organise your infrastructure is entirely up to you. Then, within each project, we typically create a VPC (Virtual Private Cloud) and, within that, one or more Private Networks. [The two products are described well on this Scaleway FAQ page.](https://www.scaleway.com/en/vpc/)
+
+Within a project all product options are available, so once your networking is in place you can begin to add infrastructure. We will usually build a 'deploy server' (an Ansible controller for deploying applications with `ce-deploy`) in the `util` project as a start. This will be a simple CPU instance with a fixed public IP address that we can use for code deployment orchestration.
+
 <!--TOC-->
 <!--ENDTOC-->
 

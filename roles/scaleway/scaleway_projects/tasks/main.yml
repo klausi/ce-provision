@@ -3,7 +3,7 @@
 # A project is a conceptual grouping of infrastructure - we tend to do this with the Env tag at AWS.
 - name: Fetch a list of current projects.
   ansible.builtin.command:
-    cmd: "{{ scaleway_project.client_bin }} account project list --output json"
+    cmd: "{{ scaleway_projects.client_bin }} account project list --output json"
   register: _scaleway_project_list
 
 - name: Convert project list to YAML.
@@ -20,12 +20,18 @@
   with_items: "{{ _scaleway_project_list }}"
 
 # Scaleway allows duplicate project names, but we don't want this, so skip if name already exists.
-- name: Create project.
+- name: Create projects.
   ansible.builtin.command:
-    cmd: "{{ scaleway_project.client_bin }} account project create name={{ scaleway_project.project_name }} description='{{ scaleway_project.project_description }}' --output json"
-  when: not lookup('ansible.utils.index_of', _scaleway_project_names, 'eq', scaleway_project.project_name)
-  register: _scaleway_project
+    cmd: "{{ scaleway_projects.client_bin }} account project create name={{ item.project_name }} description='{{ item.project_description }}' --output json"
+  with_items: "{{ scaleway_projects.projects }}"
+  when: not lookup('ansible.utils.index_of', _scaleway_project_names, 'eq', item.project_name)
+  register: _scaleway_projects
 
-- name: Convert new project data to YAML.
+- name: Set empty created projects list.
   ansible.builtin.set_fact:
-    _scaleway_project: "{{ _scaleway_project.stdout | ansible.builtin.from_yaml }}"
+    _scaleway_projects_created: []
+
+- name: Convert new projects data to YAML and save in created projects list.
+  ansible.builtin.set_fact:
+    _scaleway_projects_created: "{{ _scaleway_projects_created + [item.stdout | ansible.builtin.from_yaml] }}"
+  with_items: "{{ _scaleway_projects.results }}"
