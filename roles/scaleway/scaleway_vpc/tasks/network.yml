@@ -1,4 +1,13 @@
 ---
+- name: Load in current VPC information.
+  ansible.builtin.include_role:
+    name: scaleway/scaleway_network_info
+  vars:
+    scaleway_network_info:
+      client_bin: "{{ scaleway_projects.client_bin }}"
+      project_name: "{{ network.project_name }}"
+      vpc_name: "{{ network.vpc_name }}"
+
 - name: Create a private network.
   when: network.state == 'present'
   block:
@@ -9,13 +18,13 @@
     - name: Build tags.
       ansible.builtin.set_fact:
         _scaleway_vpc_cli_parameter_string: "{{ _scaleway_vpc_cli_parameter_string + ' tags.' + tag_id | string + '=' + tag }}"
-      with_items: "{{ network.tags }}"
+      with_items: "{{ network.scaleway_tags }}"
       loop_control:
         index_var: tag_id
         loop_var: tag
       when:
-        - network.tags is defined
-        - network.tags | length > 0
+        - network.scaleway_tags is defined
+        - network.scaleway_tags | length > 0
 
     - name: Build subnets.
       ansible.builtin.set_fact:
@@ -30,7 +39,7 @@
 
     - name: Create private network.
       ansible.builtin.command:
-        cmd: "{{ scaleway_vpc.client_bin }} vpc private-network region={{ scaleway_vpc.region }} create name={{ network.name }} project-id={{ network.project_id }} vpc-id={{ network.vpc_id }} {{ _scaleway_vpc_cli_parameter_string }} --output json"
+        cmd: "{{ scaleway_vpc.client_bin }} vpc private-network region={{ scaleway_vpc.region }} create name={{ network.name }} project-id={{ _scaleway_project_id }} vpc-id={{ _scaleway_vpc_id }} {{ _scaleway_vpc_cli_parameter_string }} --output json"
       register: _scaleway_vpc_network
 
     - name: Build list of created private networks.
@@ -39,7 +48,7 @@
 
 - name: Delete private network.
   community.general.scaleway_private_network:
-    project: "{{ network.project_id }}"
+    project: "{{ _scaleway_project_id }}"
     name: "{{ network.name }}"
     state: absent
     region: "{{ scaleway_vpc.region }}"

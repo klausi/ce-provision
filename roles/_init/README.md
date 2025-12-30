@@ -41,6 +41,7 @@ _init_scaleway_client_bin: /usr/local/bin/scw  # the location of the Scaleway CL
 _init_scaleway_profile: example  # SCW CLI profile name
 _init_scaleway_region: fr-par    # regions are fr-par, nl-ams, pl-waw
 _init_scaleway_project: example  # target project, e.g. "main-website"
+_init_scaleway_vpc: example-vpc  # VPC name to be used for this infra project (assumes single VPC)
 _init_scaleway_tags:  # a list of tags to apply to all infrastructure
   - "{{ _scaleway_resource_name }}"
 
