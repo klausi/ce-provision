@@ -8,6 +8,7 @@
       project_name: "{{ network.project_name }}"
       vpc_name: "{{ network.vpc_name }}"
 
+# Scaleway allows duplicate network names in the same VPC, but we don't want this, so skip if name already exists.
 - name: Create a private network.
   when:
     - network.state == 'present'
