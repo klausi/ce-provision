@@ -1,0 +1,5 @@
+---
+scaleway_network_info:
+  client_bin: "{{ _init_scaleway_client_bin }}"  # see _init defaults for _init_scaleway_client_bin
+  #project_name: example
+  #vpc_name: example

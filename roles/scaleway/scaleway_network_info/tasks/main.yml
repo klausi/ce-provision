@@ -1,0 +1,62 @@
+---
+# There do not seem to be modules for account setup tasks yet so using the CLI.
+- name: Set up empty lists.
+  ansible.builtin.set_fact:
+    _scaleway_project_names: []
+    _scaleway_vpc_names: []
+    _scaleway_project_list: []
+    _scaleway_vpc_list: []
+
+- name: Fetch a list of current projects.
+  ansible.builtin.command:
+    cmd: "{{ scaleway_network_info.client_bin }} account project list --output json"
+  register: _scaleway_project_list_raw
+
+- name: Convert project list to YAML.
+  ansible.builtin.set_fact:
+    _scaleway_project_list: "{{ _scaleway_project_list_raw.stdout | ansible.builtin.from_yaml }}"
+  when: _scaleway_project_list_raw.stdout is defined
+
+# @TODO: test if this will work in a new Organization with no projects at all.
+# Need to determine the CLI returned data if there are no projects - currently assuming stdout will be empty.
+- name: Create list of project names.
+  ansible.builtin.set_fact:
+    _scaleway_project_names: "{{ _scaleway_project_names + [item.name] }}"
+  with_items: "{{ _scaleway_project_list }}"
+
+- name: Fetch IDs.
+  when: scaleway_network_info.project_name is defined
+  block:
+    - name: Grab project ID.
+      ansible.builtin.set_fact:
+        _scaleway_project_id: "{{ item.id }}"
+      with_items: "{{ _scaleway_project_list }}"
+      when: item.name == scaleway_network_info.project_name
+
+    - name: Fetch a list of VPCs in this project.
+      ansible.builtin.command:
+        cmd: "{{ scaleway_network_info.client_bin }} vpc vpc list project-id={{ _scaleway_project_id }} --output json"
+      when:
+        - _scaleway_project_id is defined
+        - scaleway_network_info.vpc_name is defined
+      register: _scaleway_vpc_list_raw
+
+    - name: Convert VPC list to YAML.
+      ansible.builtin.set_fact:
+        _scaleway_vpc_list: "{{ _scaleway_vpc_list_raw.stdout | ansible.builtin.from_yaml }}"
+      when:
+        - _scaleway_vpc_list_raw is defined
+        - _scaleway_vpc_list_raw.stdout is defined
+
+    - name: Create list of VPC names.
+      ansible.builtin.set_fact:
+        _scaleway_vpc_names: "{{ _scaleway_vpc_names + [item.name] }}"
+      with_items: "{{ _scaleway_vpc_list }}"
+
+    - name: Grab VPC ID.
+      ansible.builtin.set_fact:
+        _scaleway_vpc_id: "{{ item.id }}"
+      with_items: "{{ _scaleway_vpc_list }}"
+      when:
+        - scaleway_network_info.vpc_name is defined
+        - item.name == scaleway_network_info.vpc_name

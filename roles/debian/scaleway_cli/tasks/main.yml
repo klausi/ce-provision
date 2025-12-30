@@ -1,0 +1,8 @@
+---
+# @TODO handle "latest" tag
+- name: Download and install Scaleway CLI binary.
+  ansible.builtin.get_url:
+    url: "https://github.com/scaleway/scaleway-cli/releases/download/v{{ scaleway_cli.version }}/scaleway-cli_{{ scaleway_cli.version }}_linux_amd64"
+    dest: /usr/local/bin/scw
+    mode: '0755'
+    force: "{{ scaleway_cli.refresh }}"
