@@ -4,23 +4,25 @@ scaleway_vpc:
   client_bin: "{{ _init_scaleway_client_bin }}"
   scaleway_profile: "{{ _init_scaleway_profile }}"
   region: "{{ _init_scaleway_region }}"
+  # VPC variables.
   create_vpcs: true  # set to false to skip VPC creation
   vpcs:
-    - project_name: example  # project-id will be determined automatically
-      name: example-vpc
-      enable_routing: true  # set to false to not allow private networks in this VPC to exchange traffic
-      tags: []
+    - name: "{{ _init_scaleway_vpc }}"
       state: present
+      project_name: "{{ _init_scaleway_project }}"  # project-id will be determined automatically
+      enable_routing: true  # set to false to not allow private networks in this VPC to exchange traffic
+      scaleway_tags: []
       vpc_id: "XXXXXXXX"  # only required to delete a VPC
+  # Private network variables.
   create_networks: true  # set to false to skip private network creation
   networks:
     - name: example-network  # typically this will be util, dev, stage or prod
-      project_name: "{{ _init_scaleway_project }}"
-      vpc_id: "XXXXXXXX"
+      state: present
+      project_name: "{{ _init_scaleway_project }}"  # project-id will be determined automatically
+      vpc_name: "{{ _init_scaleway_vpc }}"  # vpc-id will be determined automatically
       subnets:
         - "{{ _init_scaleway_vpc_cidr_base }}.0.0/16"  # if no subnet is defined, Scaleway will assign a default
-      tags: []
-      state: present
+      scaleway_tags: []
 
 
 
