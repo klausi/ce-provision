@@ -1,0 +1,46 @@
+---
+- name: Create a private network.
+  when: network.state == 'present'
+  block:
+    - name: Set empty variables.
+      ansible.builtin.set_fact:
+        _scaleway_vpc_cli_parameter_string: ""
+
+    - name: Build tags.
+      ansible.builtin.set_fact:
+        _scaleway_vpc_cli_parameter_string: "{{ _scaleway_vpc_cli_parameter_string + ' tags.' + tag_id + '=' + tag }}"
+      with_items: "{{ network.tags }}"
+      loop_control:
+        index_var: tag_id
+        loop_var: tag
+      when:
+        - network.tags is defined
+        - network.tags | length > 0
+
+    - name: Build subnets.
+      ansible.builtin.set_fact:
+        _scaleway_vpc_cli_parameter_string: "{{ _scaleway_vpc_cli_parameter_string + ' subnets.' + subnet_id + '=' + subnet }}"
+      with_items: "{{ network.subnets }}"
+      loop_control:
+        index_var: subnet_id
+        loop_var: subnet
+      when:
+        - network.subnets is defined
+        - network.subnets | length > 0
+
+    - name: Create private network.
+      ansible.builtin.command:
+        cmd: "{{ scaleway_vpc.client_bin }} vpc private-network region={{ scaleway_vpc.region }} create name={{ network.name }} project-id={{ network.project_id }} vpc-id={{ network.vpc_id }} {{ _scaleway_vpc_cli_parameter_string }} --output json"
+      register: _scaleway_vpc_network
+
+    - name: Build list of created private networks.
+      ansible.builtin.set_fact:
+        _scaleway_vpc_networks: "{{ _scaleway_vpc_networks + [_scaleway_vpc_network.stdout | ansible.builtin.from_yaml] }}"
+
+- name: Delete private network.
+  community.general.scaleway_private_network:
+    project: "{{ network.project_id }}"
+    name: "{{ network.name }}"
+    state: absent
+    region: "{{ scaleway_vpc.region }}"
+  when: network.state == 'absent'
