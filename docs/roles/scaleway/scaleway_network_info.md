@@ -15,6 +15,10 @@ Optionally returns the ID and a list of associated VPCs if the `project_name` va
 Optionally also sets the ID of the VPC, if the `vpc_name` variable is defined:
 * `_scaleway_vpc_id` - the ID of the named VPC
 
+And if a VPC ID is available, it will also retrieve private network information for the selected VPC:
+* `_scaleway_network_list` - this is a list of dictionaries, each one containing the information for a private network
+* `_scaleway_network_names` - this is just a list of existing network names only
+
 <!--TOC-->
 <!--ENDTOC-->
 

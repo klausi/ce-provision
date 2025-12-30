@@ -4,8 +4,10 @@
   ansible.builtin.set_fact:
     _scaleway_project_names: []
     _scaleway_vpc_names: []
+    _scaleway_network_names: []
     _scaleway_project_list: []
     _scaleway_vpc_list: []
+    _scaleway_network_list: []
 
 - name: Fetch a list of current projects.
   ansible.builtin.command:
@@ -24,7 +26,7 @@
     _scaleway_project_names: "{{ _scaleway_project_names + [item.name] }}"
   with_items: "{{ _scaleway_project_list }}"
 
-- name: Fetch IDs.
+- name: Fetch project and VPC information.
   when: scaleway_network_info.project_name is defined
   block:
     - name: Grab project ID.
@@ -60,3 +62,20 @@
       when:
         - scaleway_network_info.vpc_name is defined
         - item.name == scaleway_network_info.vpc_name
+
+- name: Fetch private network information.
+  when: _scaleway_vpc_id is defined
+  block:
+    - name: Fetch a list of networks in the selected VPC.
+      ansible.builtin.command:
+        cmd: "{{ scaleway_network_info.client_bin }} vpc private-network list vpc-id={{ _scaleway_vpc_id }} region={{ scaleway_network_info.region }} --output json"
+      register: _scaleway_network_list_raw
+
+    - name: Convert network list to YAML.
+      ansible.builtin.set_fact:
+        _scaleway_network_list: "{{ _scaleway_network_list_raw.stdout | ansible.builtin.from_yaml }}"
+
+    - name: Create list of network names.
+      ansible.builtin.set_fact:
+        _scaleway_network_names: "{{ _scaleway_network_names + [item.name] }}"
+      with_items: "{{ _scaleway_network_list }}"

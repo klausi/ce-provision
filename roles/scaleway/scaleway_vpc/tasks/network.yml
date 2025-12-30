@@ -8,8 +8,11 @@
       project_name: "{{ network.project_name }}"
       vpc_name: "{{ network.vpc_name }}"
 
+# Scaleway allows duplicate network names in the same VPC, but we don't want this, so skip if name already exists.
 - name: Create a private network.
-  when: network.state == 'present'
+  when:
+    - network.state == 'present'
+    - not _scaleway_network_names | select('search', network.name) | length > 0
   block:
     - name: Set empty variables.
       ansible.builtin.set_fact:
