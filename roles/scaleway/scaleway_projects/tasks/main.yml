@@ -11,7 +11,7 @@
   ansible.builtin.command:
     cmd: "{{ scaleway_projects.client_bin }} account project create name={{ item.project_name }} description='{{ item.project_description }}' --output json"
   with_items: "{{ scaleway_projects.projects }}"
-  when: not lookup('ansible.utils.index_of', _scaleway_project_names, 'eq', item.project_name)
+  when: not _scaleway_project_names | select('search', item.project_name) | length > 0
   register: _scaleway_projects
 
 - name: Set empty created projects list.
