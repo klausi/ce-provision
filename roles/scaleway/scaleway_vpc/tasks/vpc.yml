@@ -35,7 +35,7 @@
 
     - name: Create VPC.
       ansible.builtin.command:
-        cmd: "{{ scaleway_vpc.client_bin }} vpc vpc region={{ scaleway_vpc.region }} create name={{ vpc.name }} project-id={{ _scaleway_project_id }} {{ _scaleway_vpc_cli_parameter_string }} --output json"
+        cmd: "{{ scaleway_vpc.client_bin }} vpc vpc create name={{ vpc.name }} region={{ scaleway_vpc.region }} project-id={{ _scaleway_project_id }} {{ _scaleway_vpc_cli_parameter_string }} --output json"
       register: _scaleway_vpc_vpc
 
     - name: Build list of created VPCs.
