@@ -9,7 +9,9 @@
       vpc_name: "{{ network.vpc_name }}"
 
 - name: Create a private network.
-  when: network.state == 'present'
+  when:
+    - network.state == 'present'
+    - not _scaleway_network_names | select('search', network.name) | length > 0
   block:
     - name: Set empty variables.
       ansible.builtin.set_fact:
