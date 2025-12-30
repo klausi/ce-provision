@@ -52,6 +52,7 @@
 - name: Delete private network.
   community.general.scaleway_private_network:
     project: "{{ _scaleway_project_id }}"
+    region: "{{ scaleway_vpc.region }}"
     name: "{{ network.name }}"
     state: absent
     region: "{{ scaleway_vpc.region }}"
