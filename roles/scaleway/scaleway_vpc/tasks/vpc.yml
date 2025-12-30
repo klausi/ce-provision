@@ -19,7 +19,7 @@
 
     - name: Enable routing between networks.
       ansible.builtin.set_fact:
-        _scaleway_vpc_cli_parameter_string: "enable-routing"
+        _scaleway_vpc_cli_parameter_string: "enable-routing=true"
       when: vpc.enable_routing
 
     - name: Build tags.
