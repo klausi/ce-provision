@@ -8,7 +8,7 @@
 
     - name: Build tags.
       ansible.builtin.set_fact:
-        _scaleway_vpc_cli_parameter_string: "{{ _scaleway_vpc_cli_parameter_string + ' tags.' + tag_id + '=' + tag }}"
+        _scaleway_vpc_cli_parameter_string: "{{ _scaleway_vpc_cli_parameter_string + ' tags.' + tag_id | string + '=' + tag }}"
       with_items: "{{ network.tags }}"
       loop_control:
         index_var: tag_id
@@ -19,7 +19,7 @@
 
     - name: Build subnets.
       ansible.builtin.set_fact:
-        _scaleway_vpc_cli_parameter_string: "{{ _scaleway_vpc_cli_parameter_string + ' subnets.' + subnet_id + '=' + subnet }}"
+        _scaleway_vpc_cli_parameter_string: "{{ _scaleway_vpc_cli_parameter_string + ' subnets.' + subnet_id | string + '=' + subnet }}"
       with_items: "{{ network.subnets }}"
       loop_control:
         index_var: subnet_id
