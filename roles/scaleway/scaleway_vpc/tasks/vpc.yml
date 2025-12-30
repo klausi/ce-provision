@@ -25,17 +25,17 @@
     - name: Build tags.
       ansible.builtin.set_fact:
         _scaleway_vpc_cli_parameter_string: "{{ _scaleway_vpc_cli_parameter_string + ' tags.' + tag_id | string + '=' + tag }}"
-      with_items: "{{ vpc.tags }}"
+      with_items: "{{ vpc.scaleway_tags }}"
       loop_control:
         index_var: tag_id
         loop_var: tag
       when:
-        - vpc.tags is defined
-        - vpc.tags | length > 0
+        - vpc.scaleway_tags is defined
+        - vpc.scaleway_tags | length > 0
 
     - name: Create VPC.
       ansible.builtin.command:
-        cmd: "{{ scaleway_vpc.client_bin }} vpc vpc region={{ scaleway_vpc.region }} create name={{ vpc.name }} project-id={{ vpc.project_id }} {{ _scaleway_vpc_cli_parameter_string }} --output json"
+        cmd: "{{ scaleway_vpc.client_bin }} vpc vpc region={{ scaleway_vpc.region }} create name={{ vpc.name }} project-id={{ _scaleway_project_id }} {{ _scaleway_vpc_cli_parameter_string }} --output json"
       register: _scaleway_vpc_vpc
 
     - name: Build list of created VPCs.
