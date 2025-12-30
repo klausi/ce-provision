@@ -6,12 +6,13 @@
     scaleway_network_info:
       client_bin: "{{ scaleway_projects.client_bin }}"
       project_name: "{{ vpc.project_name }}"
+      vpc_name: "{{ vpc.name }}"
 
 # Scaleway allows duplicate VPC names, but we don't want this, so skip if name already exists.
 - name: Create a VPC.
   when:
     - vpc.state == 'present'
-    - not lookup('ansible.utils.index_of', _scaleway_vpc_names, 'eq', vpc.name)
+    - not _scaleway_vpc_names | select('search', vpc.name) | length > 0
   block:
     - name: Set empty variables.
       ansible.builtin.set_fact:
