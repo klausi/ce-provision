@@ -3,12 +3,11 @@ It is currently a prerequisite that you have the [Scaleway CLI](https://github.c
 
 These roles help you manage assets in Scaleway. Because these roles are Scaleway specific, you should not try to use them in a non-Scaleway environment. There are also some quite specific variables we expect to exist, specifically:
 
-* `_scaleway_region`
-* `_scaleway_profile`
-* `_scaleway_project`
-* `_scaleway_resource_name`
-* `_scaleway_tags`
-* `_scaleway_client_bin`
+* `_init_scaleway_region`
+* `_init_scaleway_profile`
+* `_init_scaleway_resource_name`
+* `_init_scaleway_tags`
+* `_init_scaleway_client_bin`
 
 ## API key setup
 You need to [create a policy](https://console.scaleway.com/iam/policies) and you need to have two Rules:

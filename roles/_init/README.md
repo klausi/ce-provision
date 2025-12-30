@@ -37,11 +37,11 @@ _aws_resource_name: ""  # Name
 
 # Scaleway variables - if you are using a Scaleway account, you can present certain variables
 # Generally it is recommended to place these in your ce-provision-config repository under hosts/group_vars/all
-_scaleway_client_bin: /usr/local/bin/scw  # the location of the Scaleway CLI on the controller
-#_scaleway_profile: example # SCW CLI profile name
-#_scaleway_region: par-1
+_init_scaleway_client_bin: /usr/local/bin/scw  # the location of the Scaleway CLI on the controller
+_init_scaleway_profile: example  # SCW CLI profile name
+_init_scaleway_region: fr-par  # regions are fr-par, nl-ams, pl-waw
 #_scaleway_project: dev  # we use projects like we use _env_type in AWS infras, to separate environments
-_scaleway_tags:  # a list of tags to apply to all infrastructure
+_init_scaleway_tags:  # a list of tags to apply to all infrastructure
   - "{{ _scaleway_resource_name }}"
 
 # Scaleway tags

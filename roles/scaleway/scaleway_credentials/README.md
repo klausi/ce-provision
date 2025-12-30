@@ -10,7 +10,7 @@ Simple role generating credentials "profiles" in users `$HOME/.config/scw/config
 ```yaml
 ---
 scaleway_credentials:
-  - user: ce-dev
+  - user: controller
     profiles:
       - name: profile1
         access_key_id: XXX
