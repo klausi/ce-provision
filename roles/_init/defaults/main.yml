@@ -29,8 +29,8 @@ _aws_resource_name: ""  # Name
 # Generally it is recommended to place these in your ce-provision-config repository under hosts/group_vars/all
 _init_scaleway_client_bin: /usr/local/bin/scw  # the location of the Scaleway CLI on the controller
 _init_scaleway_profile: example  # SCW CLI profile name
-_init_scaleway_region: fr-par  # regions are fr-par, nl-ams, pl-waw
-#_scaleway_project: dev  # we use projects like we use _env_type in AWS infras, to separate environments
+_init_scaleway_region: fr-par    # regions are fr-par, nl-ams, pl-waw
+_init_scaleway_project: example  # target project, e.g. "main-website"
 _init_scaleway_tags:  # a list of tags to apply to all infrastructure
   - "{{ _scaleway_resource_name }}"
 
