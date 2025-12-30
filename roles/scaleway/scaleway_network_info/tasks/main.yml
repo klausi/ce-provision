@@ -33,9 +33,9 @@
       with_items: "{{ _scaleway_project_list }}"
       when: item.name == scaleway_network_info.project_name
 
-    - name: Fetch a list of VPCs in this project.
+    - name: Fetch a list of VPCs in this region for this project.
       ansible.builtin.command:
-        cmd: "{{ scaleway_network_info.client_bin }} vpc vpc list project-id={{ _scaleway_project_id }} --output json"
+        cmd: "{{ scaleway_network_info.client_bin }} vpc vpc list project-id={{ _scaleway_project_id }} region={{ scaleway_network_info.region }} --output json"
       when:
         - _scaleway_project_id is defined
         - scaleway_network_info.vpc_name is defined
