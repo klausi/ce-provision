@@ -39,7 +39,7 @@
 
     - name: Create private network.
       ansible.builtin.command:
-        cmd: "{{ scaleway_vpc.client_bin }} vpc private-network region={{ scaleway_vpc.region }} create name={{ network.name }} project-id={{ _scaleway_project_id }} vpc-id={{ _scaleway_vpc_id }} {{ _scaleway_vpc_cli_parameter_string }} --output json"
+        cmd: "{{ scaleway_vpc.client_bin }} vpc private-network create name={{ network.name }} region={{ scaleway_vpc.region }} project-id={{ _scaleway_project_id }} vpc-id={{ _scaleway_vpc_id }} {{ _scaleway_vpc_cli_parameter_string }} --output json"
       register: _scaleway_vpc_network
 
     - name: Build list of created private networks.
