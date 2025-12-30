@@ -24,7 +24,7 @@
 
     - name: Build tags.
       ansible.builtin.set_fact:
-        _scaleway_vpc_cli_parameter_string: "{{ _scaleway_vpc_cli_parameter_string + ' tags.' + tag_id + '=' + tag }}"
+        _scaleway_vpc_cli_parameter_string: "{{ _scaleway_vpc_cli_parameter_string + ' tags.' + tag_id | string + '=' + tag }}"
       with_items: "{{ vpc.tags }}"
       loop_control:
         index_var: tag_id
