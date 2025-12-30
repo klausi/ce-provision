@@ -24,6 +24,7 @@ Optionally also sets the ID of the VPC, if the `vpc_name` variable is defined:
 ---
 scaleway_network_info:
   client_bin: "{{ _init_scaleway_client_bin }}"  # see _init defaults for _init_scaleway_client_bin
+  region: "{{ _init_scaleway_region }}"
   #project_name: example
   #vpc_name: example
 
