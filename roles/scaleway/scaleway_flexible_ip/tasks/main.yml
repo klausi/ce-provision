@@ -58,19 +58,17 @@
     dest: "{{ _ce_provision_data_dir }}/{{ _scaleway_resource_name }}/ip"
   when: _scaleway_flexible_ip_new.skipped is not defined
 
-# Set the _scaleway_flexible_ip_address variable for ease of use in other roles.
-- name: Set empty IP address string.
-  ansible.builtin.set_fact:
-    _scaleway_flexible_ip_address: ""
-
-- name: Set IP address if the IP address is new.
+# Set some extra variables for ease of use in other roles.
+- name: Set IP address helper variables if the IP is new.
   ansible.builtin.set_fact:
     _scaleway_flexible_ip_address: "{{ _scaleway_flexible_ip_new.scaleway_ip.address }}"
+    _scaleway_flexible_ip_id: "{{ _scaleway_flexible_ip_new.scaleway_ip.id }}"
   when:
-    - _scaleway_flexible_ip_new.scaleway_ip.address is defined
+    - _scaleway_flexible_ip_new.scaleway_ip.address is defined  # if 'address' is defined, 'id' will be there too
 
-- name: Set IP address if the IP address is existing.
+- name: Set IP address helper variables if the IP is existing.
   ansible.builtin.set_fact:
     _scaleway_flexible_ip_address: "{{ _scaleway_flexible_ip.scaleway_ip_info[0].address }}"
+    _scaleway_flexible_ip_id: "{{ _scaleway_flexible_ip.scaleway_ip_info[0].id }}"
   when:
     - _scaleway_flexible_ip.scaleway_ip_info[0].address is defined
