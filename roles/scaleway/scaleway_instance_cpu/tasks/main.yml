@@ -29,6 +29,13 @@
     - scaleway_instance_cpu.create_ip
     - scaleway_instance_cpu.public_ip is not defined
 
+- name: Set public IP address ID for instance.
+  ansible.builtin.set_fact:
+    _scaleway_flexible_ip_id: "{{ scaleway_instance_cpu.public_ip_id }}"
+  when:
+    - _scaleway_flexible_ip_id is not defined
+    - scaleway_instance_cpu.public_ip_id is defined
+
 # Security group handling.
 - name: Create an instance security group.
   ansible.builtin.include_role:
@@ -85,7 +92,7 @@
     commercial_type: "{{ scaleway_instance_cpu.type }}"
     security_group: "{{ scaleway_instance_cpu.security_group | default(_scaleway_security_group.scaleway_security_group.id) }}"
     tags: "{{ scaleway_instance_cpu.scaleway_tags }}"
-    public_ip: "{{ scaleway_instance_cpu.public_ip | default(_scaleway_flexible_ip_address) }}"
+    public_ip: "{{ _scaleway_flexible_ip_id | default(omit) }}"
     enable_ipv6: "{{ scaleway_instance_cpu.enable_ipv6 }}"
     wait: true
     query_parameters: "{{ scaleway_instance_cpu.query_parameters | default(omit) }}"

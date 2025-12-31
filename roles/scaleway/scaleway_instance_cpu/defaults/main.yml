@@ -6,7 +6,7 @@ scaleway_instance_cpu:
   zone: "{{ _init_scaleway_region }}-1"
   project_name: "{{ _init_scaleway_project }}"
   state: present
-  create_ip: false  # set to true if you want to generate an IP separately, otherwise it will be created with the instance
+  create_ip: true  # set to false if you want to specify an existing IP or Scaleway to generate an IP - set `public_ip_id: dynamic` in the latter case
   create_sg: true  # set to false if you do not want to create an SG for this instance (perhaps you have one already)
   # See https://www.scaleway.com/en/pricing/virtual-instances/
   type: DEV1-S
@@ -15,7 +15,7 @@ scaleway_instance_cpu:
     arch: x86_64
     name: Debian Bookworm
   #image: 213115bb-b69f-4309-9995-91bc53903ba4  # usually automatic, overrides looking up an image with image_query
-  #public_ip: dd9e8df6-6775-4863-b517-e0b0ee3d7477  # usually automatic, use to specify an existing IP
+  #public_ip_id: dd9e8df6-6775-4863-b517-e0b0ee3d7477  # usually automatic, use to specify an existing IP or set to 'dynamic' to auto-assign
   #security_group: d76b96e1-bc9b-4f2d-9c65-923a2ebbad3a  # usually automatic, use to specify an existing SG
   #query_parameters: {}  # a dict of additional parameters, undocumented
   enable_ipv6: false
