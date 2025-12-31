@@ -19,6 +19,7 @@ scaleway_vpc:
   client_bin: "{{ _init_scaleway_client_bin }}"
   scaleway_profile: "{{ _init_scaleway_profile }}"
   region: "{{ _init_scaleway_region }}"
+  zone: "{{ _init_scaleway_region }}-1"
   # VPC variables.
   create_vpcs: true  # set to false to skip VPC creation
   vpcs:
@@ -32,7 +33,7 @@ scaleway_vpc:
   create_networks: true  # set to false to skip private network creation
   networks:
     - name: example-network  # typically this will be util, dev, stage or prod
-      state: present  # for now 'absent' is not an option because the module is obsolete
+      state: present
       project_name: "{{ _init_scaleway_project }}"  # project-id will be determined automatically
       vpc_name: "{{ _init_scaleway_vpc }}"  # vpc-id will be determined automatically
       subnets:
