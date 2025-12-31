@@ -49,12 +49,19 @@
       ansible.builtin.set_fact:
         _scaleway_vpc_networks: "{{ _scaleway_vpc_networks + [_scaleway_vpc_network.stdout | ansible.builtin.from_yaml] }}"
 
-# @TODO: region values do not match CLI values.
+# Ansible modules currently use legacy zone names - see https://github.com/ansible-collections/community.general/issues/11351
+- name: Load correct zone name for our instance.
+  ansible.builtin.include_role:
+    name: scaleway/scaleway_legacy_zones
+  vars:
+    scaleway_legacy_zones:
+      zone: "{{ scaleway_vpc.zone }}"
+
 # This whole module needs refactoring to use the v2 Scaleway API.
-#- name: Delete private network.
-#  community.general.scaleway_private_network:
-#    project: "{{ _scaleway_project_id }}"
-#    region: "{{ scaleway_vpc.region }}"
-#    name: "{{ network.name }}"
-#    state: absent
-#  when: network.state == 'absent'
+- name: Delete private network.
+  community.general.scaleway_private_network:
+    project: "{{ _scaleway_project_id }}"
+    region: "{{ _scaleway_legacy_zone }}"
+    name: "{{ network.name }}"
+    state: absent
+  when: network.state == 'absent'
