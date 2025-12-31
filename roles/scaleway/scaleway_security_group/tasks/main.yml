@@ -7,12 +7,20 @@
     scaleway_legacy_zones:
       zone: "{{ scaleway_security_group.zone }}"
 
+- name: Load in current project information.
+  ansible.builtin.include_role:
+    name: scaleway/scaleway_network_info
+  vars:
+    scaleway_network_info:
+      client_bin: "{{ scaleway_security_group.client_bin }}"
+      project_name: "{{ scaleway_security_group.project_name }}"
+
 # This module handles duplicates, so if a security group of this name/zone combo exists it will load the data.
 - name: Create or load a security group.
   community.general.scaleway_security_group:
     state: "{{ scaleway_security_group.state }}"
     region: "{{ _scaleway_legacy_zone }}"  # isn't really a region, it's a zone - mislabeled
-    organization: "{{ _init_scaleway_organization }}"
+    project: "{{ _scaleway_project_id }}"
     name: "{{ scaleway_security_group.name }}"
     description: "{{ scaleway_security_group.description }}"
     stateful: "{{ scaleway_security_group.stateful }}"
