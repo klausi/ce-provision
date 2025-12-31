@@ -1,0 +1,12 @@
+---
+- name: Create a security group rule.
+  community.general.scaleway_security_group_rule:
+    state: "{{ rule.state }}"
+    region: "{{ _scaleway_legacy_zone }}"  # isn't really a region, it's a zone - mislabeled
+    protocol: "{{ rule.proto }}"
+    port: "{{ rule.from_port }}"
+    ip_range: "{{ rule.cidr_ip }}"
+    direction: "{{ _scaleway_security_group_rule_type }}"
+    action: "{{ rule.action }}"
+    security_group: "{{ _scaleway_security_group.scaleway_security_group.id }}"
+  register: security_group_rule_creation_task

@@ -49,11 +49,12 @@
       ansible.builtin.set_fact:
         _scaleway_vpc_networks: "{{ _scaleway_vpc_networks + [_scaleway_vpc_network.stdout | ansible.builtin.from_yaml] }}"
 
-- name: Delete private network.
-  community.general.scaleway_private_network:
-    project: "{{ _scaleway_project_id }}"
-    region: "{{ scaleway_vpc.region }}"
-    name: "{{ network.name }}"
-    state: absent
-    region: "{{ scaleway_vpc.region }}"
-  when: network.state == 'absent'
+# @TODO: region values do not match CLI values.
+# This whole module needs refactoring to use the v2 Scaleway API.
+#- name: Delete private network.
+#  community.general.scaleway_private_network:
+#    project: "{{ _scaleway_project_id }}"
+#    region: "{{ scaleway_vpc.region }}"
+#    name: "{{ network.name }}"
+#    state: absent
+#  when: network.state == 'absent'

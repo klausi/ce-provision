@@ -110,6 +110,8 @@
      - [\_overrides.](/roles/_overrides)
      - [Scaleway Infrastructure](/roles/scaleway)
        - [Scaleway credentials](/roles/scaleway/scaleway_credentials)
+       - [Scaleway legacy regions](/roles/scaleway/scaleway_legacy_zones)
        - [Scaleway network info](/roles/scaleway/scaleway_network_info)
        - [Scaleway projects](/roles/scaleway/scaleway_projects)
+       - [Scaleway security group](/roles/scaleway/scaleway_security_group)
        - [Scaleway VPC](/roles/scaleway/scaleway_vpc)
