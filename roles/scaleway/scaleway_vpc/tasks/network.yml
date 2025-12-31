@@ -57,5 +57,4 @@
 #    region: "{{ scaleway_vpc.region }}"
 #    name: "{{ network.name }}"
 #    state: absent
-#    region: "{{ scaleway_vpc.region }}"
 #  when: network.state == 'absent'
