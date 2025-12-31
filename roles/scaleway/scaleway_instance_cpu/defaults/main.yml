@@ -1,0 +1,69 @@
+---
+scaleway_instance_cpu:
+  client_bin: "{{ _init_scaleway_client_bin }}"
+  name: example
+  domain_name: dev1.example.com
+  zone: "{{ _init_scaleway_region }}-1"
+  project_name: "{{ _init_scaleway_project }}"
+  state: present
+  create_ip: false  # set to true if you want to generate an IP separately, otherwise it will be created with the instance
+  create_sg: true  # set to false if you do not want to create an SG for this instance (perhaps you have one already)
+  # See https://www.scaleway.com/en/pricing/virtual-instances/
+  type: DEV1-S
+  # See https://www.scaleway.com/en/developers/api/instances/#path-images-list-instance-images
+  image_query:
+    arch: x86_64
+    name: Debian Bookworm
+  #image: 213115bb-b69f-4309-9995-91bc53903ba4  # usually automatic, overrides looking up an image with image_query
+  #public_ip: dd9e8df6-6775-4863-b517-e0b0ee3d7477  # usually automatic, use to specify an existing IP
+  #security_group: d76b96e1-bc9b-4f2d-9c65-923a2ebbad3a  # usually automatic, use to specify an existing SG
+  #query_parameters: {}  # a dict of additional parameters, undocumented
+  enable_ipv6: false
+  scaleway_tags:
+    - "{{ _scaleway_resource_name }}"
+    - "{{ _env_type }}"
+    - "{{ _profile }}"
+  # See scaleway_security_group role for documentation
+  security_group:
+    inbound_default_policy: drop
+    outbound_default_policy: drop
+    stateful: false
+    organization_default: false
+    rules:
+      - cidr_ip: 0.0.0.0/0
+        from_port: 8
+        proto: ICMP
+        action: accept
+        state: present
+        rule_desc: Allow ICMP IPv4 ping
+      - cidr_ip: 0.0.0.0/0
+        from_port: 22
+        proto: TCP
+        action: accept
+        state: present
+        rule_desc: Allow inbound SSH
+    rules_egress:
+      - cidr_ip: 0.0.0.0/0
+        from_port: 25
+        proto: TCP
+        action: accept
+        state: present
+        rule_desc: Allow outbound to SMTP
+      - cidr_ip: 0.0.0.0/0
+        from_port: 465
+        proto: TCP
+        action: accept
+        state: present
+        rule_desc: Allow outbound to encrypted SMTP
+      - cidr_ip: 0.0.0.0/0
+        from_port: 2049
+        proto: TCP
+        action: accept
+        state: present
+        rule_desc: Allow outbound to NFS
+      - cidr_ip: 0.0.0.0/0
+        from_port: 3306
+        proto: TCP
+        action: accept
+        state: present
+        rule_desc: Allow outbound to MySQL
