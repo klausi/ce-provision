@@ -16,7 +16,7 @@ scaleway_instance_cpu:
     name: Debian Bookworm
   #image: 213115bb-b69f-4309-9995-91bc53903ba4  # usually automatic, overrides looking up an image with image_query
   #public_ip_id: dd9e8df6-6775-4863-b517-e0b0ee3d7477  # usually automatic, use to specify an existing IP or set to 'dynamic' to auto-assign
-  #security_group: d76b96e1-bc9b-4f2d-9c65-923a2ebbad3a  # usually automatic, use to specify an existing SG
+  #security_group_id: d76b96e1-bc9b-4f2d-9c65-923a2ebbad3a  # usually automatic, use to specify an existing SG
   #query_parameters: {}  # a dict of additional parameters, undocumented
   enable_ipv6: false
   scaleway_tags:

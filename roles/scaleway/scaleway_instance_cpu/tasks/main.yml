@@ -27,7 +27,7 @@
       state: "{{ scaleway_instance_cpu.state }}"
   when:
     - scaleway_instance_cpu.create_ip
-    - scaleway_instance_cpu.public_ip is not defined
+    - scaleway_instance_cpu.public_ip_id is not defined
 
 - name: Set public IP address ID for instance.
   ansible.builtin.set_fact:
@@ -56,7 +56,7 @@
       rules_egress: "{{ scaleway_instance_cpu.security_group.rules_egress }}"
   when:
     - scaleway_instance_cpu.create_sg
-    - scaleway_instance_cpu.security_group is not defined
+    - scaleway_instance_cpu.security_group_id is not defined
 
 # Base image lookup.
 - name: Search for images matching image_query.
@@ -68,7 +68,7 @@
 # If no image ID is provided we grab the newest image ID that matches our image_query settings.
 - name: Set image ID.
   ansible.builtin.set_fact:
-    _scaleway_instance_cpu_image: "{{ scaleway_instance_cpu.image | default((_scaleway_instance_cpu_images | sort(attribute='creation_date') | last).id) }}"
+    _scaleway_instance_cpu_image: "{{ scaleway_instance_cpu.image | default((_scaleway_instance_cpu_images.scaleway_image_info | sort(attribute='creation_date') | last).id) }}"
 
 # We will need the project ID for creating a server.
 - name: Load in current project information.
@@ -80,8 +80,6 @@
       client_bin: "{{ scaleway_instance_cpu.client_bin }}"
       project_name: "{{ scaleway_instance_cpu.project_name }}"
 
-# @TODO: may move to CLI for cloud-init support
-# https://www.scaleway.com/en/docs/instances/how-to/use-cloud-init/?tab=cli-0
 - name: Create a server.
   community.general.scaleway_compute:
     name: "{{ scaleway_instance_cpu.name }}"
@@ -90,10 +88,16 @@
     project: "{{ _scaleway_project_id }}"
     region: "{{ _scaleway_legacy_zone }}"  # isn't really a region, it's a zone - mislabeled
     commercial_type: "{{ scaleway_instance_cpu.type }}"
-    security_group: "{{ scaleway_instance_cpu.security_group | default(_scaleway_security_group.scaleway_security_group.id) }}"
+    security_group: "{{ scaleway_instance_cpu.security_group_id | default(_scaleway_security_group.scaleway_security_group.id) }}"
     tags: "{{ scaleway_instance_cpu.scaleway_tags }}"
     public_ip: "{{ _scaleway_flexible_ip_id | default(omit) }}"
     enable_ipv6: "{{ scaleway_instance_cpu.enable_ipv6 }}"
     wait: true
     query_parameters: "{{ scaleway_instance_cpu.query_parameters | default(omit) }}"
   register: _scaleway_instance_cpu_instance
+
+# @TODO: may move to CLI for cloud-init support
+# https://www.scaleway.com/en/docs/instances/how-to/use-cloud-init/?tab=cli-0
+
+# @TODO: adding a machine to a private network must happen after.
+# https://docs.ansible.com/projects/ansible/latest/collections/community/general/scaleway_compute_private_network_module.html
