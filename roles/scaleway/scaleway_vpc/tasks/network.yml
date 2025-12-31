@@ -58,6 +58,7 @@
       zone: "{{ scaleway_vpc.zone }}"
 
 # This whole module needs refactoring to use the v2 Scaleway API.
+# Not currently working, might need the ID to delete.
 - name: Delete private network.
   community.general.scaleway_private_network:
     project: "{{ _scaleway_project_id }}"

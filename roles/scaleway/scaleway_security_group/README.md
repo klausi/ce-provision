@@ -11,6 +11,8 @@ Stores the security group details in the `_scaleway_security_group` variable, so
 ```yaml
 ---
 scaleway_security_group:
+  client_bin: "{{ _init_scaleway_client_bin }}"
+  project_name: "{{ _init_scaleway_project }}"  # project-id will be determined automatically
   name: example
   description: Created by ce-provision and Ansible.
   state: present
