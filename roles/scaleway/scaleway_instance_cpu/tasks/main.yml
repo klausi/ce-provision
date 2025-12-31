@@ -1,0 +1,92 @@
+---
+# Ansible modules currently use legacy zone names - see https://github.com/ansible-collections/community.general/issues/11351
+- name: Load correct zone name for our instance.
+  ansible.builtin.include_role:
+    name: scaleway/scaleway_legacy_zones
+  vars:
+    scaleway_legacy_zones:
+      zone: "{{ scaleway_instance_cpu.zone }}"
+
+- name: Ensure instance data directory exists.
+  ansible.builtin.file:
+    path: "{{ _ce_provision_data_dir }}/{{ _scaleway_resource_name }}"
+    state: directory
+    owner: "{{ _ce_provision_username }}"
+    group: "{{ _ce_provision_username }}"
+    mode: '0755'
+
+# IP address handling.
+- name: Create a public IP address for this instance.
+  ansible.builtin.include_role:
+    name: scaleway/scaleway_flexible_ip
+  vars:
+    scaleway_flexible_ip:
+      client_bin: "{{ scaleway_instance_cpu.client_bin }}"
+      project_name: "{{ scaleway_instance_cpu.project_name }}"  # project-id will be determined automatically
+      zone: "{{ scaleway_instance_cpu.zone }}"
+      state: "{{ scaleway_instance_cpu.state }}"
+  when:
+    - scaleway_instance_cpu.create_ip
+    - scaleway_instance_cpu.public_ip is not defined
+
+# Security group handling.
+- name: Create an instance security group.
+  ansible.builtin.include_role:
+    name: scaleway/scaleway_security_group
+  vars:
+    scaleway_security_group:
+      client_bin: "{{ scaleway_instance_cpu.client_bin }}"
+      project_name: "{{ scaleway_instance_cpu.project_name }}"
+      zone: "{{ scaleway_instance_cpu.zone }}"
+      name: "{{ scaleway_instance_cpu.name }}"
+      description: "{{ scaleway_instance_cpu.security_group.description | default('Security group for instance' + scaleway_instance_cpu.name) }}"
+      state: "{{ scaleway_instance_cpu.state }}"
+      inbound_default_policy: "{{ scaleway_instance_cpu.security_group.inbound_default_policy }}"
+      outbound_default_policy: "{{ scaleway_instance_cpu.security_group.outbound_default_policy }}"
+      stateful: "{{ scaleway_instance_cpu.security_group.stateful }}"
+      organization_default: "{{ scaleway_instance_cpu.security_group.organization_default }}"
+      rules: "{{ scaleway_instance_cpu.security_group.rules }}"
+      rules_egress: "{{ scaleway_instance_cpu.security_group.rules_egress }}"
+  when:
+    - scaleway_instance_cpu.create_sg
+    - scaleway_instance_cpu.security_group is not defined
+
+# Base image lookup.
+- name: Search for images matching image_query.
+  community.general.scaleway_image_info:
+    region: "{{ _scaleway_legacy_zone }}"
+    query_parameters: "{{ scaleway_instance_cpu.image_query }}"
+  register: _scaleway_instance_cpu_images
+
+# If no image ID is provided we grab the newest image ID that matches our image_query settings.
+- name: Set image ID.
+  ansible.builtin.set_fact:
+    _scaleway_instance_cpu_image: "{{ scaleway_instance_cpu.image | default((_scaleway_instance_cpu_images | sort(attribute='creation_date') | last).id) }}"
+
+# We will need the project ID for creating a server.
+- name: Load in current project information.
+  ansible.builtin.include_role:
+    name: scaleway/scaleway_network_info
+  when: _scaleway_project_id is not defined
+  vars:
+    scaleway_network_info:
+      client_bin: "{{ scaleway_instance_cpu.client_bin }}"
+      project_name: "{{ scaleway_instance_cpu.project_name }}"
+
+# @TODO: may move to CLI for cloud-init support
+# https://www.scaleway.com/en/docs/instances/how-to/use-cloud-init/?tab=cli-0
+- name: Create a server.
+  community.general.scaleway_compute:
+    name: "{{ scaleway_instance_cpu.name }}"
+    state: "{{ scaleway_instance_cpu.state }}"
+    image: "{{ scaleway_instance_cpu.image | default(_scaleway_instance_cpu_image) }}"
+    project: "{{ _scaleway_project_id }}"
+    region: "{{ _scaleway_legacy_zone }}"  # isn't really a region, it's a zone - mislabeled
+    commercial_type: "{{ scaleway_instance_cpu.type }}"
+    security_group: "{{ scaleway_instance_cpu.security_group | default(_scaleway_security_group.scaleway_security_group.id) }}"
+    tags: "{{ scaleway_instance_cpu.scaleway_tags }}"
+    public_ip: "{{ scaleway_instance_cpu.public_ip | default(_scaleway_flexible_ip_address) }}"
+    enable_ipv6: "{{ scaleway_instance_cpu.enable_ipv6 }}"
+    wait: true
+    query_parameters: "{{ scaleway_instance_cpu.query_parameters | default(omit) }}"
+  register: _scaleway_instance_cpu_instance

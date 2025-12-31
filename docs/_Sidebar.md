@@ -111,6 +111,7 @@
      - [Scaleway Infrastructure](/roles/scaleway)
        - [Scaleway credentials](/roles/scaleway/scaleway_credentials)
        - [Scaleway flexible IP](/roles/scaleway/scaleway_flexible_ip)
+       - [Scaleway instance: CPU](/roles/scaleway/scaleway_instance_cpu)
        - [Scaleway legacy regions](/roles/scaleway/scaleway_legacy_zones)
        - [Scaleway network info](/roles/scaleway/scaleway_network_info)
        - [Scaleway projects](/roles/scaleway/scaleway_projects)
