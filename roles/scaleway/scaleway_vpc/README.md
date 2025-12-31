@@ -32,7 +32,7 @@ scaleway_vpc:
   create_networks: true  # set to false to skip private network creation
   networks:
     - name: example-network  # typically this will be util, dev, stage or prod
-      state: present
+      state: present  # for now 'absent' is not an option because the module is obsolete
       project_name: "{{ _init_scaleway_project }}"  # project-id will be determined automatically
       vpc_name: "{{ _init_scaleway_vpc }}"  # vpc-id will be determined automatically
       subnets:
