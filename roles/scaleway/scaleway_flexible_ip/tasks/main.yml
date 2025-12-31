@@ -67,12 +67,10 @@
   ansible.builtin.set_fact:
     _scaleway_flexible_ip_address: "{{ _scaleway_flexible_ip_new.scaleway_ip.address }}"
   when:
-    - _scaleway_flexible_ip_new.scaleway_ip is defined
-    - _scaleway_flexible_ip_new.scaleway_ip | length > 0
+    - _scaleway_flexible_ip_new.scaleway_ip.address is defined
 
 - name: Set IP address if the IP address is existing.
   ansible.builtin.set_fact:
     _scaleway_flexible_ip_address: "{{ _scaleway_flexible_ip.scaleway_ip_info.address }}"
   when:
-    - _scaleway_flexible_ip.scaleway_ip_info is defined
-    - _scaleway_flexible_ip.scaleway_ip_info | length > 0
+    - _scaleway_flexible_ip.scaleway_ip_info.address is defined
