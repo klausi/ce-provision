@@ -3,6 +3,11 @@ Returns information about the current network.
 
 Because there is no native Ansible support for these API calls yet, we use the Scaleway CLI. It is a hard dependency for this role.
 
+Note - currently not available, see: https://github.com/ansible-collections/community.general/issues/11361
+Always returns organizational data, which some roles will need:
+* `_scaleway_organization` - full set of organization data for this organization in Scaleway
+* `_scaleway_organization_id` - just the ID of the organization
+
 Always sets a list of Scaleway projects in an account and their names in a separate variable:
 * `_scaleway_project_list` - this is a list of dictionaries, each one containing the information for a project
 * `_scaleway_project_names` - this is just a list of existing project names only
