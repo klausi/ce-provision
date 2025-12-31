@@ -2,6 +2,7 @@
 - name: Load in current VPC information.
   ansible.builtin.include_role:
     name: scaleway/scaleway_network_info
+  when: _scaleway_vpc_id is not defined
   vars:
     scaleway_network_info:
       client_bin: "{{ scaleway_projects.client_bin }}"

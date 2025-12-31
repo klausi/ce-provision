@@ -10,6 +10,7 @@
 - name: Load in current project information.
   ansible.builtin.include_role:
     name: scaleway/scaleway_network_info
+  when: _scaleway_project_id is not defined
   vars:
     scaleway_network_info:
       client_bin: "{{ scaleway_security_group.client_bin }}"
