@@ -29,11 +29,10 @@
     - scaleway_instance_cpu.create_ip
     - scaleway_instance_cpu.public_ip_id is not defined
 
-- name: Set public IP address ID for instance.
+- name: Manually set public IP address ID for instance.
   ansible.builtin.set_fact:
     _scaleway_flexible_ip_id: "{{ scaleway_instance_cpu.public_ip_id }}"
   when:
-    - _scaleway_flexible_ip_id is not defined
     - scaleway_instance_cpu.public_ip_id is defined
 
 # Security group handling.
