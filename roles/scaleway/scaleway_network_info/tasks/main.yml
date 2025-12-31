@@ -9,6 +9,15 @@
     _scaleway_vpc_list: []
     _scaleway_network_list: []
 
+# Commenting for now - see https://github.com/ansible-collections/community.general/issues/11361
+#- name: Fetch organization information.
+#  community.general.scaleway_organization_info:
+#  register: _scaleway_organization
+
+#- name: Grab organization ID.
+#  ansible.builtin.set_fact:
+#    _scaleway_organization_id: "{{ _scaleway_organization.scaleway_organization_info.id }}"
+
 - name: Fetch a list of current projects.
   ansible.builtin.command:
     cmd: "{{ scaleway_network_info.client_bin }} account project list --output json"
