@@ -1,0 +1,48 @@
+---
+# Ansible modules currently use legacy zone names - see https://github.com/ansible-collections/community.general/issues/11351
+- name: Load correct zone name for our instance.
+  ansible.builtin.include_role:
+    name: scaleway/scaleway_legacy_zones
+  vars:
+    scaleway_legacy_zones:
+      zone: "{{ scaleway_flexible_ip.zone }}"
+
+- name: Load in current project information.
+  ansible.builtin.include_role:
+    name: scaleway/scaleway_network_info
+  when: _scaleway_project_id is not defined
+  vars:
+    scaleway_network_info:
+      client_bin: "{{ scaleway_flexible_ip.client_bin }}"
+      project_name: "{{ scaleway_flexible_ip.project_name }}"
+
+- name: Check if IP file exists for this instance.
+  ansible.builtin.stat:
+    path: "{{ _ce_provision_data_dir }}/{{ _scaleway_resource_name }}/ip"
+  register: _scaleway_flexible_ip_file
+
+# We don't currently need this step, but might be useful later.
+- name: Check if IP exists already for this instance.
+  community.general.scaleway_ip_info:
+    region: "{{ _scaleway_legacy_zone }}"  # isn't really a region, it's a zone - mislabeled
+    query_parameters:
+      name: "{{ lookup('file', _ce_provision_data_dir + '/' + _scaleway_resource_name + '/ip') }}"
+  when: _scaleway_flexible_ip_file.stat.exists
+  register: _scaleway_flexible_ip
+
+- name: Create an IP.
+  community.general.scaleway_ip:
+    state: "{{ scaleway_flexible_ip.state }}"
+    project: "{{ _scaleway_project_id }}"
+    region: "{{ _scaleway_legacy_zone }}"  # isn't really a region, it's a zone - mislabeled
+    #reverse: "{{ scaleway_instance_cpu.domain_name }}"  # not currently supported - https://github.com/ansible-collections/community.general/issues/11362
+  when:
+    - _scaleway_flexible_ip.skipped is defined
+    - _scaleway_flexible_ip.skipped
+  register: _scaleway_flexible_ip_new
+
+- name: Save IP information to disk.
+  ansible.builtin.copy:
+    content: "{{ scaleway_instance_cpu.public_ip | default(_scaleway_flexible_ip_new.scaleway_ip.address) }}"
+    dest: "{{ _ce_provision_data_dir }}/{{ _scaleway_resource_name }}/ip"
+  when: _scaleway_flexible_ip_new.skipped is not defined
