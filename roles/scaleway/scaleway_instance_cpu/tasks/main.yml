@@ -102,6 +102,14 @@
 - name: New server actions.
   when: scaleway_instance_cpu.state == 'present'
   block:
+    - name: Ensure tmp user-data directory exists.
+      ansible.builtin.file:
+        path: "/tmp/{{ scaleway_instance_cpu.name }}"
+        state: directory
+        owner: "{{ _ce_provision_username }}"
+        group: "{{ _ce_provision_username }}"
+        mode: '0755'
+
     - name: Create user-data file.
       ansible.builtin.template:
         src: user-data-debian.yaml.j2
@@ -109,13 +117,19 @@
 
     - name: Attach user-data file to instance.
       ansible.builtin.command:
-        cmd: "{{ scaleway_instance_cpu.client_bin }} instance server update {{ _scaleway_instance_cpu_instance.msg.id }} zone={{ _scaleway_legacy_zone }} cloud-init=@/tmp/{{ scaleway_instance_cpu.name }}/user-data-debian.sh"
+        cmd: "{{ scaleway_instance_cpu.client_bin }} instance server update {{ _scaleway_instance_cpu_instance.msg.id }} zone={{ scaleway_instance_cpu.zone }} cloud-init=@/tmp/{{ scaleway_instance_cpu.name }}/user-data-debian.yaml"
+
+    - name: Clean up tmp user-data file and directory.
+      ansible.builtin.file:
+        path: "/tmp/{{ scaleway_instance_cpu.name }}"
+        state: absent
+      when: scaleway_instance_cpu.cleanup
 
     # @TODO: adding a machine to a private network must happen after.
     # https://docs.ansible.com/projects/ansible/latest/collections/community/general/scaleway_compute_private_network_module.html
 
     - name: Power on instance.
       ansible.builtin.command:
-        cmd: "{{ scaleway_instance_cpu.client_bin }} instance server start {{ _scaleway_instance_cpu_instance.msg.id }} zone={{ _scaleway_legacy_zone }} "
+        cmd: "{{ scaleway_instance_cpu.client_bin }} instance server start {{ _scaleway_instance_cpu_instance.msg.id }} zone={{ scaleway_instance_cpu.zone }} "
 
 # @TODO: on delete we should tidy up SG and IP.

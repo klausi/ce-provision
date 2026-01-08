@@ -37,4 +37,4 @@ runcmd:
   - /usr/bin/apt-get -y update
   - /usr/bin/apt-get dist-upgrade -y -o Dpkg::Options::="--force-confnew"
   - [ sh, "/tmp/user-data.sh" ]
-{% if not enable_ipv6 %}  - sysctl -w net.ipv6.conf.all.disable_ipv6=1{% endif %}
+{% if not scaleway_instance_cpu.enable_ipv6 %}  - sysctl -w net.ipv6.conf.all.disable_ipv6=1{% endif %}
