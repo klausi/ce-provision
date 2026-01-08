@@ -71,11 +71,10 @@
   ansible.builtin.set_fact:
     _scaleway_instance_cpu_image: "{{ scaleway_instance_cpu.image | default((_scaleway_instance_cpu_images.scaleway_image_info | sort(attribute='creation_date') | last).id) }}"
 
-# We will need the project ID for creating a server.
-- name: Load in current project information.
+# We will need all the project and network details for creating a server.
+- name: Reload all current project and network information.
   ansible.builtin.include_role:
     name: scaleway/scaleway_network_info
-  when: _scaleway_project_id is not defined
   vars:
     scaleway_network_info:
       client_bin: "{{ scaleway_instance_cpu.client_bin }}"
@@ -124,8 +123,27 @@
         state: absent
       when: scaleway_instance_cpu.cleanup
 
-    # @TODO: adding a machine to a private network must happen after.
-    # https://docs.ansible.com/projects/ansible/latest/collections/community/general/scaleway_compute_private_network_module.html
+    # Adding instance to private network.
+    - name: Grab network ID.
+      ansible.builtin.set_fact:
+        _scaleway_private_network_id: "{{ item.id }}"
+      with_items: "{{ _scaleway_network_list }}"
+      when:
+        - item.name == scaleway_instance_cpu.network
+        - scaleway_instance_cpu.network | length > 0
+
+    - name: Plug a VM to a private network
+      community.general.scaleway_compute_private_network:
+        project: "{{ _scaleway_project_id }}"
+        state: present
+        region: "{{ _scaleway_legacy_zone }}"  # isn't really a region, it's a zone - mislabeled
+        compute_id: "{{ _scaleway_instance_cpu_instance.msg.id }}"
+        private_network_id: "{{ _scaleway_private_network_id }}"
+      when: _scaleway_private_network_id is defined
+
+    # @TODO: volume size needs setting after the server has been created.
+    # https://cli.scaleway.com/block/#update-a-volume
+    # volume-id is in _scaleway_instance_cpu_instance.msg.volumes.'0'.id
 
     - name: Get instance status.
       ansible.builtin.command:
