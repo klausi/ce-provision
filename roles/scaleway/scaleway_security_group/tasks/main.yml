@@ -17,7 +17,7 @@
       project_name: "{{ scaleway_security_group.project_name }}"
 
 # This module handles duplicates, so if a security group of this name/zone combo exists it will load the data.
-- name: Create or load a security group.
+- name: Create, load or delete a security group.
   community.general.scaleway_security_group:
     state: "{{ scaleway_security_group.state }}"
     region: "{{ _scaleway_legacy_zone }}"  # isn't really a region, it's a zone - mislabeled
@@ -30,22 +30,25 @@
     organization_default: "{{ scaleway_security_group.organization_default }}"
   register: _scaleway_security_group
 
-- name: Set rule type to inbound.
-  ansible.builtin.set_fact:
-    _scaleway_security_group_rule_type: inbound
+- name: Manage rules.
+  when: scaleway_security_group.state == 'present'
+  block:
+    - name: Set rule type to inbound.
+      ansible.builtin.set_fact:
+        _scaleway_security_group_rule_type: inbound
 
-- name: Manage ingress rules.
-  ansible.builtin.include_tasks: rule.yml
-  with_items: "{{ scaleway_security_group.rules }}"
-  loop_control:
-    loop_var: rule
+    - name: Manage ingress rules.
+      ansible.builtin.include_tasks: rule.yml
+      with_items: "{{ scaleway_security_group.rules }}"
+      loop_control:
+        loop_var: rule
 
-- name: Set rule type to outbound.
-  ansible.builtin.set_fact:
-    _scaleway_security_group_rule_type: outbound
+    - name: Set rule type to outbound.
+      ansible.builtin.set_fact:
+        _scaleway_security_group_rule_type: outbound
 
-- name: Manage egress rules.
-  ansible.builtin.include_tasks: rule.yml
-  with_items: "{{ scaleway_security_group.rules_egress }}"
-  loop_control:
-    loop_var: rule
+    - name: Manage egress rules.
+      ansible.builtin.include_tasks: rule.yml
+      with_items: "{{ scaleway_security_group.rules_egress }}"
+      loop_control:
+        loop_var: rule
