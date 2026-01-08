@@ -19,7 +19,7 @@ scaleway_security_group:
   zone: "{{ _init_scaleway_region }}-1"
   inbound_default_policy: drop  # values are accept or drop
   outbound_default_policy: drop
-  stateful: false
+  stateful: true  # this is Scaleway default, recommended - see https://www.scaleway.com/en/docs/instances/how-to/use-security-groups/#enabling-stateful-groups
   organization_default: false
   # See https://www.scaleway.com/en/developers/api/instances/#path-security-groups-set-security-group-rule
   rules:
@@ -42,6 +42,30 @@ scaleway_security_group:
       action: accept
       state: present
       rule_desc: Allow outbound to SMTP
+    - cidr_ip: 0.0.0.0/0
+      from_port: 53
+      proto: TCP
+      action: accept
+      state: present
+      rule_desc: Allow outbound to DNS services
+    - cidr_ip: 0.0.0.0/0
+      from_port: 53
+      proto: UDP
+      action: accept
+      state: present
+      rule_desc: Allow outbound to DNS services
+    - cidr_ip: 0.0.0.0/0
+      from_port: 80
+      proto: TCP
+      action: accept
+      state: present
+      rule_desc: Allow outbound to HTTP for package managers
+    - cidr_ip: 0.0.0.0/0
+      from_port: 443
+      proto: TCP
+      action: accept
+      state: present
+      rule_desc: Allow outbound to HTTPS for package managers
     - cidr_ip: 0.0.0.0/0
       from_port: 465
       proto: TCP
