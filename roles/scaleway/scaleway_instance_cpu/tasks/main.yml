@@ -139,7 +139,7 @@
     - name: Power on instance.
       ansible.builtin.command:
         cmd: "{{ scaleway_instance_cpu.client_bin }} instance server start {{ _scaleway_instance_cpu_instance.msg.id }} zone={{ scaleway_instance_cpu.zone }}"
-      when: _scaleway_cpu_instance_status.state != 'stopped'
+      when: _scaleway_cpu_instance_status.state != 'running'
 
 - name: Deleted server actions.
   when: scaleway_instance_cpu.state == 'absent'
