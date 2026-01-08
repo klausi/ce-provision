@@ -66,6 +66,30 @@ scaleway_instance_cpu:
         state: present
         rule_desc: Allow outbound to SMTP
       - cidr_ip: 0.0.0.0/0
+        from_port: 53
+        proto: TCP
+        action: accept
+        state: present
+        rule_desc: Allow outbound to DNS services
+      - cidr_ip: 0.0.0.0/0
+        from_port: 53
+        proto: UDP
+        action: accept
+        state: present
+        rule_desc: Allow outbound to DNS services
+      - cidr_ip: 0.0.0.0/0
+        from_port: 80
+        proto: TCP
+        action: accept
+        state: present
+        rule_desc: Allow outbound to HTTP for package managers
+      - cidr_ip: 0.0.0.0/0
+        from_port: 443
+        proto: TCP
+        action: accept
+        state: present
+        rule_desc: Allow outbound to HTTPS for package managers
+      - cidr_ip: 0.0.0.0/0
         from_port: 465
         proto: TCP
         action: accept
