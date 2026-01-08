@@ -107,6 +107,7 @@
        - [AWS client](/roles/_meta/aws_client_instance)
        - [AWS region](/roles/_meta/aws_region)
        - [Scaleway account](/roles/_meta/scaleway_account)
+       - [Scaleway region](/roles/_meta/scaleway_region)
      - [\_overrides.](/roles/_overrides)
      - [Scaleway Infrastructure](/roles/scaleway)
        - [Scaleway credentials](/roles/scaleway/scaleway_credentials)
