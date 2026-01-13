@@ -28,3 +28,17 @@ aws_opensearch:
   #    cron_expression_for_recurrence: "cron(0 2 * * *)"
   wait: true
   wait_timeout: 1800 # Default is 300 seconds, but in fact the domain becomes available in about 30 minutes.
+  # advanced_security requires all the options below enabled. Uncomment and set them together.
+  # See https://docs.ansible.com/projects/ansible/latest/collections/community/aws/opensearch_module.html
+  # advanced_security_options:
+  #   enabled: true
+  #   internal_user_database_enabled: true
+  #   master_user_options:
+  #     master_user_name: admin
+  #     master_user_password: secret
+  # node_to_node_encryption_options:
+  #   enabled: true
+  # encryption_at_rest_options:
+  #   enabled: true
+  # domain_endpoint_options:
+  #   enforce_https: true
