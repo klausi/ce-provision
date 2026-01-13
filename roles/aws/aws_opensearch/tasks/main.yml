@@ -25,6 +25,7 @@
     engine_version: "{{ aws_opensearch.engine_version }}"
     advanced_security_options: "{{ aws_opensearch.advanced_security_options | default(omit) }}"
     node_to_node_encryption_options: "{{ aws_opensearch.node_to_node_encryption_options | default(omit) }}"
+    encryption_at_rest_options: "{{ aws_opensearch.encryption_at_rest_options | default(omit) }}"
     cluster_config:
       instance_type: "{{ aws_opensearch.instance_type }}"
       instance_count: "{{ aws_opensearch.instance_count }}"
