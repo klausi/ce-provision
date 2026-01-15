@@ -41,7 +41,7 @@
 - name: Update flag to create an IP address if we can't find the one in the IP file.
   ansible.builtin.set_fact:
     _scaleway_flexible_ip_create: true
-  when: _scaleway_flexible_ip.scaleway_ip_info | length == 0
+  when: (_scaleway_flexible_ip.scaleway_ip_info is not defined) or (_scaleway_flexible_ip.scaleway_ip_info | length == 0)
 
 - name: Create an IP.
   community.general.scaleway_ip:
