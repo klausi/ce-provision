@@ -18,4 +18,3 @@
     - scaleway_instance_template.operation == 'create'  # or (aws_ami.operation == 'ensure' and not ami_base_image_latest.image_id is defined)
 
 #- name: Create a new image based on an existing instance.
-
