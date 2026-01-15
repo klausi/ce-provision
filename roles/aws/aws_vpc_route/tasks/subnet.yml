@@ -51,7 +51,7 @@
     service: "{{ item }}"
     route_table_ids:
       - "{{ _aws_vpc_route_route_table.route_tables[0].id }}"
-  loop: aws_vpc_route.endpoint_list
+  loop: "{{ aws_vpc_route.endpoint_list }}"
 
 - name: Add routes to existing route table.
   amazon.aws.ec2_vpc_route_table:
