@@ -16,4 +16,4 @@
     _aws_vpc_route_routes: "{{ _aws_vpc_route_routes | combine({_aws_vpc_route_route.dest: _aws_vpc_route_route}) }}"
   when:
   - ( route.gateway_id is undefined or route.gateway_id != 'local' )
-  - route.destination_cidr_block | length > 0
+  - route.destination_cidr_block is not none
