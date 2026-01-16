@@ -181,3 +181,7 @@
           rules_egress: "{{ scaleway_instance_cpu.security_group.rules_egress }}"
 
     # @TODO: on delete we should optionally tidy IP.
+    - name: Delete associated IP address file.
+      ansible.builtin.file:
+        path: "{{ _ce_provision_data_dir }}/{{ _scaleway_resource_name }}/ip"
+        state: absent

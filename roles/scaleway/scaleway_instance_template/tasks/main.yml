@@ -3,38 +3,18 @@
   ansible.builtin.set_fact:
     _scaleway_instance_template_extra_vars: ""
 
-- name: Check if an AMI image already exists.
-  amazon.aws.ec2_ami_info:
-    profile: "{{ aws_ami.aws_profile }}"
-    region: "{{ aws_ami.region }}"
-    owners: self
-    filters:
-      name: "{{ aws_ami.ami_name }}"
-  register: ami_base_image
+#- name: Check if an image already exists.
 
-- name: Register latest custom AMI image.
-  ansible.builtin.set_fact:
-    ami_base_image_latest: "{{ ami_base_image.images | sort(attribute='creation_date') | last }}"
-  when:
-    - ami_base_image.images is defined
-    - ami_base_image.images|length > 0
+#- name: Register latest custom AMI image.
 
 - name: Delete existing image.
   ansible.builtin.include_tasks: delete.yml
   when:
-    #- aws_ami.operation == 'create' or aws_ami.operation == 'delete'
-    - aws_ami.operation == 'delete'
+    - scaleway_instance_template.operation == 'delete'
 
 - name: Create a new image.
   ansible.builtin.include_tasks: create.yml
   when:
-    - aws_ami.operation == 'create' or (aws_ami.operation == 'ensure' and not ami_base_image_latest.image_id is defined)
+    - scaleway_instance_template.operation == 'create'  # or (aws_ami.operation == 'ensure' and not ami_base_image_latest.image_id is defined)
 
-- name: Create a new image based on an existing EC2 instance.
-  ansible.builtin.include_tasks: repack.yml
-  when:
-    - aws_ami.operation == 'repack'
-
-- name: Clear the ami_base_image_latest variable.
-  ansible.builtin.set_fact:
-    ami_base_image_latest: {}
+#- name: Create a new image based on an existing instance.

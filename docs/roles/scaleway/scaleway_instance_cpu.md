@@ -3,6 +3,9 @@ Creates a CPU server instance.
 
 Instance details are saved in the `_scaleway_instance_cpu_instance` variable.
 
+## Networking instances at Scaleway
+Servers that are to stand alone and serve public applications can never be in a Private Network. Private networks do not support public addressing, instead you must create a NAT gateway and enable the 'SSH Bastion' feature to allow SSH access to machines in the private network. In general you would only use private networks for auto-scaling groups.
+
 <!--TOC-->
 <!--ENDTOC-->
 
@@ -24,6 +27,7 @@ scaleway_instance_cpu:
   cleanup: true  # set to false to leave artifacts behind after server build
   create_ip: true  # set to false if you want to specify an existing IP or Scaleway to generate an IP - set `public_ip_id: dynamic` in the latter case
   create_sg: true  # set to false if you do not want to create an SG for this instance (perhaps you have one already)
+  network: ""  # the name of the private network to place the instance in, empty string to skip and use public network
   # See https://www.scaleway.com/en/pricing/virtual-instances/
   type: DEV1-S
   # See https://www.scaleway.com/en/developers/api/instances/#path-images-list-instance-images
@@ -43,7 +47,7 @@ scaleway_instance_cpu:
   security_group:
     inbound_default_policy: drop
     outbound_default_policy: drop
-    stateful: false
+    stateful: true
     organization_default: false
     rules:
       - cidr_ip: 0.0.0.0/0
