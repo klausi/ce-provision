@@ -21,11 +21,19 @@ services:
         target: /home/controller/ce-provision
         consistency: cached
       - type: bind
-        source: /home/greg/workspace/ce-ops/ansible/community.general
-        target: /home/controller/ce-provision/galaxy/ansible_collections/community/general
+        source: ../config/templates
+        target: /home/controller/ce-provision/templates
+        consistency: cached
+      - type: bind
+        source: ../config/files
+        target: /home/controller/ce-provision/files
+        consistency: cached
+      - type: bind
+        source: ../config/hosts
+        target: /home/controller/ce-provision/hosts
         consistency: cached
       #- type: bind
-      #  source: "/path/to/ansible/collection"  # example: /home/greg/workspace/ce-ops/ansible/community.general
+      #  source: "/path/to/ansible/collection"  # example: /home/greg/community.general
       #  target: /home/controller/ce-provision/galaxy/ansible_collections/NAMESPACE  # example: /home/controller/ce-provision/galaxy/ansible_collections/community/general
       #  consistency: cached
       - ".:/mnt/ddev_config:ro"

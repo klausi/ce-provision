@@ -20,3 +20,4 @@
 /galaxy
 /web
 /.ddev/controller-build/id_*
+/.ddev/web-build/id_*
