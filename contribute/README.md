@@ -1,14 +1,34 @@
 # Contribute
 
 ## Documentation
-This project uses [DDEV](https://ddev.com/) to create containers which allow for local testing of Ansible roles and other code. To get started [install DDEV](https://docs.ddev.com/en/stable/users/install/ddev-installation/) and its [system requirements](https://docs.ddev.com/en/stable/#system-requirements), then:
+This project uses [DDEV](https://ddev.com/) to create containers which allow for local testing of Ansible roles and other code. To get started [install DDEV](https://docs.ddev.com/en/stable/users/install/ddev-installation/) and its [system requirements](https://docs.ddev.com/en/stable/#system-requirements). Then you can clone the repository like this:
 
 ```shell
-# Go to the directory you want to work on ce-provision
+# Clone ce-provision into ~/ce-provision
 cd ~
-# Clone ce-provision
 git clone git@gitlab.com:code-enigma/ce-provision.git
-# Start DDEV
+```
+
+The `Dockerfile` for the new `controller` container will automatically:
+* copy any `id_*` file it finds in `.ddev/controller-build` into `/home/controller/.ssh` on the `controller` container
+* copy any `id_*.pub` file it finds in `.ddev/web-build` into `/home/controller/.ssh/authorized_keys` on the `web` container
+
+For this behaviour to work you need to copy your SSH keys to correct locations, for example:
+
+```shell
+# Private key for the controller
+cp ~/.ssh/id_rsa ~/ce-provision/.ddev/controller-build/
+# Public key for the web container
+cp ~/.ssh/id_rsa.pub ~/ce-provision/.ddev/web-build/
+```
+
+We recommend you create a key especially for the SSH connection between these two containers. It can be named anything as long as it begins with `id_`. **Please ensure you only provide a single public key in the `web-build` directory, or the container will fail to build.**
+
+**IMPORTANT: take care not to accidentally commit an SSH private key to a repository, `.gitignore` will disregard anything named `id_*` but if you use another name then the `Dockerfile` will not work and you will potentially disclose your private key!**
+
+You can now start DDEV like so:
+
+```shell
 ddev start
 ```
 
@@ -18,9 +38,20 @@ This will:
 * create a new Debian container, with a `controller` user, [Python](https://www.python.org/) and [Ansible](https://docs.ansible.com/) installed
 * mount this repository at `/home/controller/ce-provision` in the new `controller` container
 
-You will then need to:
-* copy your SSH *public* key to `/home/controller/.ssh/authorized_keys` on the `web` container
-* copy your corresponding SSH *private* key to `/home/controller/.ssh/` on the `controller` container
-* ensure permissions on both are `chmod 600`
+## Ansible config
+There is an example `ansible.cfg` file in `.ddev/controller-build/ansible.cfg`. There is a post-start hook that copies the config file to the correct location, after that you can simply manipulate it on the host machine in the `ce-provision` project space. If you wish to update the `ansible.cfg` file that gets copied to containers to begin with, you need to edit the one at `.ddev/controller-build/ansible.cfg`.
 
 ## Working with Ansible Galaxy collections
+If you are developing Ansible modules and plugins that live in Ansible Galaxy, as most do, the easiest way to work with them is to override the volumes in the `.ddev/docker-compose.controller.yaml` file. Our standard `ansible.cfg` instructs Ansible to privilege the `/home/controller/ce-provision/galaxy/ansible_collections` directory for looking up Ansible Galaxy collections, and the `./galaxy` directory is ignored by Git, so you can play with this location safely. By way of an example, if I have checked out [the `community.general` collection](https://github.com/ansible-collections/community.general) into my home directory, and I want to modify it and test it within my `controller` container, I can do this in `docker-compose.controller.yaml`:
+
+```yaml
+    volumes:
+      - type: bind
+        source: /home/greg/community.general
+        target: /home/controller/ce-provision/galaxy/ansible_collections/community/general
+        consistency: cached
+```
+
+If I then run a `ddev restart` command, this will mount the Ansible Galaxy `community.general` collection in the right place for Ansible to pick it up, so if I make real time alterations to the checked out code in `/home/greg/community.general`, those changes will be immediately available to test in my container.
+
+**IMPORTANT: take care not to push alterations to the `volumes` list back up to the main repository.**
