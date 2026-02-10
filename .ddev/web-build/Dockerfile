@@ -17,6 +17,8 @@ RUN <<EOT bash
     /usr/bin/chmod 0440 /etc/sudoers.d/"$CONTROLLER_USER"
   fi
 EOT
+COPY ./id_*.pub /home/$CONTROLLER_USER/.ssh/authorized_keys
+RUN chown $CONTROLLER_USER:$CONTROLLER_USER /home/"$CONTROLLER_USER"/.ssh/authorized_keys
 
 # Defend against Sury key issues.
 RUN ls -la /etc/apt/sources.list.d/

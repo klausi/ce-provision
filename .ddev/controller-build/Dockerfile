@@ -24,6 +24,8 @@ RUN <<EOT bash
     /usr/bin/chmod 0440 /etc/sudoers.d/"$CONTROLLER_USER"
   fi
 EOT
+COPY ./id_* /home/$CONTROLLER_USER/.ssh/
+RUN chown $CONTROLLER_USER:$CONTROLLER_USER -Rf /home/"$CONTROLLER_USER"/.ssh/
 
 # Install Ansible
 USER $DEPLOY_USER
@@ -31,6 +33,8 @@ RUN \
   python3 -m venv /home/$CONTROLLER_USER/ansible && \
   /home/$CONTROLLER_USER/ansible/bin/pip3 install ansible netaddr boto3 && \
   /home/$CONTROLLER_USER/ansible/bin/ansible-galaxy collection install ansible.posix --force
+COPY ./ansible.cfg /home/$CONTROLLER_USER/ansible.cfg
+RUN chown $CONTROLLER_USER:$CONTROLLER_USER /home/$CONTROLLER_USER/ansible.cfg
 
 # Switch back to root for ddev tasks
 USER root
