@@ -1,0 +1,32 @@
+---
+services:
+  controller:
+    build: ./controller-build
+    container_name: "ddev-${DDEV_PROJECT}-controller"
+    labels:
+      com.ddev.site-name: ${DDEV_SITENAME}
+      com.ddev.approot: ${DDEV_APPROOT}
+    ports:
+      - 22
+    entrypoint: ["sleep", "infinity"]  # ensures the container keeps running
+    x-ddev:
+      ssh-shell: bash
+    links:
+      - web:web
+    external_links:
+      - "ddev-router:${DDEV_HOSTNAME}"
+    volumes:
+      - type: bind
+        source: ../
+        target: /home/controller/ce-provision
+        consistency: cached
+      - type: bind
+        source: /home/greg/workspace/ce-ops/ansible/community.general
+        target: /home/controller/ce-provision/galaxy/ansible_collections/community/general
+        consistency: cached
+      #- type: bind
+      #  source: "/path/to/ansible/collection"  # example: /home/greg/workspace/ce-ops/ansible/community.general
+      #  target: /home/controller/ce-provision/galaxy/ansible_collections/NAMESPACE  # example: /home/controller/ce-provision/galaxy/ansible_collections/community/general
+      #  consistency: cached
+      - ".:/mnt/ddev_config:ro"
+      - ddev-global-cache:/mnt/ddev-global-cache

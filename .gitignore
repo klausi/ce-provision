@@ -18,3 +18,5 @@
 !/roles/contrib/README.md
 /docs/roles/contrib/*
 /galaxy
+/web
+/.ddev/controller-build/id_*
