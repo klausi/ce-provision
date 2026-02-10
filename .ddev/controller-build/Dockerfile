@@ -28,7 +28,7 @@ COPY ./id_* /home/$CONTROLLER_USER/.ssh/
 RUN chown $CONTROLLER_USER:$CONTROLLER_USER -Rf /home/"$CONTROLLER_USER"/.ssh/
 
 # Install Ansible
-USER $DEPLOY_USER
+USER $CONTROLLER_USER
 RUN \
   python3 -m venv /home/$CONTROLLER_USER/ansible && \
   /home/$CONTROLLER_USER/ansible/bin/pip3 install ansible netaddr boto3 && \
