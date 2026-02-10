@@ -12,7 +12,7 @@
     region: "{{ aws_security_groups.region }}"
     filters:
       group-name: "{{ _aws_security_group_names }}"
-      vpc-id: "{{ aws_security_groups.vpc_id }}"
+      vpc-id: "{{ aws_security_groups.vpc_id | default(omit) }}"
   register: _aws_security_groups
 
 - name: Create list of security group IDs.

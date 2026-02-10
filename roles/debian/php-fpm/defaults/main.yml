@@ -59,3 +59,4 @@ php:
     # Cloudwatch log settings.
     log_group_prefix: ""
     log_stream_name: example
+    log_errors_exclude_e_user_deprecated: false
