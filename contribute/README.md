@@ -41,6 +41,34 @@ This will:
 ## Ansible config
 There is an example `ansible.cfg` file in `.ddev/controller-build/ansible.cfg`. There is a post-start hook that copies the config file to the correct location, after that you can simply manipulate it on the host machine in the `ce-provision` project space. If you wish to update the `ansible.cfg` file that gets copied to containers to begin with, you need to edit the one at `.ddev/controller-build/ansible.cfg`.
 
+## Using `ce-provision` in DDEV
+To login to the `controller` container and use `ce-provision` simple execute this command:
+
+```shell
+ddev ssh -s controller -u controller
+```
+
+The bash profile for the `controller` user on that container should automatically load Ansible into `$PATH` and change you to the `/home/controller/ce-provision` directory, ready to go. Ensure you always execute Ansible commands from that directory, otherwise Ansible will not detect the correct `ansible.cfg` file. You can test your connection to the `web` container by simply executing `ssh web` - this should log you straight into the `web` container from the `controller` container, as long as you followed the SSHD set-up instructions above carefully.
+
+To execute playbooks against the DDEV web container, which also runs Debian, you will need to set `hosts: web`. Here's a simple example playbook:
+
+```yaml
+---
+- hosts: web
+  tasks:
+    - ansible.builtin.debug:
+        msg: "Hello World!"
+```
+
+Ensure you have added `web` to your Ansible hosts file, our example is in the `ini` format in `config/hosts/hosts`:
+
+```ini
+[web]
+web
+```
+
+Without that entry Ansible will stop with a `No hosts found` error
+
 ## Working with Ansible Galaxy collections
 If you are developing Ansible modules and plugins that live in Ansible Galaxy, as most do, the easiest way to work with them is to override the volumes in the `.ddev/docker-compose.controller.yaml` file. Our standard `ansible.cfg` instructs Ansible to privilege the `/home/controller/ce-provision/galaxy/ansible_collections` directory for looking up Ansible Galaxy collections, and the `./galaxy` directory is ignored by Git, so you can play with this location safely. By way of an example, if I have checked out [the `community.general` collection](https://github.com/ansible-collections/community.general) into my home directory, and I want to modify it and test it within my `controller` container, I can do this in `docker-compose.controller.yaml`:
 
