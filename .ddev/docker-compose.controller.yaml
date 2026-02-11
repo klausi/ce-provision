@@ -38,3 +38,5 @@ services:
       #  consistency: cached
       - ".:/mnt/ddev_config:ro"
       - ddev-global-cache:/mnt/ddev-global-cache
+    environment:
+      DDEV_APPROOT: /home/controller/ce-provision
