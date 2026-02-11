@@ -198,16 +198,17 @@
     - aws_ec2_autoscale_cluster.rds.rds is defined
     - aws_ec2_autoscale_cluster.rds.rds
 
-# ECS - ECR REPOSITORY
-- name: Create an AWS ECR repository for cluster containers.
+# ECS - ECR REPOSITORIES
+- name: Create AWS ECR repositories for cluster container images.
   community.aws.ecs_ecr:
-    name: "{{ aws_ec2_autoscale_cluster.container_repo_name }}"
+    name: "{{ item }}"
     state: "{{ aws_ec2_autoscale_cluster.state }}"
     aws_profile: "{{ aws_ec2_autoscale_cluster.aws_profile }}"
     region: "{{ aws_ec2_autoscale_cluster.region }}"
   when:
     - aws_ec2_autoscale_cluster.type == "ecs"
-    - aws_ec2_autoscale_cluster.container_repo_name | length > 0
+    - aws_ec2_autoscale_cluster.container_repo_names | length > 0
+  with_items: "{{ aws_ec2_autoscale_cluster.container_repo_names }}"
 
 # ECS - FARGATE CLUSTER
 - name: Create ECS cluster.

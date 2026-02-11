@@ -1,0 +1,74 @@
+- name: Clone git repo.
+  ansible.builtin.git:
+    repo: "git@{{ aws_management.repo_domain }}:{{ aws_management.repo_group }}/{{ function_name }}.git"
+    dest: /tmp/funct
+    update: true
+    accept_hostkey: true
+  become: true
+  become_user: "{{ ce_provision.username }}"
+
+- name: Include the vars from requirements.yml file.
+  ansible.builtin.set_fact:
+    _requirements: "{{ lookup('template', '/tmp/funct/requirements.yml') | from_yaml }}"
+
+- name: Find all .j2 template files.
+  ansible.builtin.find:
+    paths: "/tmp/funct"
+    patterns: "*.j2"
+    recurse: true
+  register: _j2_files
+
+- name: Template all .j2 files.
+  ansible.builtin.template:
+    src: "{{ item.path }}"
+    dest: "{{ item.path | regex_replace('\\.j2$', '') }}"
+  loop: "{{ _j2_files.files }}"
+  loop_control:
+    label: "{{ item.path }}"
+
+- name: Remove original .j2 files after templating.
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: absent
+  loop: "{{ _j2_files.files }}"
+  loop_control:
+    label: "{{ item.path }}"
+
+- name: Copy a zip archive of Lambda function.
+  community.general.archive:
+    path: "/tmp/funct/"
+    dest: "/tmp/{{ _requirements.name }}.zip"
+    format: zip
+
+- name: Handle CloudFront function.
+  ansible.builtin.include_tasks: handle_cf_function.yml
+  when: _requirements.cf_function is defined
+
+- name: Remove function directory.
+  ansible.builtin.file:
+    path: /tmp/funct
+    state: absent
+
+- name: Handle Lambda function.
+  ansible.builtin.include_tasks: handle_lambda.yml
+  when: _requirements.lambda is defined
+
+- name: Remove zip file used for Lambda function.
+  ansible.builtin.file:
+    path: "/tmp/{{ _requirements.name }}.zip"
+    state: absent
+
+- name: Handle EventBrige.
+  ansible.builtin.include_tasks: handle_event.yml
+  when: _requirements.event is defined
+
+- name: Handle Scheduled task.
+  ansible.builtin.include_tasks: handle_schedule.yml
+  when: _requirements.schedule is defined
+
+- name: Handle API Gateway.
+  ansible.builtin.include_tasks: handle_api.yml
+  when:
+   - aws_management.api_gateway is defined
+   - aws_management.api_gateway.create
+   - _requirements.api is defined

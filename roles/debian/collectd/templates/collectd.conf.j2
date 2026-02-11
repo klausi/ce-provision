@@ -60,7 +60,7 @@ LoadPlugin syslog
 #	PrintSeverity false
 #</Plugin>
 <Plugin syslog>
-	LogLevel error
+	LogLevel err
 </Plugin>
 #<Plugin log_logstash>
 #	LogLevel info
@@ -127,7 +127,7 @@ LoadPlugin syslog
 #LoadPlugin md
 #LoadPlugin memcachec
 #LoadPlugin memcached
-LoadPlugin memory
+#LoadPlugin memory
 #LoadPlugin modbus
 #LoadPlugin mqtt
 #LoadPlugin multimeter
@@ -706,10 +706,10 @@ LoadPlugin memory
 #		Port "11211"
 #	</Instance>
 #</Plugin>
-<Plugin memory>
+#<Plugin memory>
 #	ValuesAbsolute true
-	ValuesPercentage true
-</Plugin>
+#	ValuesPercentage true
+#</Plugin>
 #<Plugin modbus>
 #	<Data "data_name">
 #		RegisterBase 1234
@@ -1075,8 +1075,8 @@ LoadPlugin memory
 #	RRATimespan 158112000
 #	XFF 0.1
 #</Plugin>
-<Plugin rrdtool>
-	DataDir "/var/lib/collectd/rrd"
+#<Plugin rrdtool>
+#	DataDir "/var/lib/collectd/rrd"
 #	CacheTimeout 120
 #	CacheFlush 900
 #	WritesPerSecond 30
@@ -1088,9 +1088,12 @@ LoadPlugin memory
 #	StepSize 10
 #	HeartBeat 20
 #	RRARows 1200
-#	RRATimespan 158112000
+#   RRATimespan 3600
+#   RRATimespan 86400
+#   RRATimespan 604800
+#   RRATimespan 2678400
 #	XFF 0.1
-</Plugin>
+#</Plugin>
 #<Plugin sensors>
 #	SensorConfigFile "/etc/sensors3.conf"
 #	Sensor "it8712-isa-0290/temperature-temp1"

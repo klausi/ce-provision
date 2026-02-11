@@ -4,7 +4,7 @@
   vars:
     aws_s3_bucket:
       profile: "{{ _aws_profile }}"
-      region: "{{ _aws_region }}"
+      region: "{{ aws_lambda.region }}"
       name: "{{ aws_lambda.s3_bucket }}"
       tags: []
       state: "present"
@@ -52,7 +52,7 @@
     state: present
     runtime: "{{ aws_lambda.runtime }}"
     role: "{{ aws_lambda.role.iam_role.arn }}"
-    handler: "{{ aws_lambda.name }}.{{ aws_lambda.handler }}"
+    handler: "{{ aws_lambda.handler }}"
     tags: "{{ aws_lambda.tags }}"
   register: _aws_lambda_result
 

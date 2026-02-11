@@ -1,0 +1,130 @@
+- name: Create resource on API gateway.
+  ansible.builtin.command: >-
+    aws apigateway create-resource
+    --rest-api-id "{{ _api_gate.id }}"
+    --parent-id "{{ _api_res_list[_api_res_index_list[0]].id }}"
+    --path-part "{{ _requirements.name }}"
+    --region "{{ _aws_region }}"
+  register: _api_resource
+
+- name: Setting previous command output into variable.
+  ansible.builtin.set_fact:
+    _api_resource: "{{ _api_resource.stdout | from_json }}"
+
+- name: Put method on API gateway without URL params.
+  ansible.builtin.command: >-
+    aws apigateway put-method
+    --rest-api-id "{{ _api_gate.id }}"
+    --resource-id "{{ _api_resource.id }}"
+    --http-method "{{ _requirements.api.method }}"
+    --authorization-type "NONE"
+    --no-api-key-required
+    --region "{{ _aws_region }}"
+  when: _requirements.api.url_params is not defined or _requirements.api.url_params | length == 0
+
+- name: Create request template string.
+  ansible.builtin.template:
+    src: request_template.j2
+    dest: request_template
+  when: _requirements.api.url_params is defined and _requirements.api.url_params | length > 0
+
+- name: Put method on API gateway with URL params.
+  ansible.builtin.command: >-
+    aws apigateway put-method
+    --rest-api-id "{{ _api_gate.id }}"
+    --resource-id "{{ _api_resource.id }}"
+    --http-method "{{ _requirements.api.method }}"
+    --authorization-type "NONE"
+    --request-parameters file://request_template
+    --no-api-key-required
+    --region "{{ _aws_region }}"
+  when: _requirements.api.url_params is defined and _requirements.api.url_params | length > 0
+
+- name: Build arn for Lambda.
+  ansible.builtin.set_fact:
+    _target_arn: "arn:aws:apigateway:{{ _aws_region }}:lambda:path/2015-03-31/functions/arn:aws:lambda:{{ _aws_region }}:{{ _acc_id }}:function:api_{{ _requirements.name }}/invocations"
+
+- name: Add Service for method without URL params.
+  ansible.builtin.command: >-
+    aws apigateway put-integration
+    --rest-api-id "{{ _api_gate.id }}"
+    --resource-id "{{ _api_resource.id }}"
+    --http-method "{{ _requirements.api.method }}"
+    --type AWS
+    --content-handling CONVERT_TO_TEXT
+    --integration-http-method {{ 'GET' if _requirements.api.target_resource == 's3' else 'POST' }}
+    --uri "{{ _target_arn }}"
+    --region {{ _aws_region }}
+    {{ '--credentials "arn:aws:iam::' + _acc_id + ':role/api_get_s3"' if _requirements.api.target_resource == 's3' else '' }}
+  when: _requirements.api.url_params is not defined or _requirements.api.url_params | length == 0
+
+- name: Generate URL parameters string
+  ansible.builtin.set_fact:
+    url_params_string: >-
+      {% for _url in _requirements.api.url_params %}
+      {{ '' if loop.first else ',' }}
+      \"{{ _url }}\": \"$input.params('{{ _url }}')\"
+      {% endfor %}
+  when: _requirements.api.url_params is defined and _requirements.api.url_params | length > 0
+
+- name: Create final template string
+  set_fact:
+    template_string: "{ \"application/json\": \"{ {{ url_params_string }} }\" }"
+  when: _requirements.api.url_params is defined and _requirements.api.url_params | length > 0
+
+- name: Write template to file
+  copy:
+    content: "{{ template_string }}"
+    dest: integration_template
+  when: _requirements.api.url_params is defined and _requirements.api.url_params | length > 0
+
+- name: Add Service for method with URL params.
+  ansible.builtin.command: >-
+    aws apigateway put-integration
+    --rest-api-id "{{ _api_gate.id }}"
+    --resource-id "{{ _api_resource.id }}"
+    --http-method "{{ _requirements.api.method }}"
+    --type AWS
+    --content-handling CONVERT_TO_TEXT
+    --integration-http-method {{ 'GET' if _requirements.api.target_resource == 's3' else 'POST' }}
+    --passthrough-behavior WHEN_NO_TEMPLATES
+    --request-template file://integration_template
+    --uri "{{ _target_arn }}"
+    --region {{ _aws_region }}
+    {{ '--credentials "arn:aws:iam::' + _acc_id + ':role/api_get_s3"' if _requirements.api.target_resource == 's3' else '' }}
+  when: _requirements.api.url_params is defined and _requirements.api.url_params | length > 0
+
+- name: Add method response.
+  ansible.builtin.command: >-
+    aws apigateway put-method-response
+    --rest-api-id "{{ _api_gate.id }}"
+    --resource-id "{{ _api_resource.id }}"
+    --http-method "{{ _requirements.api.method }}"
+    --status-code "200"
+    --response-models '{"application/json":"Empty"}'
+    --region {{ _aws_region }}
+
+- name: Add integration response.
+  ansible.builtin.command: >-
+    aws apigateway put-integration-response
+    --rest-api-id "{{ _api_gate.id }}"
+    --resource-id "{{ _api_resource.id }}"
+    --http-method "{{ _requirements.api.method }}"
+    --status-code "200"
+    --selection-pattern ""
+    --content-handling "CONVERT_TO_TEXT"
+    --region {{ _aws_region }}
+
+- name: Generate unique string.
+  ansible.builtin.set_fact:
+    _rand_str: "{{ lookup('community.general.random_string', length=8, special=false, min_lower=2, min_numeric=2, min_upper=2) }}"
+
+- name: Update Lambda triggers.
+  ansible.builtin.command: >-
+    aws lambda add-permission
+    --function-name "{{ _requirements.name }}"
+    --statement-id "{{ _requirements.name }}_{{ _rand_str }}"
+    --action "lambda:InvokeFunction"
+    --principal apigateway.amazonaws.com
+    --source-arn arn:aws:execute-api:{{ _aws_region }}:{{ _acc_id }}:{{ _api_gate.id }}/*/{{ _requirements.api.method }}/{{ _requirements.name }}
+    --region {{ _aws_region }}

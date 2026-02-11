@@ -73,6 +73,11 @@
         - name: yamllint
   when: ce_ansible.linters.enabled
 
+- name: Ensure the original yamllint wrapper is gone.
+  ansible.builtin.file:
+    path: /usr/local/bin/yamllint  # this seems to be left trailing sometimes
+    state: absent
+
 - name: Add the venv to $PATH using profile.d.
   ansible.builtin.copy:
     content: "export PATH=$PATH:{{ ce_ansible.venv_path }}/bin"

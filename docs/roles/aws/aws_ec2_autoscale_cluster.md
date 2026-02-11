@@ -1,7 +1,7 @@
 # Autoscale cluster
 Supports either AWS EC2 Autoscaling Groups (ASGs) or AWS ECS clusters. Note, this role only deals with setting up the config and surrounding services, it does not handle any deployment of code or containers. If you want to use Code Enigma complementary tools, see these two roles in our `ce-deploy` project:
-* https://github.com/codeenigma/ce-deploy/tree/1.x/roles/deploy_container (ECS)
-* https://github.com/codeenigma/ce-deploy/tree/1.x/roles/deploy_code (EC2)
+* https://gitlab.com/code-enigma/ce-deploy/-/tree/1.x/roles/deploy_container (ECS)
+* https://gitlab.com/code-enigma/ce-deploy/-/tree/1.x/roles/deploy_code (EC2)
 
 Note also that the `deploy_code` role needs to be used in tandem with this `ce-provision` role, which ensures there is a `cloud-init` script in place to install the code in the event of an instance replacement:
 * https://gitlab.com/code-enigma/ce-provision/-/tree/2.x/roles/debian/mount_sync
@@ -63,7 +63,8 @@ aws_ec2_autoscale_cluster:
   ebs_optimized: true
   encrypt_boot: false # Whether to encrypt the EBS volumes or not, passed to the aws_ami role and to EBS volumes when instances are built
   # Container variables - if type is "ecs"
-  container_repo_name: example/project # leave an empty string to not create a repo
+  container_repo_names: []  # list of ECR repos to create, leave empty if none
+    #- example/project
   # ElastiCache variables
   elasticache: false
   elasticache_engine: memcached

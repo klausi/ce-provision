@@ -1,0 +1,296 @@
+#!/bin/bash
+#
+# check-firewall-drift.sh
+#
+# Compare current running iptables rules with those produced by /etc/firewall.bash,
+# focusing on differences in INPUT / FORWARD / OUTPUT chains (filter table only),
+# ignoring Docker-injected plumbing.
+#
+# If drift exists, email a diff (deduped so unchanged drift won't spam).
+#
+# Wazuh/OSSEC active-response can legitimately add temporary DROP rules.
+# If (and only if) the ONLY drift is IP DROP rules that are all explained by Wazuh
+# within the lookback window, suppress the email.
+#
+# Intended for Debian servers using legacy iptables (not nftables rulesets).
+
+set -u -o pipefail
+
+RULES_SCRIPT="/etc/firewall.bash"
+
+MAIL_FROM="{{ firewall_config.check_firewall_drift_emailfrom }}"
+MAIL_TO="{{ firewall_config.check_firewall_drift_emailto }}"
+MAIL_BIN="/usr/bin/mail"
+
+# Prevent concurrent runs
+LOCKFILE="/run/check-firewall-drift.lock"
+
+# Deduplicate emails by remembering last diff hash
+STATE_DIR="/var/lib/check-firewall-drift"
+STATE_FILE="$STATE_DIR/last_diff.sha256"
+
+# Wazuh active-response log and lookback window.
+# Drift check runs daily, so look back ~25h to catch any blocks that may still exist.
+WAZUH_AR_LOG="/var/ossec/logs/active-responses.log"
+WAZUH_LOOKBACK_SECONDS=$((25 * 3600))
+
+mkdir -p "$STATE_DIR"
+exec 9>"$LOCKFILE"
+flock -n 9 || exit 0
+
+TMPDIR="$(mktemp -d /tmp/fwcheck.XXXXXX)"
+LIVE_RAW="$TMPDIR/live.raw"
+INTENDED_RAW="$TMPDIR/intended.raw"
+LIVE_NORM="$TMPDIR/live.norm"
+INTENDED_NORM="$TMPDIR/intended.norm"
+NETNS="fwcheck-$$"
+
+cleanup() {
+  ip netns del "$NETNS" >/dev/null 2>&1 || true
+  rm -rf "$TMPDIR"
+}
+trap cleanup EXIT
+
+# --- Build snapshots ----------------------------------------------------------
+
+iptables-save > "$LIVE_RAW"
+
+ip netns add "$NETNS"
+if ! ip netns exec "$NETNS" /bin/bash "$RULES_SCRIPT"; then
+  echo "ERROR: Failed to run $RULES_SCRIPT inside namespace $NETNS." >&2
+  exit 1
+fi
+ip netns exec "$NETNS" iptables-save > "$INTENDED_RAW"
+
+# --- Normalisation ------------------------------------------------------------
+# Keep only:
+#   *filter table
+#   INPUT/FORWARD/OUTPUT chains
+# Drop:
+#   policies, counters, comments, blank lines
+# Ignore:
+#   Docker jump rules from core chains
+
+normalise() {
+  awk '
+    BEGIN { table = ""; }
+
+    /^\*/ {
+      table = $1;
+      if (table == "*filter") print "*filter";
+      next;
+    }
+
+    table != "*filter" { next; }
+
+    /^COMMIT$/ { print "COMMIT"; next; }
+
+    /^#/ { next; }
+    /^[[:space:]]*$/ { next; }
+
+    /^:/ { next; }  # drop policy lines
+
+    {
+      line = $0;
+      gsub(/\[[0-9]+:[0-9]+\]/, "", line);
+
+      if ($1 == "-A" && ($2 == "INPUT" || $2 == "FORWARD" || $2 == "OUTPUT")) {
+
+        # Ignore Docker-related jumps in these chains
+        if (line ~ /-j[[:space:]]+DOCKER(\b|-)/) { next }
+        # Ignore dynamic IPv4 blocklist
+        if (line ~ /-A INPUT .*--match-set blocklist src -j DROP/) { next }
+        # Ignore dynamic IPv6 blocklist
+        if (line ~ /-A INPUT .*--match-set blocklistv6 src -j DROP/) { next }
+
+        # Trim trailing whitespace
+        sub(/[[:space:]]+$/, "", line);
+
+        print line;
+      }
+    }
+  ' "$1"
+}
+
+normalise "$LIVE_RAW" > "$LIVE_NORM"
+normalise "$INTENDED_RAW" > "$INTENDED_NORM"
+
+# --- Diff ---------------------------------------------------------------------
+
+echo "Comparing intended rules from $RULES_SCRIPT with current live rules..."
+echo
+
+DIFF_OUTPUT="$(diff -u "$INTENDED_NORM" "$LIVE_NORM")"
+DIFF_EXIT=$?
+
+# --- Wazuh helpers ------------------------------------------------------------
+
+extract_anomalous_ips() {
+  # Extract IPs from live-only (+) rules that are simple drops on INPUT/FORWARD:
+  # + -A INPUT -s X.X.X.X/32 -j DROP
+  # + -A FORWARD -s X.X.X.X/32 -j DROP
+  printf '%s\n' "$DIFF_OUTPUT" \
+    | sed -nE 's/^\+(-A (INPUT|FORWARD)[[:space:]]+-s[[:space:]]+([0-9]+\.[0-9]+\.[0-9]+\.[0-9]+)\/32[[:space:]]+-j[[:space:]]+(DROP|REJECT)).*/\3/p' \
+    | sort -u
+}
+
+wazuh_explains_ip() {
+  local ip="$1"
+
+  [ -r "$WAZUH_AR_LOG" ] || return 1
+
+  local now cutoff_epoch
+  now="$(date +%s)"
+  cutoff_epoch=$((now - WAZUH_LOOKBACK_SECONDS))
+
+  perl -MTime::Local -e '
+    my ($ip, $cutoff, $file) = @ARGV;
+    open my $fh, "<", $file or exit 1;
+
+    while (my $line = <$fh>) {
+      chomp $line;
+
+      # Only consider lines that begin: YYYY/MM/DD HH:MM:SS
+      next unless $line =~ m/^(\d{4})\/(\d{2})\/(\d{2})\s+(\d{2}):(\d{2}):(\d{2})\b/;
+
+      my ($Y,$m,$d,$H,$M,$S) = ($1,$2,$3,$4,$5,$6);
+
+      # Convert to epoch in local time (matches typical log timestamps)
+      my $epoch = eval { timelocal($S,$M,$H,$d,$m-1,$Y) };
+      next if !$epoch || $epoch < $cutoff;
+
+      # Must mention IP, firewall-drop, and add action
+      next if index($line, $ip) == -1;
+      next if index($line, "active-response/bin/firewall-drop") == -1
+           && index($line, "active-response/bin/firewall-drop6") == -1;
+      next if index($line, "\"command\":\"add\"") == -1;
+
+      exit 0; # explained
+    }
+
+    exit 1; # not explained
+  ' "$ip" "$cutoff_epoch" "$WAZUH_AR_LOG" >/dev/null 2>&1
+}
+
+diff_has_non_wazuh_drift() {
+  # Returns 0 if there IS other drift besides explained Wazuh IP drop rules.
+  # Returns 1 if drift is ONLY explained Wazuh IP drop rules (and nothing else).
+  local explained_ips="$1"  # newline-separated list
+
+  # Build a quick lookup regex like: ^(1\.2\.3\.4|5\.6\.7\.8)$
+  local ip_re=""
+  if [ -n "$explained_ips" ]; then
+    ip_re="$(printf '%s\n' "$explained_ips" | sed 's/\./\\./g' | paste -sd'|' -)"
+  fi
+
+  # Scan diff lines. If we see any changed line that is NOT an explained Wazuh drop rule, it's real drift.
+  # Ignore diff headers and hunk markers.
+  while IFS= read -r line; do
+    case "$line" in
+      ---\ *|+++\ *|@@\ *|'') continue ;;
+    esac
+
+    # Only consider actual changed lines
+    case "$line" in
+      +*|-*)
+        ;;
+      *)
+        continue
+        ;;
+    esac
+
+    # Strip the leading +/-
+    body="${line:1}"
+
+    # Ignore the *filter/COMMIT markers if they appear in diff context
+    if [ "$body" = "*filter" ] || [ "$body" = "COMMIT" ]; then
+      continue
+    fi
+
+    # If this is a simple INPUT/FORWARD drop for an explained IP, ignore it
+    if [ -n "$ip_re" ]; then
+      if printf '%s\n' "$body" | grep -Eq "^(-A (INPUT|FORWARD)[[:space:]]+-s[[:space:]]+(${ip_re})/32[[:space:]]+-j[[:space:]]+(DROP|REJECT))$"; then
+        continue
+      fi
+    fi
+
+    # Anything else is non-Wazuh drift
+    return 0
+  done <<< "$DIFF_OUTPUT"
+
+  return 1
+}
+
+# --- Decision / actions -------------------------------------------------------
+
+if [ "$DIFF_EXIT" -eq 0 ]; then
+  rm -f "$STATE_FILE"
+  echo
+  echo "No differences in core filter chains: live iptables rules match what $RULES_SCRIPT would create (ignoring Docker/etc.)"
+  exit 0
+elif [ "$DIFF_EXIT" -eq 1 ]; then
+  # There are differences.
+  echo "$DIFF_OUTPUT"
+  echo
+  echo "Differences detected in core filter chains (INPUT/FORWARD/OUTPUT)."
+  echo "  - Lines starting with '-' are from the intended rules (from $RULES_SCRIPT)."
+  echo "  - Lines starting with '+' are from the current live rules."
+  echo
+  echo "Ad-hoc manual rules (like extra ACCEPTs/DROPs) should show up as '+' lines only."
+
+  # --- Wazuh suppression logic (ONLY suppress if drift is ONLY explained Wazuh IP drops) ---
+  ANOMALOUS_IPS="$(extract_anomalous_ips || true)"
+
+  if [ -n "$ANOMALOUS_IPS" ]; then
+    EXPLAINED_IPS=""
+    UNEXPLAINED_FOUND=0
+
+    while IFS= read -r ip; do
+      [ -n "$ip" ] || continue
+      if wazuh_explains_ip "$ip"; then
+        EXPLAINED_IPS="${EXPLAINED_IPS}${ip}"$'\n'
+      else
+        UNEXPLAINED_FOUND=1
+      fi
+    done <<< "$ANOMALOUS_IPS"
+
+    # If every anomalous IP is explained AND there is no other drift, suppress the email.
+    if [ "$UNEXPLAINED_FOUND" -eq 0 ]; then
+      if ! diff_has_non_wazuh_drift "$EXPLAINED_IPS"; then
+        echo "Drift appears to be ONLY Wazuh active-response blocks (within lookback); suppressing email."
+        exit 1
+      fi
+    fi
+  fi
+
+  # --- Deduplicate emails: only mail when diff changes ---
+  DIFF_HASH="$(printf '%s' "$DIFF_OUTPUT" | sha256sum | awk '{print $1}')"
+  LAST_HASH=""
+  if [ -f "$STATE_FILE" ]; then
+    LAST_HASH="$(cat "$STATE_FILE" 2>/dev/null || true)"
+  fi
+
+  if [ "$DIFF_HASH" = "$LAST_HASH" ]; then
+    echo "Drift unchanged since last alert; not sending duplicate email."
+    exit 1
+  fi
+  echo "$DIFF_HASH" > "$STATE_FILE"
+
+  # --- Email ---
+  HOST="$(hostname -f 2>/dev/null || hostname)"
+  SUBJECT="Firewall ruleset drift detected on $HOST"
+  NOW="$(date -Iseconds)"
+
+  if [ -x "$MAIL_BIN" ]; then
+    printf 'Firewall ruleset drift detected on %s\n\nTimestamp: %s\n\nFirewall script: %s\n\nIMPORTANT: Differences detected between intended and live rulesets.\n\nDiff output (intended vs live):\n%s\n\nIMPORTANT: ONLY MODIFY THE LIVE FIREWALL AFTER REVIEWING THESE DIFFERENCES\n' \
+      "$HOST" "$NOW" "$RULES_SCRIPT" "$DIFF_OUTPUT" \
+    | "$MAIL_BIN" -s "$SUBJECT" -r "$MAIL_FROM" "$MAIL_TO"
+  else
+    echo "WARNING: $MAIL_BIN not found or not executable; cannot send email alert." >&2
+  fi
+
+  exit 1
+else
+  echo "ERROR: diff failed with exit code $DIFF_EXIT" >&2
+  exit "$DIFF_EXIT"
+fi

@@ -1,3 +1,15 @@
+- name: Copy bash histsize startup option.
+  ansible.builtin.lineinfile:
+    path: /etc/bash.bashrc
+    line: "export HISTSIZE=100000"
+    create: true
+
+- name: Copy bash histfilesize startup option.
+  ansible.builtin.lineinfile:
+    path: /etc/bash.bashrc
+    line: "export HISTFILESIZE=100000"
+    create: true
+
 - name: Copy bash histformat startup option.
   ansible.builtin.lineinfile:
     path: /etc/bash.bashrc

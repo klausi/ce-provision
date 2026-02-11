@@ -1,4 +1,9 @@
 ---
+- name: Fail if no public key is defined.
+  ansible.builtin.fail:
+    msg: "You have not defined a public key for the controller user, please set the aws_ec2_with_eip.pubkey variable to continue."
+  when: aws_ec2_with_eip.pubkey | length == 0
+
 - name: Gather IAM role info.
   amazon.aws.iam_role_info:
     profile: "{{ aws_ec2_with_eip.aws_profile }}"
@@ -81,6 +86,14 @@
     dest: "{{ _ce_provision_data_dir + '/' + _aws_resource_name + '/ec2-subnet-id' }}"
     force: true
 
+- name: Get VPC ID from subnet.
+  amazon.aws.ec2_vpc_subnet_info:
+    profile: "{{ aws_ec2_with_eip.aws_profile }}"
+    region: "{{ aws_ec2_with_eip.region }}"
+    subnet_ids:
+      - "{{ _aws_ec2_with_eip_vpc_subnet_id}}"
+  register: _aws_ec2_with_eip_subnet_info
+
 # Convert security group names to IDs for consistency.
 - name: Generate security group information.
   ansible.builtin.include_role:
@@ -91,6 +104,7 @@
       region: "{{ aws_ec2_with_eip.region }}"
       group_names: "{{ aws_ec2_with_eip.security_groups }}"
       return_type: ids
+      vpc_id: "{{ _aws_ec2_with_eip_subnet_info.subnets[0].vpc_id }}"
   when: aws_ec2_with_eip.security_groups | length > 0
 
 - name: Look up the base AMI to use.

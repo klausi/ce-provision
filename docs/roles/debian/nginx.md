@@ -15,7 +15,7 @@ Note, the directives are mostly DENY FIRST so if you're expecting to find config
 # Default version should track the php-common role.
 php:
   version:
-    - 8.1 # see https://www.php.net/supported-versions.php
+    - 8.3  # see https://www.php.net/supported-versions.php
 symfony_env: "{{ _env_type }}"
 # Nginx variables actually start here.
 nginx:
@@ -24,6 +24,7 @@ nginx:
   # le_cron: Globally defined cron for LE renewals
   user: www-data
   worker_processes: auto
+  hide_server_banner: true  # prevent NGINX from announcing itself as the web server
   events:
     worker_connections: 768
   http:
