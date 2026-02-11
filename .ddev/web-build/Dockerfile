@@ -17,8 +17,7 @@ RUN <<EOT bash
     /usr/bin/chmod 0440 /etc/sudoers.d/"$CONTROLLER_USER"
   fi
 EOT
-COPY ./id_*.pub /home/$CONTROLLER_USER/.ssh/authorized_keys
-RUN chown $CONTROLLER_USER:$CONTROLLER_USER /home/"$CONTROLLER_USER"/.ssh/authorized_keys
+COPY --chown=$CONTROLLER_USER:$CONTROLLER_USER ./id_*.pub /home/$CONTROLLER_USER/.ssh/authorized_keys
 
 # Defend against Sury key issues.
 RUN ls -la /etc/apt/sources.list.d/
@@ -44,9 +43,7 @@ RUN ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519
 # Switch back to root for ddev tasks
 USER root
 
-# Start SSHD.
+# Prepare SSHD - entrypoint script at `.ddev/web-entrypoint.d/ssh.sh` starts SSHD
 RUN ssh-keygen -A
 RUN mkdir -p /var/run/sshd
 RUN mkdir -p /run/sshd
-CMD ["/usr/sbin/sshd", "-D", "-e"]
-#ENTRYPOINT service ssh restart && bash

@@ -290,3 +290,4 @@ hooks:
   post-start:
     - exec: cp /home/controller/ansible.cfg /home/controller/ce-provision/ansible.cfg
       service: controller
+      user: controller
