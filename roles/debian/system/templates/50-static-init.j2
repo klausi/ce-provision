@@ -1,7 +1,7 @@
-auto {{ dhcpdefaultnic.stdout }}
-iface {{ dhcpdefaultnic.stdout }} inet static
-        address {{ dhcpipaddressoffer.stdout }}
-        netmask {{ dhcpnetmaskoffer.stdout }}
-        gateway {{ dhcpgatewayoffer.stdout }}
-        pointopoint {{ dhcpgatewayoffer.stdout }}
-        dns-nameservers {{ dhcpnameserversoffer.stdout }}
+auto {{ ansible_default_ipv4.interface }}
+iface {{ ansible_default_ipv4.interface }} inet static
+        address {{ ansible_default_ipv4.address }}
+        netmask {{ ansible_default_ipv4.netmask }}
+        gateway {{ ansible_default_ipv4.gateway }}
+        pointopoint {{ ansible_default_ipv4.gateway }}
+        dns-nameservers {{ ansible_dns.nameservers | join(' ') }}
