@@ -1,4 +1,6 @@
 ---
+# RENAME ME TO:
+# docker-compose.controller.yaml
 services:
   controller:
     build: ./controller-build
