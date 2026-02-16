@@ -34,6 +34,15 @@ We recommend you create a key especially for the SSH connection between these tw
 
 **IMPORTANT: take care not to accidentally commit an SSH private key to a repository, `.gitignore` will disregard anything named `id_*` but if you use another name then the `Dockerfile` will not work and you will potentially disclose your private key!**
 
+You also need to copy the `docker-compose` file for the `controller` container in place. To do this:
+
+```shell
+# Copy the docker-compose example file
+cp ~/ce-provision/.ddev/example.docker-compose.controller.yaml ~/ce-provision/.ddev/docker-compose.controller.yaml
+```
+
+Default volumes will work out of the box, if you need more complex volumes you may edit this freely as it is ignored by Git. See below for more detail on working with Galaxy Collections, for an example.
+
 You can now start DDEV like so:
 
 ```shell
