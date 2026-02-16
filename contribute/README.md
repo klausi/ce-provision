@@ -9,7 +9,15 @@ cd ~
 git clone git@gitlab.com:code-enigma/ce-provision.git
 ```
 
-The `Dockerfile` for the new `controller` container will automatically:
+Then you need to clone a `ce-provision` config into your workspace. There are a few models to choose from in our GitLab account, probably the best one is `ce-provision-config-example`. You can clone that like this:
+
+```shell
+# Move to ce-provision directory and fetch a config repo
+cd ce-provision
+git clone git@gitlab.com:code-enigma/ce-provision-config-example.git config
+```
+
+Once the repos are in place you can set up DDEV. The `Dockerfile` for the new `controller` container will automatically:
 * copy any `id_*` file it finds in `.ddev/controller-build` into `/home/controller/.ssh` on the `controller` container
 * copy any `id_*.pub` file it finds in `.ddev/web-build` into `/home/controller/.ssh/authorized_keys` on the `web` container
 
