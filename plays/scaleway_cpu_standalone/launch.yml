@@ -1,0 +1,32 @@
+---
+# Prepare the ground for a new EC2 machine
+- hosts: localhost
+  connection: local
+  become: false
+
+  vars:
+    _init:
+      vars_dirs:
+        - "{{ _ce_provision_build_dir }}/vars/_global"
+        - "{{ _ce_provision_build_dir }}/vars/_regions/{{ _init_scaleway_region }}/_common"
+        - "{{ _ce_provision_build_dir }}/vars/_regions/{{ _init_scaleway_region }}/{{ _env_type }}"
+        - "{{ _ce_provision_build_dir }}/vars/{{ _scaleway_resource_name }}"
+
+  tasks:
+    - ansible.builtin.import_role:
+        name: _init
+    - name: Blank the _scaleway_hostname variable.
+      ansible.builtin.set_fact:
+        _scaleway_hostname: ""
+    - name: Check to see if an Ansible host exists.
+      ansible.builtin.set_fact:
+        _scaleway_hostname: "{{ item }}"
+      with_inventory_hostnames:
+        - "{{ _scaleway_resource_name }}"
+    - name: If an Ansible host is not found, create it so we can execute EC2 orchestration.
+      ansible.builtin.add_host:
+        name: "{{ _scaleway_resource_name }}"
+        groups: "_new_servers"
+      when: _scaleway_hostname|length == 0
+    - ansible.builtin.import_role:
+        name: _exit
