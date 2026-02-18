@@ -144,6 +144,12 @@
     # @TODO: volume size needs setting after the server has been created.
     # https://cli.scaleway.com/block/#update-a-volume
     # volume-id is in _scaleway_instance_cpu_instance.msg.volumes.'0'.id
+    #- name: Set volume size.
+    #  community.general.scaleway_volume:  # @TODO: this is LOCAL storage, not BLOCK storage
+    #    name: my-volume
+    #    state: present
+    #    region: "{{ _scaleway_legacy_zone }}"  # isn't really a region, it's a zone - mislabeled
+    #    size: "{{ scaleway_instance_cpu.volume_size * 1000000000 }}"  # multiplier to convert GB into bytes for the module
 
     - name: Get instance status.
       ansible.builtin.command:
@@ -185,3 +191,5 @@
       ansible.builtin.file:
         path: "{{ _ce_provision_data_dir }}/{{ _scaleway_resource_name }}/ip"
         state: absent
+
+    # @TODO: need to tidy up volumes too.

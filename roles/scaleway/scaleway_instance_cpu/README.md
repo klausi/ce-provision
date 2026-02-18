@@ -24,6 +24,7 @@ scaleway_instance_cpu:
   # pubkey must match a public key in the user_provision role's variables
   pubkey: ""  # The contents of the controller's public key to place in authorized_keys on boot, usually handled by a lookup()
   state: present
+  volume_size: 30  # size in GB
   cleanup: true  # set to false to leave artifacts behind after server build
   create_ip: true  # set to false if you want to specify an existing IP or Scaleway to generate an IP - set `public_ip_id: dynamic` in the latter case
   create_sg: true  # set to false if you do not want to create an SG for this instance (perhaps you have one already)
