@@ -1,0 +1,19 @@
+---
+- name: Define legacy zone names.
+  ansible.builtin.set_fact:
+    _scaleway_legacy_zones:
+      fr-par-1: par1
+      fr-par-2: par2
+      fr-par-3: par3
+      nl-ams-1: ams1
+      nl-ams-2: ams2
+      nl-ams-3: ams3
+      pl-waw-1: waw1
+      pl-waw-2: waw2
+      pl-waw-3: waw3
+
+- name: Set target zone name.
+  ansible.builtin.set_fact:
+    _scaleway_legacy_zone: "{{ item.value }}"
+  loop: "{{ lookup('ansible.builtin.dict', _scaleway_legacy_zones) }}"
+  when: item.key == scaleway_legacy_zones.zone

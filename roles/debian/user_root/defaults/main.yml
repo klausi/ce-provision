@@ -1,5 +1,9 @@
 ---
 user_root:
+  # Password - defaults to a random string.
+  # Example storing generated password securely on the controller:
+  #   "{{ lookup('password', _ce_provision_data_dir + '/' + inventory_hostname + '/root-passphrase) | password_hash('sha512', 65534 | random(seed=inventory_hostname) | string) }}"
+  password: "{{ lookup('password', '/dev/null') | password_hash('sha512', 65534 | random(seed=inventory_hostname) | string) }}"
   # SSH pub keys.
   authorized_keys: []
   # Also delete the "admin" user that comes from Debian image.

@@ -1,0 +1,19 @@
+---
+- name: Set empty variables.
+  ansible.builtin.set_fact:
+    _scaleway_vpc_vpcs: []
+    _scaleway_vpc_networks: []
+
+- name: Manage VPCs.
+  ansible.builtin.include_tasks: vpc.yml
+  with_items: "{{ scaleway_vpc.vpcs }}"
+  loop_control:
+    loop_var: vpc
+  when: scaleway_vpc.create_vpcs
+
+- name: Manage private networks.
+  ansible.builtin.include_tasks: network.yml
+  with_items: "{{ scaleway_vpc.networks }}"
+  loop_control:
+    loop_var: network
+  when: scaleway_vpc.create_networks

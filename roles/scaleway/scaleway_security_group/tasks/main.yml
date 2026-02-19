@@ -1,0 +1,54 @@
+---
+# Ansible modules currently use legacy zone names - see https://github.com/ansible-collections/community.general/issues/11351
+- name: Load correct zone name for our security group.
+  ansible.builtin.include_role:
+    name: scaleway/scaleway_legacy_zones
+  vars:
+    scaleway_legacy_zones:
+      zone: "{{ scaleway_security_group.zone }}"
+
+- name: Load in current project information.
+  ansible.builtin.include_role:
+    name: scaleway/scaleway_network_info
+  when: _scaleway_project_id is not defined
+  vars:
+    scaleway_network_info:
+      client_bin: "{{ scaleway_security_group.client_bin }}"
+      project_name: "{{ scaleway_security_group.project_name }}"
+
+# This module handles duplicates, so if a security group of this name/zone combo exists it will load the data.
+- name: Create, load or delete a security group.
+  community.general.scaleway_security_group:
+    state: "{{ scaleway_security_group.state }}"
+    region: "{{ _scaleway_legacy_zone }}"  # isn't really a region, it's a zone - mislabeled
+    project: "{{ _scaleway_project_id }}"
+    name: "{{ scaleway_security_group.name }}"
+    description: "{{ scaleway_security_group.description }}"
+    stateful: "{{ scaleway_security_group.stateful }}"
+    inbound_default_policy: "{{ scaleway_security_group.inbound_default_policy }}"
+    outbound_default_policy: "{{ scaleway_security_group.outbound_default_policy }}"
+    organization_default: "{{ scaleway_security_group.organization_default }}"
+  register: _scaleway_security_group
+
+- name: Manage rules.
+  when: scaleway_security_group.state == 'present'
+  block:
+    - name: Set rule type to inbound.
+      ansible.builtin.set_fact:
+        _scaleway_security_group_rule_type: inbound
+
+    - name: Manage ingress rules.
+      ansible.builtin.include_tasks: rule.yml
+      with_items: "{{ scaleway_security_group.rules }}"
+      loop_control:
+        loop_var: rule
+
+    - name: Set rule type to outbound.
+      ansible.builtin.set_fact:
+        _scaleway_security_group_rule_type: outbound
+
+    - name: Manage egress rules.
+      ansible.builtin.include_tasks: rule.yml
+      with_items: "{{ scaleway_security_group.rules_egress }}"
+      loop_control:
+        loop_var: rule
