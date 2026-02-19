@@ -24,6 +24,7 @@ LINT="no"
 ABSOLUTE_PLAYBOOK_PATH="no"
 PARALLEL_RUN="no"
 BOTO_PROFILE=""
+SCALEWAY_PROFILE=""
 TAGS=""
 # Ensure build workspace exists.
 if [ ! -d "$BUILD_WORKSPACE_BASE" ]; then
@@ -102,6 +103,10 @@ parse_options(){
       "--boto-profile")
           shift
           BOTO_PROFILE="$1"
+        ;;
+      "--scaleway-profile")
+          shift
+          SCALEWAY_PROFILE="$1"
         ;;
       "--ansible-path")
           shift
@@ -209,6 +214,9 @@ ansible_play(){
   fi
   if [ -n "$BOTO_PROFILE" ]; then
     export AWS_PROFILE="$BOTO_PROFILE"
+  fi
+  if [ -n "$SCALEWAY_PROFILE" ]; then
+    export SCW_PROFILE="$SCALEWAY_PROFILE"
   fi
   if [ "$PARALLEL_RUN" = "yes" ]; then
     parallel --lb  --halt soon,fail=1 "$ANSIBLE_CMD" --extra-vars "\"$ANSIBLE_DEFAULT_EXTRA_VARS\"" --extra-vars "\"$ANSIBLE_EXTRA_VARS\"" ::: "$BUILD_WORKSPACE/$TARGET_PROVISION_PLAYBOOK/"*.yml
