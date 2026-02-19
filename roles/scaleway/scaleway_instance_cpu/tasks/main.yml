@@ -1,11 +1,23 @@
 ---
-# Ansible modules currently use legacy zone names - see https://github.com/ansible-collections/community.general/issues/11351
-- name: Load correct zone name for our instance.
-  ansible.builtin.include_role:
-    name: scaleway/scaleway_legacy_zones
-  vars:
-    scaleway_legacy_zones:
-      zone: "{{ scaleway_instance_cpu.zone }}"
+- name: Fail if no public key is defined.
+  ansible.builtin.fail:
+    msg: "You have not defined a public key for the controller user, please set the scaleway_instance_cpu.pubkey variable to continue."
+  when: scaleway_instance_cpu.pubkey | length == 0
+
+# Find out if a server already exists.
+- name: Blank the _scaleway_hostname variable.
+  ansible.builtin.set_fact:
+    _scaleway_hostname: ""
+
+- name: Check to see if an Ansible host exists.
+  ansible.builtin.set_fact:
+    _scaleway_hostname: "{{ item }}"
+  with_inventory_hostnames:
+    - "{{ scaleway_instance_cpu.hostname }}"
+
+- name: Check the hostname.
+  ansible.builtin.debug:
+    msg: "Ansible hostname set to: {{ _scaleway_hostname }}"
 
 - name: Ensure instance data directory exists.
   ansible.builtin.file:
@@ -14,6 +26,14 @@
     owner: "{{ _ce_provision_username }}"
     group: "{{ _ce_provision_username }}"
     mode: '0755'
+
+# Ansible modules currently use legacy zone names - see https://github.com/ansible-collections/community.general/issues/11351
+- name: Load correct zone name for our instance.
+  ansible.builtin.include_role:
+    name: scaleway/scaleway_legacy_zones
+  vars:
+    scaleway_legacy_zones:
+      zone: "{{ scaleway_instance_cpu.zone }}"
 
 - name: Prepare an IP for a new instance.
   when: scaleway_instance_cpu.state == 'present'
@@ -144,6 +164,12 @@
     # @TODO: volume size needs setting after the server has been created.
     # https://cli.scaleway.com/block/#update-a-volume
     # volume-id is in _scaleway_instance_cpu_instance.msg.volumes.'0'.id
+    #- name: Set volume size.
+    #  community.general.scaleway_volume:  # @TODO: this is LOCAL storage, not BLOCK storage
+    #    name: my-volume
+    #    state: present
+    #    region: "{{ _scaleway_legacy_zone }}"  # isn't really a region, it's a zone - mislabeled
+    #    size: "{{ scaleway_instance_cpu.volume_size * 1000000000 }}"  # multiplier to convert GB into bytes for the module
 
     - name: Get instance status.
       ansible.builtin.command:
@@ -185,3 +211,5 @@
       ansible.builtin.file:
         path: "{{ _ce_provision_data_dir }}/{{ _scaleway_resource_name }}/ip"
         state: absent
+
+    # @TODO: need to tidy up volumes too.
