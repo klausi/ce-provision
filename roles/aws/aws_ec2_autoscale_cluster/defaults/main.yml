@@ -97,6 +97,11 @@ aws_ec2_autoscale_cluster:
       adjustment: -1 # Reduce by one server at a time
       adjustment_step: -1 # Only used when adjustment_type is PercentChangeInCapacity.
       cooldown: 120
+    # - name: "{{ _env_type }}-target-tracking-policy"
+    #   policy_type: "TargetTrackingScaling"
+    #   predefined_metric_spec:
+    #     predefined_metric_type: "ASGAverageCPUUtilization" # ASGAverageNetworkIn, ASGAverageNetworkOut, ALBRequestCountPerTarget.
+    #   target_value: "70.0"
   asg_cloudwatch_alarm_scale_up_name: "{{ _env_type }}-cloudwatch-metric-alarm-cpu-scale-up"
   asg_cloudwatch_alarm_scale_down_name: "{{ _env_type }}-cloudwatch-metric-alarm-cpu-scale-down"
   asg_cloudwatch_alarms:
@@ -278,6 +283,7 @@ aws_ec2_autoscale_cluster:
     create_cert: false
     create_distribution: false
     cf_certificate_ARN: "" # Certificate must be in us-east-1 for CloudFront. Define a certificate to build a distribution.
+  # skip_dns_override: true # Use this option to skip pointing DNS records to the ALB, if Cloudfront is not part of the ASG play and is built separately.
   # Add rules to http or https listener
   listeners_http:
     rules: []
