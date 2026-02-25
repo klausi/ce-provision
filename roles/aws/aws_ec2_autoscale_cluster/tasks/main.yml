@@ -582,7 +582,7 @@
         region: "{{ aws_ec2_autoscale_cluster.region }}"
         name: "{{ item.name }}-{{ item.policy_type }}"
         asg_name: "{{ aws_ec2_autoscale_cluster.name }}"
-        target_tracking_config: "{{ item.adjustment }}"
+        target_tracking_config: "{{ item.target_tracking_config }}"
       register: _aws_ec2_autoscale_cluster_target_scaling_policies
       with_items: "{{ aws_ec2_autoscale_cluster.asg_scaling_policies }}"
       when: item.policy_type == 'TargetTracking'
