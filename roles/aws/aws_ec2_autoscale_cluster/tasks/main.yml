@@ -597,6 +597,7 @@
   when:
     - _aws_ec2_autoscale_cluster_scaling_policies is defined
     - aws_ec2_autoscale_cluster.type == "ec2"
+    - aws_ec2_autoscale_cluster.asg_scaling_policies | selectattr('policy_type','!=','TargetTrackingScaling') | list | length > 0
   block:
     - name: Create placeholder ARN variables for scaling policies.
       ansible.builtin.set_fact:
