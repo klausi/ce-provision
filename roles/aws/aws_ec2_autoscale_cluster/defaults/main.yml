@@ -99,9 +99,10 @@ aws_ec2_autoscale_cluster:
       cooldown: 120
     # - name: "{{ _env_type }}-target-tracking-policy"
     #   policy_type: "TargetTrackingScaling"
-    #   predefined_metric_spec:
-    #     predefined_metric_type: "ASGAverageCPUUtilization" # ASGAverageNetworkIn, ASGAverageNetworkOut, ALBRequestCountPerTarget.
-    #   target_value: "70.0"
+    #   target_tracking_config:
+    #     predefined_metric_spec:
+    #       predefined_metric_type: "ASGAverageCPUUtilization" # ASGAverageNetworkIn, ASGAverageNetworkOut, ALBRequestCountPerTarget.
+    #     target_value: "70.0"
   asg_cloudwatch_alarm_scale_up_name: "{{ _env_type }}-cloudwatch-metric-alarm-cpu-scale-up"
   asg_cloudwatch_alarm_scale_down_name: "{{ _env_type }}-cloudwatch-metric-alarm-cpu-scale-down"
   asg_cloudwatch_alarms:

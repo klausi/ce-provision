@@ -580,14 +580,9 @@
       community.aws.autoscaling_policy:
         profile: "{{ aws_ec2_autoscale_cluster.aws_profile }}"
         region: "{{ aws_ec2_autoscale_cluster.region }}"
-        state: "present"
         name: "{{ item.name }}-{{ item.policy_type }}"
-        adjustment_type: "{{ item.adjustment_type }}"
         asg_name: "{{ aws_ec2_autoscale_cluster.name }}"
-        scaling_adjustment: "{{ item.adjustment }}"
-        min_adjustment_step: "{{ item.adjustment_step }}"
-        metric_aggregation: "{{ item.metric_aggregation }}"
-        step_adjustments: "{{ item.step_adjustments }}"
+        target_tracking_config: "{{ item.adjustment }}"
       register: _aws_ec2_autoscale_cluster_target_scaling_policies
       with_items: "{{ aws_ec2_autoscale_cluster.asg_scaling_policies }}"
       when: item.policy_type == 'TargetTracking'
