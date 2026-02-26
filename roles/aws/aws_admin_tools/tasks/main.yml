@@ -3,6 +3,7 @@
     name: aws/aws_management
   vars:
     aws_management:
+      centralized: true
       repo_domain: "{{ aws_admin_tools.repo_domain }}"
       repo_group: "{{ aws_admin_tools.repo_group }}"
       function_list: "{{ aws_admin_tools.function_list }}"
