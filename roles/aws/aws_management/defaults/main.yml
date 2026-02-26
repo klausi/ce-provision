@@ -1,4 +1,5 @@
 aws_management:
+  centralized: false
   repo_domain: "gitlab.com"
   repo_group: "functions"
   function_list:
