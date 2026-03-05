@@ -1,5 +1,7 @@
 - name: Run tasks if cloudfront is not defined.
-  when: _requirements.cloudfront is not defined
+  when:
+    - _requirements.centralized is defined
+    - _requirements.centralized
   block:
   - name: Create a role and attach policies for Lambda function.
     ansible.builtin.include_role:
