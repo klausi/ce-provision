@@ -187,7 +187,7 @@
     owner: root
     group: root
     mode: "0644"
-  notify: Restart systemd-networkd
+  become: true
 
 - name: Check if we have an existing EIP.
   amazon.aws.ec2_eip_info:
