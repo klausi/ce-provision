@@ -199,6 +199,22 @@
     mode: "0644"
   become: true
 
+- name: Verify the .network file exists (right after template)
+  ansible.builtin.stat:
+    path: /etc/systemd/network/10-ens5.network
+  become: true
+  register: ens5_net
+
+- name: Show directory listing (escape weird chars)
+  ansible.builtin.command: "ls -la /etc/systemd/network && ls -lb /etc/systemd/network"
+  become: true
+  changed_when: false
+
+- name: Fail if file disappeared
+  ansible.builtin.fail:
+    msg: "/etc/systemd/network/10-ens5.network missing right after template"
+  when: not ens5_net.stat.exists
+
 - name: Restart systemd-networkd.
   ansible.builtin.service:
     name: systemd-networkd
