@@ -203,10 +203,12 @@
 - name: Reload networkd config
   ansible.builtin.command: networkctl reload
   changed_when: false
+  become: true
 
 - name: Reconfigure ens5
   ansible.builtin.command: networkctl reconfigure ens5
   changed_when: false
+  become: true
 
 - name: Wait for SSH to come back
   ansible.builtin.wait_for_connection:
