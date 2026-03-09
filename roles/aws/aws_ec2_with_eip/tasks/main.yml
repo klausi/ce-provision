@@ -199,43 +199,18 @@
     mode: "0644"
   become: true
 
-- name: Verify the .network file exists (right after template)
-  ansible.builtin.stat:
-    path: /etc/systemd/network/10-ens5.network
-  become: true
-  register: ens5_net
-
-- name: Show directory listing (escape weird chars)
-  ansible.builtin.shell: |
-    set -e
-    ls -la /etc/systemd/network
-    ls -lb /etc/systemd/network
-  become: true
+- name: Reload networkd config
+  ansible.builtin.command: networkctl reload
   changed_when: false
 
-- name: Prove host identity at runtime
-  ansible.builtin.shell: |
-    echo "hostname=$(hostname -f || hostname)"
-    echo "machine_id=$(cat /etc/machine-id)"
-    echo "boot_id=$(cat /proc/sys/kernel/random/boot_id)"
-  become: true
+- name: Reconfigure ens5
+  ansible.builtin.command: networkctl reconfigure ens5
   changed_when: false
-  register: ident
 
-- debug:
-    var: ident.stdout_lines
-
-- name: Fail if file disappeared
-  ansible.builtin.fail:
-    msg: "/etc/systemd/network/10-ens5.network missing right after template"
-  when: not ens5_net.stat.exists
-
-- name: Restart systemd-networkd.
-  ansible.builtin.service:
-    name: systemd-networkd
-    state: restarted
-    enabled: true
-  become: true
+- name: Wait for SSH to come back
+  ansible.builtin.wait_for_connection:
+    timeout: 60
+    delay: 2
 
 - name: Check if we have an existing EIP.
   amazon.aws.ec2_eip_info:
