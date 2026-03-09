@@ -180,6 +180,16 @@
   register: _aws_ec2_with_eip_instances
   when: (_aws_hostname|length > 0) or not aws_ec2_with_eip.force
 
+# Handle networking issues on bookworm
+- name: Ensure systemd network dir exists.
+  ansible.builtin.file:
+    path: /etc/systemd/network
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
 - name: Install systemd-networkd config for ens5 (DHCPv4).
   ansible.builtin.template:
     src: 10-ens5.network.j2
@@ -187,6 +197,13 @@
     owner: root
     group: root
     mode: "0644"
+  become: true
+
+- name: Restart systemd-networkd.
+  ansible.builtin.service:
+    name: systemd-networkd
+    state: restarted
+    enabled: true
   become: true
 
 - name: Check if we have an existing EIP.
