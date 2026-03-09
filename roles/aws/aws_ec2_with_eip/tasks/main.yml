@@ -206,9 +206,24 @@
   register: ens5_net
 
 - name: Show directory listing (escape weird chars)
-  ansible.builtin.command: "ls -la /etc/systemd/network && ls -lb /etc/systemd/network"
+  ansible.builtin.shell: |
+    set -e
+    ls -la /etc/systemd/network
+    ls -lb /etc/systemd/network
   become: true
   changed_when: false
+
+- name: Prove host identity at runtime
+  ansible.builtin.shell: |
+    echo "hostname=$(hostname -f || hostname)"
+    echo "machine_id=$(cat /etc/machine-id)"
+    echo "boot_id=$(cat /proc/sys/kernel/random/boot_id)"
+  become: true
+  changed_when: false
+  register: ident
+
+- debug:
+    var: ident.stdout_lines
 
 - name: Fail if file disappeared
   ansible.builtin.fail:
