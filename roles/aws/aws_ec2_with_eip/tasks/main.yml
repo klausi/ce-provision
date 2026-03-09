@@ -200,21 +200,6 @@
     force: true
   become: true
 
-- name: Reload networkd config
-  ansible.builtin.command: networkctl reload
-  changed_when: false
-  become: true
-
-- name: Reconfigure ens5
-  ansible.builtin.command: networkctl reconfigure ens5
-  changed_when: false
-  become: true
-
-- name: Wait for SSH to come back
-  ansible.builtin.wait_for_connection:
-    timeout: 60
-    delay: 2
-
 - name: Check if we have an existing EIP.
   amazon.aws.ec2_eip_info:
     profile: "{{ aws_ec2_with_eip.aws_profile }}"
