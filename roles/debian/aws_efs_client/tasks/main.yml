@@ -6,6 +6,20 @@
     update_cache: true
     cache_valid_time: 240
 
+- name: Gather installed package facts.
+  ansible.builtin.package_facts:
+    manager: auto
+  when: aws_efs_client.version is version('2.1.0', '>=')
+
+- name: Fail if libssl3 is required but not installed
+  ansible.builtin.fail:
+    msg: >-
+      aws_efs_client version {{ aws_efs_client.version }} requires libssl3,
+      but libssl3 is not installed on this machine.
+  when:
+    - aws_efs_client.version is version('2.1.0', '>=')
+    - "'libssl3' not in ansible_facts.packages"
+
 - name: Install AWS EFS utils packaged by Code Enigma.
   ansible.builtin.apt:
     deb: "https://github.com/codeenigma/aws-efs-utils-deb-builder/releases/download/v{{ aws_efs_client.version }}/amazon-efs-utils-{{ aws_efs_client.version }}{{ aws_efs_client.build_suffix }}.deb"
