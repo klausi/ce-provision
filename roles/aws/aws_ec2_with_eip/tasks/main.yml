@@ -180,15 +180,6 @@
   register: _aws_ec2_with_eip_instances
   when: (_aws_hostname|length > 0) or not aws_ec2_with_eip.force
 
-- name: Install systemd-networkd config for ens5 (DHCPv4).
-  ansible.builtin.template:
-    src: 10-ens5.network.j2
-    dest: /etc/systemd/network/10-ens5.network
-    owner: root
-    group: root
-    mode: "0644"
-  become: true
-
 - name: Check if we have an existing EIP.
   amazon.aws.ec2_eip_info:
     profile: "{{ aws_ec2_with_eip.aws_profile }}"
