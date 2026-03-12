@@ -225,7 +225,7 @@
         dest: "{{ openvpn.client_connect_dir }}/client-connect.sh"
         owner: root
         group: root
-        mode: '0700'
+        mode: '0755'
 
 # PAM integration
 - name: Ensure the OpenVPN PAM config is in place.
