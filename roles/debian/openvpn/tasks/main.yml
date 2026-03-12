@@ -200,7 +200,7 @@
         regexp: '^\s*client-connect\s+.*$'
         line: 'client-connect {{ openvpn.client_connect_dir }}/client-connect.sh'
         state: present
-      notify: Restart OpenVPN
+      notify: Restart OpenVPN.
       when: openvpn.client_config_push_routes
 
     - name: Ensure OpenVPN can execute the client-connect script
@@ -209,7 +209,7 @@
         regexp: '^\s*script-security\s+.*$'
         line: 'script-security 2'
         state: present
-      notify: Restart OpenVPN
+      notify: Restart OpenVPN.
 
     - name: Create client connect scripts directory if it doesn't exist.
       ansible.builtin.file:
