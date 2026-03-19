@@ -32,7 +32,8 @@ if ! cmp -s "$CONF_FILE" "$TMP_CONF"; then
   mv "$TMP_CONF" "$CONF_FILE"
   chmod 644 "$CONF_FILE"
   # service restart is necessary for client-config-dir routes update (d105)
-  systemctl restart openvpn.service
+  # service restart no longer necessary as using client config instead of server.conf for routes
+  # systemctl restart openvpn.service
 fi
 
 rm -f "$TMP_CONF" "$TMP_ROUTES" "$TMP_BLOCK"
