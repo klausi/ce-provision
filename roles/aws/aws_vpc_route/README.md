@@ -14,6 +14,7 @@ aws_vpc_route:
   # tags:
   #   Name: "example"
   vpc_id: vpc-XXX
+  endpoint_list: [] # list of endpoints that will be attached to main route table (passed from aws_vpc role)
   # subnet_id: subnet-XXX # Optional. If omitted, the role will target the "main" route for the VPC. Else a route will be created for the subnets.
   # See https://docs.ansible.com/ansible/latest/collections/amazon/aws/ec2_vpc_route_table_module.html#parameter-routes
   routes:
