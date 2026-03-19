@@ -17,6 +17,7 @@ scaleway_instance_cpu:
   client_bin: "{{ _init_scaleway_client_bin }}"
   name: example
   domain_name: dev1.example.com
+  hostname: "{{ _scaleway_resource_name }}"
   zone: "{{ _init_scaleway_region }}-1"
   project_name: "{{ _init_scaleway_project }}"
   vpc_name: "{{ _init_scaleway_vpc }}"
