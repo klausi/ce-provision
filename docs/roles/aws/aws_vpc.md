@@ -25,6 +25,7 @@ aws_vpc:
   assign_instances_ipv6: false
   # List of security groups to create in this VPC, see below for example structure.
   security_groups: "{{ _security_groups_defaults }}"
+  endpoint_list: [] # list of endpoints that will be attached to main route table
 
 # Load common security groups below into a list to use with the aws_vpc.security_groups variable.
 _security_groups_defaults:
