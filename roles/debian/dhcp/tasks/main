@@ -1,4 +1,5 @@
-# Handle networking issues on bookworm
+---
+# Handle networking issues on bookwormi
 - name: Ensure systemd network dir exists.
   ansible.builtin.file:
     path: /etc/systemd/network
@@ -10,8 +11,8 @@
 
 - name: Install systemd-networkd config for ens5 (DHCPv4).
   ansible.builtin.template:
-    src: 05-ens5.network.j2
-    dest: /etc/systemd/network/05-ens5.network
+    src: 05-ansible-managed.network.j2
+    dest: /etc/systemd/network/05-ansible-managed.network
     owner: root
     group: root
     mode: "0644"

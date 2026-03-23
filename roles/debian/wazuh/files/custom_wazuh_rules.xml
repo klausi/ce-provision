@@ -33,3 +33,12 @@
     <options>no_full_log</options>
   </rule>
 </group>
+
+<group name="systemd_check,">
+  <rule id="100005" level="0">
+    <if_sid>40704</if_sid>
+    <match>yace_exporter.service|openvpn@client.service</match>
+    <description>Ignore specific yace and openvpn crash loops</description>
+  </rule>
+</group>
+

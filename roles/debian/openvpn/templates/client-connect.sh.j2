@@ -1,0 +1,4 @@
+#!/bin/bash
+set -euo pipefail
+cat {{ openvpn.client_config_dir }}/DEFAULT2 >> "$1"
+exit 0

@@ -191,6 +191,42 @@
         path: /etc/openvpn/server.conf
         line: "client-config-dir {{ openvpn.client_config_dir }}"
 
+- name: Set up client connect directory and scripts.
+  when: openvpn.client_connect_dir | length > 0
+  block:
+    - name: Ensure OpenVPN client-connect hook is configured
+      ansible.builtin.lineinfile:
+        path: /etc/openvpn/server.conf
+        regexp: '^\s*client-connect\s+.*$'
+        line: 'client-connect {{ openvpn.client_connect_dir }}/client-connect.sh'
+        state: present
+      notify: Restart OpenVPN.
+      when: openvpn.client_config_push_routes
+
+    - name: Ensure OpenVPN can execute the client-connect script
+      ansible.builtin.lineinfile:
+        path: /etc/openvpn/server.conf
+        regexp: '^\s*script-security\s+.*$'
+        line: 'script-security 2'
+        state: present
+      notify: Restart OpenVPN.
+
+    - name: Create client connect scripts directory if it doesn't exist.
+      ansible.builtin.file:
+        path: "{{ openvpn.client_connect_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Ensure OpenVPN client-connect script exists
+      ansible.builtin.template:
+        src: client-connect.sh.j2
+        dest: "{{ openvpn.client_connect_dir }}/client-connect.sh"
+        owner: root
+        group: root
+        mode: '0755'
+
 # PAM integration
 - name: Ensure the OpenVPN PAM config is in place.
   ansible.builtin.template:
