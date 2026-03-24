@@ -97,7 +97,9 @@ normalise() {
       if ($1 == "-A" && ($2 == "INPUT" || $2 == "FORWARD" || $2 == "OUTPUT")) {
 
         # Ignore Docker-related jumps in these chains
-        if (line ~ /-j[[:space:]]+DOCKER(\b|-)/) { next }
+        if (line ~ /-j[[:space:]]+DOCKER([[:space:]]|$|-)/) { next }
+        # Ignore Docker bridge forwarding rules (docker0 and custom br-xxxx bridges)
+        if ($2 == "FORWARD" && line ~ /(^|[[:space:]])(-i|-o)[[:space:]]+(docker0|br-[[:alnum:]]+)([[:space:]]|$)/) { next }
         # Ignore dynamic IPv4 blocklist
         if (line ~ /-A INPUT .*--match-set blocklist src -j DROP/) { next }
         # Ignore dynamic IPv6 blocklist
