@@ -10,7 +10,8 @@ ce_deploy:
   #upgrade_timer_name: upgrade_ce_deploy_ansible
 
   # Other ce-deploy settings.
-  aws_support: true # installs boto3
+  aws_support: false  # installs AWS CLI and boto3
+  scaleway_support: false  # installs Scaleway CLI
   #uid: 1300 # optional
   #gid: 1300 # optional
   new_user: true # set to false if user already exists or is ephemeral, e.g. an LDAP user

@@ -152,7 +152,7 @@
     _aws_ec2_elb_listener_ARN: "{{ item.listener_arn }}"
   when:
     - item.port == 443
-    - aws_elb.ssl_extra_certificate_ARNs
+    - aws_elb.ssl_extra_certificate_ARNs | length > 0
     - _ssl_certificate_ARN | length > 1
   with_items: "{{ _aws_ec2_elb.listeners }}"
 
@@ -160,6 +160,6 @@
   ansible.builtin.command:
     cmd: "aws elbv2 add-listener-certificates --region {{ aws_elb.region }} --profile {{ aws_elb.aws_profile }} --listener-arn {{ _aws_ec2_elb_listener_ARN }} --certificates CertificateArn={{ item }}"
   when:
-    - aws_elb.ssl_extra_certificate_ARNs
+    - aws_elb.ssl_extra_certificate_ARNs | length > 0
     - _ssl_certificate_ARN | length > 1
   with_items: "{{ aws_elb.ssl_extra_certificate_ARNs }}"

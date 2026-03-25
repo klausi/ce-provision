@@ -128,7 +128,7 @@
       with_first_found:
         - "{{ _ce_provision_base_dir }}/config/files/templates/{{ firewall_config.template_filename }}.j2"
         - "{{ playbook_dir }}/templates/{{ firewall_config.template_filename }}.j2"
-        - "check-firewall-script.sh.j2"
+        - "check-firewall-drift.sh.j2"
 
     - name: Create systemd timer and service to execute check-firewall-drift.
       ansible.builtin.include_role:

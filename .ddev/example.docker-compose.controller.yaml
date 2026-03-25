@@ -1,0 +1,44 @@
+---
+# RENAME ME TO:
+# docker-compose.controller.yaml
+services:
+  controller:
+    build: ./controller-build
+    container_name: "ddev-${DDEV_PROJECT}-controller"
+    labels:
+      com.ddev.site-name: ${DDEV_SITENAME}
+      com.ddev.approot: ${DDEV_APPROOT}
+    ports:
+      - 22
+    entrypoint: ["sleep", "infinity"]  # ensures the container keeps running
+    x-ddev:
+      ssh-shell: bash
+    links:
+      - web:web
+    external_links:
+      - "ddev-router:${DDEV_HOSTNAME}"
+    volumes:
+      - type: bind
+        source: ../
+        target: /home/controller/ce-provision
+        consistency: cached
+      - type: bind
+        source: ../config/templates
+        target: /home/controller/ce-provision/templates
+        consistency: cached
+      - type: bind
+        source: ../config/files
+        target: /home/controller/ce-provision/files
+        consistency: cached
+      - type: bind
+        source: ../config/hosts
+        target: /home/controller/ce-provision/hosts
+        consistency: cached
+      #- type: bind
+      #  source: "/path/to/ansible/collection"  # example: /home/greg/community.general
+      #  target: /home/controller/ce-provision/galaxy/ansible_collections/NAMESPACE  # example: /home/controller/ce-provision/galaxy/ansible_collections/community/general
+      #  consistency: cached
+      - ".:/mnt/ddev_config:ro"
+      - ddev-global-cache:/mnt/ddev-global-cache
+    environment:
+      DDEV_APPROOT: /home/controller/ce-provision

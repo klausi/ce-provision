@@ -24,7 +24,7 @@
     system: "{{ user_ansible.system_user }}"
     create_home: "{{ user_ansible.create_home }}"
     home: "{{ user_ansible.home }}"
-    password: "*"
+    password: "{{ user_ansible.password }}"
     groups: "{{ user_ansible.groups }}"
     update_password: "{{ user_ansible.update_password }}"
   when: user_ansible.create

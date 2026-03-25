@@ -40,6 +40,18 @@
   register: _aws_ami_repack_ami
   when: aws_ami_running_instances.instances | length > 0
 
+# Convert security group names to IDs for consistency.
+- name: Generate security group information.
+  ansible.builtin.include_role:
+    name: aws/aws_security_groups
+  vars:
+    aws_security_groups:
+      profile: "{{ aws_ami.aws_profile }}"
+      region: "{{ aws_ami.region }}"
+      group_names:
+      - "{{ aws_ami.repack.cluster_name }}-repacker"
+      return_type: ids
+
 - name: Create temporary EC2 instance from the new AMI.
   amazon.aws.ec2_instance:
     profile: "{{ aws_ami.aws_profile }}"
@@ -54,8 +66,7 @@
     vpc_subnet_id: "{{ aws_ami.repack.vpc_subnet_id }}"
     name: "{{ aws_ami.ami_name }}-repacking"
     tags: "{{ aws_ami.tags }}"
-    security_groups:
-      - "{{ aws_ami.repack.cluster_name }}-repacker"
+    security_groups: "{{ _aws_security_group_list }}" # variable populated by the aws_security_groups role
     ebs_optimized: "{{ aws_ami.repack.ebs_optimized }}"
     network:
       assign_public_ip: true
