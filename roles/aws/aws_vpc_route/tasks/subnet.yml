@@ -42,6 +42,17 @@
       - "{{ aws_vpc_route.subnet_id }}"
   when: _aws_vpc_route_route_table.route_tables[0].routes is not defined
 
+- name: Create new vpc endpoints with the default policy.
+  amazon.aws.ec2_vpc_endpoint:
+    state: present
+    profile: "{{ aws_vpc_route.aws_profile }}"
+    region: "{{ aws_vpc_route.region }}"
+    vpc_id: "{{ aws_vpc_route.vpc_id }}"
+    service: "{{ item }}"
+    route_table_ids:
+      - "{{ _aws_vpc_route_route_table.route_tables[0].id }}"
+  loop: "{{ aws_vpc_route.endpoint_list }}"
+
 - name: Add routes to existing route table.
   amazon.aws.ec2_vpc_route_table:
     route_table_id: "{{ _aws_vpc_route_route_table.route_tables[0].id }}"

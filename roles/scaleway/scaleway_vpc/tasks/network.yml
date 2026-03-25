@@ -1,0 +1,69 @@
+---
+- name: Load in current VPC information.
+  ansible.builtin.include_role:
+    name: scaleway/scaleway_network_info
+  when: _scaleway_vpc_id is not defined
+  vars:
+    scaleway_network_info:
+      client_bin: "{{ scaleway_projects.client_bin }}"
+      project_name: "{{ network.project_name }}"
+      vpc_name: "{{ network.vpc_name }}"
+
+# Scaleway allows duplicate network names in the same VPC, but we don't want this, so skip if name already exists.
+- name: Create a private network.
+  when:
+    - network.state == 'present'
+    - not _scaleway_network_names | select('search', network.name) | length > 0
+  block:
+    - name: Set empty variables.
+      ansible.builtin.set_fact:
+        _scaleway_vpc_cli_parameter_string: ""
+
+    - name: Build tags.
+      ansible.builtin.set_fact:
+        _scaleway_vpc_cli_parameter_string: "{{ _scaleway_vpc_cli_parameter_string + ' tags.' + tag_id | string + '=' + tag }}"
+      with_items: "{{ network.scaleway_tags }}"
+      loop_control:
+        index_var: tag_id
+        loop_var: tag
+      when:
+        - network.scaleway_tags is defined
+        - network.scaleway_tags | length > 0
+
+    - name: Build subnets.
+      ansible.builtin.set_fact:
+        _scaleway_vpc_cli_parameter_string: "{{ _scaleway_vpc_cli_parameter_string + ' subnets.' + subnet_id | string + '=' + subnet }}"
+      with_items: "{{ network.subnets }}"
+      loop_control:
+        index_var: subnet_id
+        loop_var: subnet
+      when:
+        - network.subnets is defined
+        - network.subnets | length > 0
+
+    - name: Create private network.
+      ansible.builtin.command:
+        cmd: "{{ scaleway_vpc.client_bin }} vpc private-network create name={{ network.name }} region={{ scaleway_vpc.region }} project-id={{ _scaleway_project_id }} vpc-id={{ _scaleway_vpc_id }} {{ _scaleway_vpc_cli_parameter_string }} --output json"
+      register: _scaleway_vpc_network
+
+    - name: Build list of created private networks.
+      ansible.builtin.set_fact:
+        _scaleway_vpc_networks: "{{ _scaleway_vpc_networks + [_scaleway_vpc_network.stdout | ansible.builtin.from_yaml] }}"
+
+# Ansible modules currently use legacy zone names - see https://github.com/ansible-collections/community.general/issues/11351
+- name: Load correct zone name for our instance.
+  ansible.builtin.include_role:
+    name: scaleway/scaleway_legacy_zones
+  vars:
+    scaleway_legacy_zones:
+      zone: "{{ scaleway_vpc.zone }}"
+
+# This whole module needs refactoring to use the v2 Scaleway API.
+# Not currently working, might need the ID to delete.
+- name: Delete private network.
+  community.general.scaleway_private_network:
+    project: "{{ _scaleway_project_id }}"
+    region: "{{ _scaleway_legacy_zone }}"
+    name: "{{ network.name }}"
+    state: absent
+  when: network.state == 'absent'

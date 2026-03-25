@@ -1,0 +1,45 @@
+# Set local username
+ARG CONTROLLER_USER=controller
+
+# Create user
+RUN <<EOT bash
+  if /usr/bin/id "${CONTROLLER_USER}" >/dev/null 2>&1; then
+    /usr/bin/echo "The user named ${CONTROLLER_USER} already exists. Skipping."
+  else
+  # User not found so let's create them.
+    /usr/bin/echo "Create user named ${CONTROLLER_USER}."
+    /usr/sbin/useradd -s /bin/bash "${CONTROLLER_USER}"
+    /usr/bin/echo "$CONTROLLER_USER":"${CONTROLLER_USER}" | chpasswd -m
+    /usr/bin/install -m 755 -o "$CONTROLLER_USER" -g "$CONTROLLER_USER" -d /home/"$CONTROLLER_USER"
+    /usr/bin/install -m 700 -o "$CONTROLLER_USER" -g "$CONTROLLER_USER" -d /home/"$CONTROLLER_USER"/.ssh
+    /usr/bin/echo root:"$CONTROLLER_USER" | chpasswd -m
+    /usr/bin/echo "$CONTROLLER_USER ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/"$CONTROLLER_USER"
+    /usr/bin/chmod 0440 /etc/sudoers.d/"$CONTROLLER_USER"
+  fi
+EOT
+COPY --chown=$CONTROLLER_USER:$CONTROLLER_USER ./id_*.pub /home/$CONTROLLER_USER/.ssh/authorized_keys
+
+# Prepare for Ansible.
+RUN apt-get update && \
+    apt-get install -y -o Dpkg::Options::="--force-confnew" python3-dev python3-venv python3-pymysql udhcpc isc-dhcp-client udhcpc isc-dhcp-client openssh-server curl
+
+# Install Ansible.
+USER $CONTROLLER_USER
+WORKDIR /home/$CONTROLLER_USER
+
+RUN python3 -m venv ansible && \
+    ./ansible/bin/pip3 install ansible netaddr boto3 PyYAML && \
+    ./ansible/bin/ansible-galaxy collection install ansible.posix --force
+
+# Generate a default SSH key.
+RUN ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519
+
+# Switch back to root for ddev tasks
+USER root
+
+# Prepare SSHD - entrypoint script at `.ddev/web-entrypoint.d/ssh.sh` starts SSHD
+RUN ssh-keygen -A
+RUN mkdir -p /var/run/sshd
+RUN mkdir -p /run/sshd
+RUN chown root /run/sshd
+RUN chmod 600 /run/sshd

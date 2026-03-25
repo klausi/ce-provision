@@ -1,36 +1,64 @@
-- name: Run tasks if cloudfront is not defined.
-  when: _requirements.cloudfront is not defined
+- name: Run tasks for centralized functions.
+  when:
+    - aws_management.centralized is defined
+    - aws_management.centralized
   block:
-  - name: Create a role and attach policies for Lambda function.
+  - name: Get account ID for ARN.
+    ansible.builtin.command: >-
+      aws sts get-caller-identity
+      --profile core
+      --query Account
+      --output text
+    register: _core_acc_id
+
+  - name: Update core role to trust target.
     ansible.builtin.include_role:
       name: aws/aws_iam_role
     vars:
       aws_iam_role:
-        name: "{{ _requirements.name}}_lambda"
+        name: "{{ _requirements.name }}_lambda"
         source: "{{ _requirements.name }}"
-        aws_profile: "{{ _aws_profile }}"
+        aws_profile: core
+        purge_policies: false
         managed_policies:
           - arn:aws:iam::aws:policy/CloudWatchLogsFullAccess
         inline_policies:
-          name: "{{ _requirements.name }}_lambda"
-          resource: "*"
-          action: "{{ _requirements.lambda.policy }}"
+          name: "trust_{{ _aws_profile }}_{{ _requirements.name }}"
+          resource: "arn:aws:iam::{{ _acc_id }}:role/role/{{ aws_iam_role.source }}"
+          action: "sts:AssumeRole"
         policy_document: "{{ lookup('template', 'lambda_document_policy.json.j2') }}"
 
-  - name: Create Lambda functions from git url.
-    ansible.builtin.include_role:
-      name: aws/aws_lambda
-    vars:
-      aws_lambda:
-        name: "{{ _requirements.name }}"
-        description: "{{ _requirements.description }}"
-        timeout: "{{ _requirements.lambda.timeout }}"
-        role: "{{ aws_iam_role._result[_requirements.name + '_lambda'] }}"
-        runtime: "{{ _requirements.lambda.runtime }}"
-        function_file: "/tmp/{{ _requirements.name }}.zip"
-        handler: "{{ _requirements.lambda.main_file }}.{{ _requirements.lambda.main_function }}"
-        tags:
-          Name: "{{ _requirements.name }}"
+- name: Create a role and attach policies for Lambda function.
+  ansible.builtin.include_role:
+    name: aws/aws_iam_role
+  vars:
+    aws_iam_role:
+      name: "{{ _requirements.name }}_lambda"
+      source: "{{ _requirements.name }}"
+      aws_profile: "{{ _aws_profile }}"
+      managed_policies:
+        - arn:aws:iam::aws:policy/CloudWatchLogsFullAccess
+      inline_policies:
+        name: "{{ _requirements.name }}_lambda"
+        resource: "*"
+        action: "{{ _requirements.lambda.policy }}"
+      policy_document: "{{ lookup('template', 'lambda_document_policy.json.j2') }}"
+
+- name: Create Lambda functions from git url.
+  ansible.builtin.include_role:
+    name: aws/aws_lambda
+  vars:
+    aws_lambda:
+      name: "{{ _requirements.name }}"
+      description: "{{ _requirements.description }}"
+      timeout: "{{ _requirements.lambda.timeout }}"
+      role: "{{ aws_iam_role._result[_requirements.name + '_lambda'] }}"
+      runtime: "{{ _requirements.lambda.runtime }}"
+      function_file: "/tmp/{{ _requirements.name }}.zip"
+      handler: "{{ _requirements.lambda.main_file }}.{{ _requirements.lambda.main_function }}"
+      tags:
+        Name: "{{ _requirements.name }}"
+  when: aws_management.centralized is not defined or not aws_management.centralized
 
 - name: Run tasks if cloudfront is defined.
   when: _requirements.cloudfront is defined

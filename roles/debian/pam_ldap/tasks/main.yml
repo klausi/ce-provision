@@ -35,6 +35,18 @@
     dest: /etc/ldap/ldap.conf
     mode: "0666"
 
+- name: Check if nsswitch.conf diversion exists.
+  ansible.builtin.command: dpkg-divert --list /etc/nsswitch.conf
+  register: _nsswitch_divert
+  changed_when: false
+  failed_when: false
+
+- name: Protect nsswitch.conf from package modifications.
+  ansible.builtin.command:
+    cmd: dpkg-divert --add --rename --divert /etc/nsswitch.conf.distrib /etc/nsswitch.conf
+    creates: /etc/nsswitch.conf.distrib
+  when: _nsswitch_divert.stdout == ""
+
 - name: Copy nsswitch config.
   ansible.builtin.template:
     src: nsswitch.conf.j2

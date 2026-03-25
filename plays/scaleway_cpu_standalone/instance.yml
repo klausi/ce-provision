@@ -1,0 +1,21 @@
+---
+# First step. Spin up a "blank" instance and add the controller user and Ansible via user-data.
+- hosts: "{{ _scaleway_resource_name }}, _{{ _scaleway_resource_name | regex_replace('-', '_') }}"
+  connection: local
+  become: false
+
+  vars:
+    _init:
+      vars_dirs:
+        - "{{ _ce_provision_build_dir }}/vars/_global"
+        - "{{ _ce_provision_build_dir }}/vars/_regions/{{ _init_scaleway_region }}/_common"
+        - "{{ _ce_provision_build_dir }}/vars/_regions/{{ _init_scaleway_region }}/{{ _env_type }}"
+        - "{{ _ce_provision_build_dir }}/vars/{{ _scaleway_resource_name }}"
+
+  tasks:
+    - ansible.builtin.import_role:
+        name: _init
+    - ansible.builtin.import_role:
+        name: scaleway/scaleway_instance_cpu
+    - ansible.builtin.import_role:
+        name: _exit
