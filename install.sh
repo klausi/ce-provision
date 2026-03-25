@@ -22,6 +22,7 @@ usage(){
   /usr/bin/echo '--ansible-version: pass an Ansible version string such as <12 for less than version 12 (default: latest)'
   /usr/bin/echo '--letsencrypt: try to create an SSL certificate with LetsEncrypt (requires DNS pointing at this server for provided GitLab URL)'
   /usr/bin/echo '--aws: enable AWS support'
+  /usr/bin/echo '--scaleway: enable Scaleway support'
   /usr/bin/echo '--docker: script is running in a Docker container'
   /usr/bin/echo ''
 }
@@ -71,6 +72,9 @@ parse_options(){
       "--aws")
           AWS_SUPPORT="true"
         ;;
+      "--scaleway")
+          SCALEWAY_SUPPORT="true"
+        ;;
       "--docker")
           IS_LOCAL="true"
         ;;
@@ -93,6 +97,7 @@ GITLAB_URL="no"
 LE_SUPPORT="no"
 FIREWALL="true"
 AWS_SUPPORT="false"
+SCALEWAY_SUPPORT="false"
 IS_LOCAL="false"
 SERVER_HOSTNAME=$(hostname)
 ANSIBLE_VERSION=""
@@ -222,6 +227,7 @@ ce_provision:
   venv_install_username: ${CONTROLLER_USER}
   upgrade_timer_name: upgrade_ce_provision_ansible
   aws_support: ${AWS_SUPPORT}
+  scaleway_support: ${SCALEWAY_SUPPORT}
   new_user: true
   username: ${CONTROLLER_USER}
   ssh_key_bits: "521"

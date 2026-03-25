@@ -3,7 +3,7 @@
   ansible.builtin.user:
     name: root
     state: present
-    password: "{{ lookup('password', '/dev/null') | password_hash('sha512', 65534 | random(seed=inventory_hostname) | string) }}"
+    password: "{{ user_root.password }}"
 
 - name: Reset authorized keys.
   ansible.builtin.file:

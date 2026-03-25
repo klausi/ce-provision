@@ -1,0 +1,20 @@
+---
+- name: Ensure Ansible extra variables string is empty.
+  ansible.builtin.set_fact:
+    _scaleway_instance_template_extra_vars: ""
+
+#- name: Check if an image already exists.
+
+#- name: Register latest custom AMI image.
+
+- name: Delete existing image.
+  ansible.builtin.include_tasks: delete.yml
+  when:
+    - scaleway_instance_template.operation == 'delete'
+
+- name: Create a new image.
+  ansible.builtin.include_tasks: create.yml
+  when:
+    - scaleway_instance_template.operation == 'create'  # or (aws_ami.operation == 'ensure' and not ami_base_image_latest.image_id is defined)
+
+#- name: Create a new image based on an existing instance.

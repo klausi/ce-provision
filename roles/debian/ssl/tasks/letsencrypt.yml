@@ -143,7 +143,7 @@
     - ssl.web_server == "standalone"
 
 - name: Register certificate bypassing web server if needed - webroot.
-  ansible.builtin.command: "{{ _venv_path }}/bin/certbot certonly --webroot -w /tmp --cert-name {{ ssl_facts[_ssl_domains[0]].domain }} {{ _letsencrypt_domain_string }} -m {{ _le_email }} --non-interactive"
+  ansible.builtin.command: "{{ _venv_path }}/bin/certbot certonly --webroot -w /tmp --cert-name {{ ssl_facts[_ssl_domains[0]].domain }} {{ _letsencrypt_domain_string }} -m {{ _le_email }} --non-interactive --agree-tos"
   when:
     - not _letsencrypt_cert.stat.exists
     - ssl.web_server == "webroot"

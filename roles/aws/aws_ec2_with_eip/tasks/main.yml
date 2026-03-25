@@ -86,6 +86,14 @@
     dest: "{{ _ce_provision_data_dir + '/' + _aws_resource_name + '/ec2-subnet-id' }}"
     force: true
 
+- name: Get VPC ID from subnet.
+  amazon.aws.ec2_vpc_subnet_info:
+    profile: "{{ aws_ec2_with_eip.aws_profile }}"
+    region: "{{ aws_ec2_with_eip.region }}"
+    subnet_ids:
+      - "{{ _aws_ec2_with_eip_vpc_subnet_id}}"
+  register: _aws_ec2_with_eip_subnet_info
+
 # Convert security group names to IDs for consistency.
 - name: Generate security group information.
   ansible.builtin.include_role:
@@ -96,6 +104,7 @@
       region: "{{ aws_ec2_with_eip.region }}"
       group_names: "{{ aws_ec2_with_eip.security_groups }}"
       return_type: ids
+      vpc_id: "{{ _aws_ec2_with_eip_subnet_info.subnets[0].vpc_id }}"
   when: aws_ec2_with_eip.security_groups | length > 0
 
 - name: Look up the base AMI to use.
@@ -115,6 +124,7 @@
   when: _aws_ec2_with_eip_ami_images.images | length == 0
 
 # Create an instance if _aws_hostname is set (it cannot be unless there is an EC2 generated address in a tagged hostgroup) unless `force: true`
+# @TODO - we should really support multiple volumes.
 - name: Create new EC2 instance.
   amazon.aws.ec2_instance:
     profile: "{{ aws_ec2_with_eip.aws_profile }}"
@@ -135,7 +145,7 @@
       - assign_public_ip: "{{ aws_ec2_with_eip.public_ip }}"
     ebs_optimized: "{{ aws_ec2_with_eip.ebs_optimized }}"
     volumes:
-      - device_name: /dev/xvda
+      - device_name: "{{ aws_ec2_with_eip.root_volume_device_name }}"
         ebs:
           volume_size: "{{ aws_ec2_with_eip.root_volume_size }}"
           delete_on_termination: "{{ aws_ec2_with_eip.root_volume_delete_on_termination }}"

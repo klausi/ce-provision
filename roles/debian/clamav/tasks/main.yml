@@ -42,6 +42,21 @@
     state: present
   when: clamav.install_clamdscan
 
+- name: Disable freshclam daemon notify.
+  ansible.builtin.lineinfile:
+    path: /etc/clamav/freshclam.conf
+    regexp: '^NotifyClamd\s'
+    state: absent
+  when: not (clamav_daemon_enabled | bool)
+
+- name: Enable freshclam daemon notify in case it's disabled when daemon is enabled.
+  ansible.builtin.lineinfile:
+    path: /etc/clamav/freshclam.conf
+    line: 'NotifyClamd /etc/clamav/clamd.conf'
+    insertafter: '^Bytecode'
+    state: present
+  when: clamav_daemon_enabled | bool
+
 - name: Clamav daemon socket overrides
   ansible.builtin.template:
     src: clamav-daemon.socket.j2
