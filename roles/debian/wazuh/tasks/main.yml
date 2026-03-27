@@ -52,6 +52,7 @@
   ansible.builtin.import_role:
     name: "contrib/{{ wazuh.path }}/roles/wazuh/ansible-wazuh-manager"
   vars:
+    authd_pass: "{{ wazuh.manager.wazuh_manager_config.authd.authd_pass }}"
     wazuh_manager_mailto: "{{ wazuh.manager.wazuh_manager_mailto }}"
     wazuh_manager_email_smtp_server: "{{ wazuh.manager.wazuh_manager_email_smtp_server }}"
     wazuh_manager_email_from: "{{ wazuh.manager.wazuh_manager_email_from }}"
