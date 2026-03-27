@@ -155,15 +155,6 @@
     - rules
   when: wazuh_manager_exists
 
-- name: Write the password to /var/ossec/etc/authd.pass
-  ansible.builtin.copy:
-    dest: /var/ossec/etc/authd.pass
-    content: "{{ _wazuh_authd }}"
-    mode: '0640'
-    owner: root
-    group: wazuh
-  when: wazuh_manager_exists or 'wazuh-agent.service' in wazuh_service.stdout
-
 - name: Restart wazuh-manager to apply changes.
   ansible.builtin.systemd:
     name: wazuh-manager
