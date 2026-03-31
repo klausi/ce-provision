@@ -576,10 +576,28 @@
         _aws_ec2_autoscale_cluster_scaling_policies: "{{ _aws_ec2_autoscale_cluster_scaling_policies + _aws_ec2_autoscale_cluster_step_scaling_policies.results }}"
       when: _aws_ec2_autoscale_cluster_step_scaling_policies.results is defined
 
+    - name: Create target tracking scaling AutoScale policies.
+      community.aws.autoscaling_policy:
+        profile: "{{ aws_ec2_autoscale_cluster.aws_profile }}"
+        region: "{{ aws_ec2_autoscale_cluster.region }}"
+        policy_type: "{{ item.policy_type }}"
+        name: "{{ item.name }}-{{ item.policy_type }}"
+        asg_name: "{{ aws_ec2_autoscale_cluster.name }}"
+        target_tracking_config: "{{ item.target_tracking_config }}"
+      register: _aws_ec2_autoscale_cluster_target_scaling_policies
+      with_items: "{{ aws_ec2_autoscale_cluster.asg_scaling_policies }}"
+      when: item.policy_type == 'TargetTrackingScaling'
+
+    - name: Add target tracking scaling policies to scaling policies list.
+      ansible.builtin.set_fact:
+        _aws_ec2_autoscale_cluster_scaling_policies: "{{ _aws_ec2_autoscale_cluster_scaling_policies + _aws_ec2_autoscale_cluster_target_scaling_policies.results }}"
+      when: _aws_ec2_autoscale_cluster_target_scaling_policies.results is defined
+
 - name: Create scaling policies and alarms.
   when:
     - _aws_ec2_autoscale_cluster_scaling_policies is defined
     - aws_ec2_autoscale_cluster.type == "ec2"
+    - aws_ec2_autoscale_cluster.asg_scaling_policies | selectattr('policy_type','!=','TargetTrackingScaling') | list | length > 0
   block:
     - name: Create placeholder ARN variables for scaling policies.
       ansible.builtin.set_fact:
@@ -749,3 +767,4 @@
   when:
     - aws_ec2_autoscale_cluster.route_53.zone is defined
     - aws_ec2_autoscale_cluster.route_53.zone|length > 0
+    - aws_ec2_autoscale_cluster.skip_dns_override is not defined or not aws_ec2_autoscale_cluster.skip_dns_override

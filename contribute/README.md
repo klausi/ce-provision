@@ -9,7 +9,15 @@ cd ~
 git clone git@gitlab.com:code-enigma/ce-provision.git
 ```
 
-The `Dockerfile` for the new `controller` container will automatically:
+Then you need to clone a `ce-provision` config into your workspace. There are a few models to choose from in our GitLab account, probably the best one is `ce-provision-config-example`. You can clone that like this:
+
+```shell
+# Move to ce-provision directory and fetch a config repo
+cd ce-provision
+git clone git@gitlab.com:code-enigma/ce-provision-config-example.git config
+```
+
+Once the repos are in place you can set up DDEV. The `Dockerfile` for the new `controller` container will automatically:
 * copy any `id_*` file it finds in `.ddev/controller-build` into `/home/controller/.ssh` on the `controller` container
 * copy any `id_*.pub` file it finds in `.ddev/web-build` into `/home/controller/.ssh/authorized_keys` on the `web` container
 
@@ -25,6 +33,15 @@ cp ~/.ssh/id_rsa.pub ~/ce-provision/.ddev/web-build/
 We recommend you create a key especially for the SSH connection between these two containers. It can be named anything as long as it begins with `id_`. **Please ensure you only provide a single public key in the `web-build` directory, or the container will fail to build.**
 
 **IMPORTANT: take care not to accidentally commit an SSH private key to a repository, `.gitignore` will disregard anything named `id_*` but if you use another name then the `Dockerfile` will not work and you will potentially disclose your private key!**
+
+You also need to copy the `docker-compose` file for the `controller` container in place. To do this:
+
+```shell
+# Copy the docker-compose example file
+cp ~/ce-provision/.ddev/example.docker-compose.controller.yaml ~/ce-provision/.ddev/docker-compose.controller.yaml
+```
+
+Default volumes will work out of the box, if you need more complex volumes you may edit this freely as it is ignored by Git. See below for more detail on working with Galaxy Collections, for an example.
 
 You can now start DDEV like so:
 

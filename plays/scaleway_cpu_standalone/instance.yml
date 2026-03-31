@@ -8,8 +8,8 @@
     _init:
       vars_dirs:
         - "{{ _ce_provision_build_dir }}/vars/_global"
-        - "{{ _ce_provision_build_dir }}/vars/_regions/{{ _scaleway_region }}/_common"
-        - "{{ _ce_provision_build_dir }}/vars/_regions/{{ _scaleway_region }}/{{ _env_type }}"
+        - "{{ _ce_provision_build_dir }}/vars/_regions/{{ _init_scaleway_region }}/_common"
+        - "{{ _ce_provision_build_dir }}/vars/_regions/{{ _init_scaleway_region }}/{{ _env_type }}"
         - "{{ _ce_provision_build_dir }}/vars/{{ _scaleway_resource_name }}"
 
   tasks:

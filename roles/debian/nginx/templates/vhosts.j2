@@ -17,6 +17,9 @@ server {
 {% if server.https_redirect is defined and server.https_redirect %}
     rewrite ^ https://{{ primary_domain }}$request_uri? permanent;
 {% endif %}
+{% if server.set_cookie_header is defined %}
+    add_header Set-Cookie "{{ server.set_cookie_header }}";
+{% endif %}
 {% if server.custom_directives is defined %}
 {% for directive in server.custom_directives %}
     {{ directive }}

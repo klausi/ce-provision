@@ -52,6 +52,7 @@
        - [ce-provision](/roles/debian/ce_provision)
        - [ClamAV](/roles/debian/clamav)
        - [CollectD](/roles/debian/collectd)
+       - [DHCP for systemd-networkd](/roles/debian/dhcp)
        - [Docker CE](/roles/debian/docker_ce)
        - [Docker Registry](/roles/debian/docker_registry)
        - [Duplicity](/roles/debian/duplicity)
