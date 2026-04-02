@@ -13,6 +13,9 @@ upstream {{ upstream.name }} {
 {% for server in domain.servers %}
 server {
     listen {{ server.port }}{% if domain.is_default is defined and domain.is_default %} default_server{% endif %}{% if server.ssl %} ssl{% endif %};
+{% if server.ssl and server.http2 is defined and server.http2 %}
+    http2 on;
+{% endif %}
     server_name {{ domain.server_name }};
 {% if server.https_redirect is defined and server.https_redirect %}
     rewrite ^ https://{{ primary_domain }}$request_uri? permanent;
