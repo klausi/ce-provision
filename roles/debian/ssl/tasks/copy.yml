@@ -7,6 +7,7 @@
     group: root
     mode: 0644
     force: "{{ ssl.replace_existing }}"
+  no_log: true
 
 - name: Copy CA cert file to destination.
   ansible.builtin.copy:
@@ -16,6 +17,7 @@
     group: root
     mode: 0644
     force: "{{ ssl.replace_existing }}"
+  no_log: true
   when:
     - ssl.ca_cert is defined
 
@@ -27,3 +29,4 @@
     group: root
     mode: 0400
     force: "{{ ssl.replace_existing }}"
+  no_log: true
