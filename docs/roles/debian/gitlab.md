@@ -21,11 +21,13 @@ ldap_client:
   bindpw: ""
 
 gitlab:
-  apt_origin: "origin=packages.gitlab.com/gitlab/gitlab-ce,codename=${distro_codename},label=gitlab-ce" # used by apt_unattended_upgrades
+  apt_origin: "origin=packages.gitlab.com/gitlab/gitlab-ce,codename=${distro_codename},label=gitlab-ce"  # used by apt_unattended_upgrades
   apt_signed_by: https://packages.gitlab.com/gitlab/gitlab-ce/gpgkey
   server_name: "gitlab.{{ _domain_name }}"
-  ssh_url: "" # custom SSH URL. Similar to https one if empty.
-  force_stop: true # whether to stop GitLab to reconfigure or not
+  time_zone: UTC
+  set_csp: true  # set to false to omit a Content Security Policy
+  ssh_url: ""  # custom SSH URL - similar to https one if empty
+  force_stop: true  # whether to stop GitLab to reconfigure or not
   # Add a record for GitLab in AWS Route 53
   # If you use the aws_ec2_with_eip role to create your server this will not be necessary
   gitlab_route_53:
