@@ -42,6 +42,7 @@
       region: "{{ aws_vpc.region }}"
       vpc_id: "{{ _aws_vpc_vpc.vpc.id }}"
       tags: "{{ aws_vpc.tags }}"
+      endpoint_list: "{{ aws_vpc.endpoint_list }}"
       routes:
         - dest: 0.0.0.0/0
           gateway_id: "{{ _aws_vpc_gateway.gateway_id }}"
@@ -56,6 +57,7 @@
       region: "{{ aws_vpc.region }}"
       vpc_id: "{{ _aws_vpc_vpc.vpc.id }}"
       tags: "{{ aws_vpc.tags }}"
+      endpoint_list: "{{ aws_vpc.endpoint_list }}"
       routes:
         - dest: 0.0.0.0/0
           gateway_id: "{{ _aws_vpc_gateway.gateway_id }}"

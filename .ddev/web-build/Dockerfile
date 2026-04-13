@@ -19,22 +19,16 @@ RUN <<EOT bash
 EOT
 COPY --chown=$CONTROLLER_USER:$CONTROLLER_USER ./id_*.pub /home/$CONTROLLER_USER/.ssh/authorized_keys
 
-# Defend against Sury key issues.
-RUN ls -la /etc/apt/sources.list.d/
-RUN curl -sSLo /tmp/debsuryorg-archive-keyring.deb https://packages.sury.org/debsuryorg-archive-keyring.deb
-RUN dpkg -i /tmp/debsuryorg-archive-keyring.deb
-RUN sh -c 'echo "deb [signed-by=/usr/share/keyrings/debsuryorg-archive-keyring.gpg] https://packages.sury.org/php/ $(lsb_release -sc) main" > /etc/apt/sources.list.d/php.list'
-
 # Prepare for Ansible.
 RUN apt-get update && \
-    apt-get install -y -o Dpkg::Options::="--force-confnew" python3-dev python3-venv python3-pymysql openssh-server
+    apt-get install -y -o Dpkg::Options::="--force-confnew" python3-dev python3-venv python3-pymysql udhcpc isc-dhcp-client udhcpc isc-dhcp-client openssh-server curl
 
 # Install Ansible.
 USER $CONTROLLER_USER
 WORKDIR /home/$CONTROLLER_USER
 
 RUN python3 -m venv ansible && \
-    ./ansible/bin/pip3 install ansible netaddr boto3 && \
+    ./ansible/bin/pip3 install ansible netaddr boto3 PyYAML && \
     ./ansible/bin/ansible-galaxy collection install ansible.posix --force
 
 # Generate a default SSH key.
@@ -47,3 +41,5 @@ USER root
 RUN ssh-keygen -A
 RUN mkdir -p /var/run/sshd
 RUN mkdir -p /run/sshd
+RUN chown root /run/sshd
+RUN chmod 600 /run/sshd
