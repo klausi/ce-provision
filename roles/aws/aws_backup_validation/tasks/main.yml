@@ -61,7 +61,7 @@
       name: "Restore_testing"
       region: "{{ aws_ec2_autoscale_cluster.region }}"
       id: "{{ _main_vpc_info.vpcs[0].vpc_id }}"
-      description: "This SG is used to allow SSM and SSH access to the server"
+      description: "This SG is used to allow SSM, SSH and MySQL access to the server"
       rules:
         - proto: tcp
           from_port: 80
@@ -74,6 +74,10 @@
         - proto: tcp
           from_port: 22
           to_port: 22
+          cidr_ip: 0.0.0.0/0
+        - proto: tcp
+          from_port: 3306
+          to_port: 3306
           cidr_ip: 0.0.0.0/0
 
 - name: Construct AWS instance type dict.
