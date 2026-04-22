@@ -17,6 +17,7 @@ yace_exporter:
 # YACE configuration
   configuration:
     apiVersion: v1alpha1
+    sts-region: eu-west-2
     discovery:
       jobs:
         - type: AWS/RDS
