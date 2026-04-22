@@ -43,7 +43,7 @@ yace_exporter:
             - DBInstanceIdentifier
 
  # Server IAM policy to allow YACE service to pull metrics
-  iam_configuration:
+  iam_configuration: |
    {
      "Version": "2012-10-17",
      "Statement": [
