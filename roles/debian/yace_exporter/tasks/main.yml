@@ -30,64 +30,64 @@
 
 - name: Make sure system group exists.
   ansible.builtin.group:
-    name: "{{ yace_exporter_system_group }}"
+    name: "{{ yace_exporter.system_group }}"
     state: present
     system: true
-  when: yace_exporter_system_group not in ansible_facts.getent_group
+  when: yace_exporter.system_group not in ansible_facts.getent_group
 
 - name: Make sure system user exists.
   ansible.builtin.user:
-    name: "{{ yace_exporter_system_user }}"
-    group: "{{ yace_exporter_system_group }}"
+    name: "{{ yace_exporter.system_user }}"
+    group: "{{ yace_exporter.system_group }}"
     shell: /usr/sbin/nologin
     system: true
     create_home: false
-  when: yace_exporter_system_user not in ansible_facts.getent_passwd
+  when: yace_exporter.system_user not in ansible_facts.getent_passwd
 
 - name: Ensure configuration directory exists.
   ansible.builtin.file:
     path: "/etc/yace_exporter"
     state: directory
-    owner: "{{ yace_exporter_system_user }}"
-    group: "{{ yace_exporter_system_group }}"
+    owner: "{{ yace_exporter.system_user }}"
+    group: "{{ yace_exporter.system_group }}"
     mode: '0755'
 
 - name: Download exporter archive.
   ansible.builtin.get_url:
-    url: "{{ yace_exporter_download_url }}"
-    dest: "/tmp/yet-another-cloudwatch-exporter-{{ yace_exporter_version }}.tar.gz"
+    url: "{{ yace_exporter.download_url }}"
+    dest: "/tmp/yet-another-cloudwatch-exporter-{{ yace_exporter.version }}.tar.gz"
     mode: '0644'
   retries: 5
   delay: 2
 
 - name: Unarchive exporter binary.
   ansible.builtin.unarchive:
-    src: "/tmp/yet-another-cloudwatch-exporter-{{ yace_exporter_version }}.tar.gz"
+    src: "/tmp/yet-another-cloudwatch-exporter-{{ yace_exporter.version }}.tar.gz"
     dest: "/tmp/"
     remote_src: true
 
 - name: Copy binary to install directory.
   ansible.builtin.copy:
-    src: "/tmp/yet-another-cloudwatch-exporter-{{ yace_exporter_version }}.linux-amd64/yace"
-    dest: "{{ yace_exporter_install_dir }}"
-    owner: "{{ yace_exporter_system_user }}"
-    group: "{{ yace_exporter_system_group }}"
+    src: "/tmp/yet-another-cloudwatch-exporter-{{ yace_exporter.version }}.linux-amd64/yace"
+    dest: "{{ yace_exporter.install_dir }}"
+    owner: "{{ yace_exporter.system_user }}"
+    group: "{{ yace_exporter.system_group }}"
     mode: '0755'
     remote_src: true
 
 - name: Write or update configuration file.
   ansible.builtin.copy:
     dest: "/etc/yace_exporter/config.yml"
-    content: "{{ yace_exporter_configuration | to_nice_yaml(indent=2, sort_keys=False) }}"
-    owner: "{{ yace_exporter_system_user }}"
-    group: "{{ yace_exporter_system_group }}"
+    content: "{{ yace_exporter.configuration | to_nice_yaml(indent=2, sort_keys=False) }}"
+    owner: "{{ yace_exporter.system_user }}"
+    group: "{{ yace_exporter.system_group }}"
     mode: '0644'
   register: config
 
 - name: Create systemd service file.
   ansible.builtin.template:
     src: yace_exporter.service.j2
-    dest: "/etc/systemd/system/{{ yace_exporter_service_name }}.service"
+    dest: "/etc/systemd/system/{{ yace_exporter.service_name }}.service"
     mode: '0644'
   register: config_service
 
@@ -98,12 +98,12 @@
 
 - name: Restart YACE service to apply config updates.
   ansible.builtin.service:
-    name: "{{ yace_exporter_service_name }}"
+    name: "{{ yace_exporter.service_name }}"
     state: restarted
   when: config.changed
 
 - name: Ensure YACE exporter is enabled and started.
   ansible.builtin.systemd_service:
-    name: "{{ yace_exporter_service_name }}"
+    name: "{{ yace_exporter.service_name }}"
     enabled: true
     state: started
