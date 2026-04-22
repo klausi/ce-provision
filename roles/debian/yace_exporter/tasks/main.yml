@@ -1,7 +1,4 @@
 ---
-- name: Get current EC2 instance variables.
-  amazon.aws.ec2_metadata_facts:
-
 - name: Create IAM Managed Policy.
   amazon.aws.iam_managed_policy:
     policy_name: YaceManagedPolicy
