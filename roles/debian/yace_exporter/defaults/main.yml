@@ -44,20 +44,20 @@ yace_exporter:
 
  # Server IAM policy to allow YACE service to pull metrics
   iam_configuration:
-    {
-      "Version": "2012-10-17",
-      "Statement": [
-        {
-          "Action": [
-            "tag:GetResources",
-            "cloudwatch:GetMetricData",
-            "cloudwatch:GetMetricStatistics",
-            "cloudwatch:ListMetrics",
-            "autoscaling:DescribeAutoScalingGroups",
-            "iam:ListAccountAliases"
-          ],
-          "Effect": "Allow",
-          "Resource": "*"
-        }
-      ]
-    }
+   {
+     "Version": "2012-10-17",
+     "Statement": [
+       {
+         "Action": [
+           "tag:GetResources",
+           "cloudwatch:GetMetricData",
+           "cloudwatch:GetMetricStatistics",
+           "cloudwatch:ListMetrics",
+           "autoscaling:DescribeAutoScalingGroups",
+           "iam:ListAccountAliases"
+         ],
+         "Effect": "Allow",
+         "Resource": "*"
+       }
+     ]
+   }
