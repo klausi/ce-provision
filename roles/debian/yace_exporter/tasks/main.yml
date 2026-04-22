@@ -5,11 +5,11 @@
 - name: Create IAM Managed Policy.
   amazon.aws.iam_managed_policy:
     policy_name: YaceManagedPolicy
-    policy: "{{ yace_exporter_iam_configuration | from_json }}"
+    policy: "{{ yace_exporter.iam_configuration | from_json }}"
     state: present
   delegate_to: localhost
   become: false
-  when: yace_exporter_iam_configuration | length > 0
+  when: yace_exporter.iam_configuration | length > 0
 
 - name: Create a role and attach policy.
   amazon.aws.iam_role:
@@ -19,7 +19,7 @@
       - "arn:aws:iam::{{  ansible_ec2_instance_identity_document_accountid }}:policy/YaceManagedPolicy"
   delegate_to: localhost
   become: false
-  when: yace_exporter_iam_configuration | length > 0
+  when: yace_exporter.iam_configuration | length > 0
 
 - name: Gather system user and group facts.
   ansible.builtin.getent:
