@@ -1,0 +1,16 @@
+---
+collections:
+  - name: ansible.posix
+  - name: ansible.utils
+  - name: ansible.windows  # required by Wazuh roles
+  - name: community.sops
+  - name: community.aws
+  - name: community.general
+  - name: community.postgresql
+  - name: amazon.aws
+
+roles:
+  - name: geerlingguy.varnish
+  - name: geerlingguy.firewall
+  - name: geerlingguy.composer
+  - name: geerlingguy.clamav

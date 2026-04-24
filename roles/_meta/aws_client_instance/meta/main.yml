@@ -1,5 +1,6 @@
 ---
 dependencies:
+  - role: aws/aws_meta
   - { role: debian/apt_extra_packages, apt_extra_packages: ["cloud-init"] }
   - role: debian/aws_cloudwatch_agent
   - role: debian/aws_ssm_agent
