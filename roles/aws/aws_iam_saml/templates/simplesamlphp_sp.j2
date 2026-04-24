@@ -35,6 +35,17 @@ $metadata['urn:amazon:{{ _aws_account_info.account }}'] = array (
   ),
   'saml20.sign.assertion' => true,
   'authproc' => array(
+    5 => [
+      'class' => 'ldap:AttributeAddUsersGroups',
+      'authsource' => 'codeenigma',
+      'ldap.product' => 'OpenLDAP',
+      'attribute.return' => 'cn',
+      'attribute.username' => 'uid',
+      'attribute.memberOf' => 'memberUid',
+      'search.base' => [
+        'ou=Groups,dc=codeenigma,dc=com',
+      ],
+    ],
     # AWS settings
     10 => array(
       'class' => 'core:AttributeAdd',
