@@ -4,16 +4,11 @@ After=network.target
 
 [Service]
 Type=simple
-User={{ yace_exporter_system_user }}
-Group={{ yace_exporter_system_group }}
-ExecStart={{ yace_exporter_install_dir }}/yace --config.file=/etc/yace_exporter/config.yml --listen-address={{ yace_exporter_listen_address }}
+User={{ yace_exporter.system_user }}
+Group={{ yace_exporter.system_group }}
+ExecStart={{ yace_exporter.install_dir }}/yace --config.file=/etc/yace_exporter/config.yml --listen-address={{ yace_exporter.listen_address }} --scraping-interval {{ yace_exporter.scraping_interval }}
 Restart=on-failure
-
-
-SyslogIdentifier=pushgateway
-Restart=always
-RestartSec=1
-StartLimitInterval=0
+SyslogIdentifier=yace_exporter
 
 [Install]
 WantedBy=multi-user.target
