@@ -10,14 +10,15 @@ Installs Code Enigma's infrastructure management stack on a server. Note, the `_
 ---
 # See roles/_init/defaults/main.yml for Ansible installation, controller user creation and extra variables repo settings.
 ce_provision:
-  # These are usually set in the _init role using _venv_path, _venv_command and _venv_install_username but can be overridden.
-  #venv_path: "/home/{{ _ce_provision_username }}/ce-python"
-  #venv_command: /usr/bin/python3 -m venv
-  #venv_install_username: "{{ _ce_provision_username }}"
-  #upgrade_timer_name: upgrade_ce_provision_ansible
+  # These are usually set in the _init role but can be overridden here.
+  venv_path: "{{ _venv_path }}"
+  venv_command: "{{ _venv_command }}"
+  venv_install_username: "{{ _venv_install_username }}"
+  upgrade_timer_name: "{{ _ce_ansible_timer_name }}"
 
   # Other ce-provision settings.
-  aws_support: true # installs boto3
+  aws_support: false  # installs AWS CLI and boto3
+  scaleway_support: false  # installs Scaleway CLI
   new_user: "{{ _init.ce_provision_new_user }}" # see _init defaults, set to false if user already exists or is ephemeral, e.g. an LDAP user
   username: "{{ _ce_provision_username }}" # see _init defaults
   #uid: "{{ _init.ce_provision_uid }}" # see _init defaults, optionally hardcode the UID for this user
@@ -25,7 +26,7 @@ ce_provision:
   ssh_key_type: ed25519 # set to rsa to create an RSA key or ecdsa to create an ECDSA key
   public_key_name: id_ed25519.pub # this might be id_rsa.pub for RSA keys or id_ecdsa.pub for ECDSA keys, existing users may have a key of a different name
   # Main repo.
-  own_repository: "https://github.com/codeenigma/ce-provision.git"
+  own_repository: "https://gitlab.com/code-enigma/ce-provision.git"
   own_repository_branch: "master"
   own_repository_skip_checkout: false
   # Destination.
@@ -40,7 +41,7 @@ ce_provision:
   contrib_roles:
     - directory: wazuh
       repo: https://github.com/wazuh/wazuh-ansible.git
-      branch: "v4.7.2"
+      branch: "v4.14.0"
     - directory: systemd_timers
       repo: https://github.com/vlcty/ansible-systemd-timers.git
       branch: master

@@ -1,0 +1,3 @@
+---
+dependencies:
+  - role: scaleway/scaleway_vpc

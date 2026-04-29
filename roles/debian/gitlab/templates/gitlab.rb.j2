@@ -52,7 +52,15 @@ gitlab_rails['gitlab_ssh_host'] = '{{ gitlab.ssh_url }}'
 {% else %}
 # gitlab_rails['gitlab_ssh_host'] = 'ssh.host_example.com'
 {% endif %}
-# gitlab_rails['time_zone'] = 'UTC'
+gitlab_rails['time_zone'] = '{{ gitlab.time_zone }}'
+
+### Security Settings
+{% if gitlab.set_csp %}
+gitlab_rails['content_security_policy'] = {
+    enabled: true,
+    report_only: false
+}
+{% endif %}
 
 ### Email Settings
 # gitlab_rails['gitlab_email_enabled'] = true

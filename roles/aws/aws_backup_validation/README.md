@@ -10,17 +10,14 @@ Creates AWS Restore testing plan for EC2 and RDS, EventBridge rule that gets tri
 ```yaml
 ---
 aws_backup_validation:
-  s3_bucket: "{{ _general_bucket }}"
-  s3_bucket_prefix: "backup-validation" # Prefix used for storing backup validation info
-  name: "RestoreValidation"
-  description: "Restore validation is running every Sunday at 00:00AM, and validation reporting is triggered on Monday 00:00AM"
-  timeout: 60
-  runtime: "python3.12"
-  handler: "lambda_handler"
-  resources:
-    - EC2
-    - RDS
-    #- EFS
+  repo_domain: "gitlab.codeenigma.net"
+  repo_group: "functions"
+  function_list:
+    - ec2_test_instance
+    - rds_test_instance
+    - aurora_create_instance
+    - aurora_test_instance
+    - validation_report
 
 ```
 

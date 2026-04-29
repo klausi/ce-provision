@@ -9,10 +9,10 @@ Role to install and configure [the Duplicity backup engine](https://duplicity.us
 ```yaml
 ---
 duplicity:
-  # These are usually set in the _init role using _venv_path, _venv_command and _venv_install_username but can be overridden.
-  #venv_path: "/home/{{ user_provision.username }}/duplicity"
-  #venv_command: /usr/bin/python3 -m venv
-  #venv_install_username: "{{ user_provision.username }}"
+  # These are usually set in the _init role but can be overridden here.
+  venv_path: "{{ _venv_path }}"
+  venv_command: "{{ _venv_command }}"
+  venv_install_username: "{{ _venv_install_username }}"
 
   # Duplicity configuration
   backend: s3 # currently also support b2 for Backblaze

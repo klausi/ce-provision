@@ -11,9 +11,11 @@ Install and configure the apache webserver.
 ---
 php:
   version:
-    - 8.1 # see https://www.php.net/supported-versions.php
+    - 8.3  # see https://www.php.net/supported-versions.php
 symfony_env: "{{ _env_type }}"
 apache:
+  # le_email: sysadm@codeenigma.com Globally defined email for Let's Encrypt notifications
+  # le_cron: Globally defined cron for LE renewals
   # Global default config for apache2.conf.
   user: www-data
   mods_enabled:
@@ -22,6 +24,9 @@ apache:
   - proxy
   - proxy_fcgi
   - fcgid
+  server_tokens: Prod  # Full | OS | Minimal | Minor | Major | Prod
+  server_signature: "Off"  # On | Off | EMail
+  trace_enable: "Off"  # On | Off | extended
   http:
     server_names_hash_bucket_size: 256
     access_log: /var/log/apache2-access.log
@@ -82,6 +87,7 @@ apache:
         - port: 443
           ssl: true
           https_redirect: false
+          set_cookie_header: "HttpOnly;Secure"  # this should always be present, see docs: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie
 
 ```
 

@@ -5,10 +5,10 @@ gitlab_runner:
   use_docker: false # set to true to install Docker and use the 'docker' executor
   install_fargate: false
   restart: true # set to false if you're applying settings to a server responsible for its own runners
-  username: "{{ ce_deploy.username }}"
-  docker_group: "docker"
-  runner_workingdir: "/home/{{ ce_deploy.username }}/build"
-  runner_config: "/etc/gitlab-runner/config.toml"
+  username: gitlab-runner  # this is the default username, consider using "{{ ce_deploy.username }}" for deploy servers
+  docker_group: docker
+  runner_workingdir: /home/gitlab-runner/build  # consider using "/home/{{ ce_deploy.username }}/build" for deploy servers
+  runner_config: /etc/gitlab-runner/config.toml
   # see https://gitlab.com/gitlab-org/ci-cd/custom-executor-drivers/fargate/-/tree/master/docs
   fargate:
     cluster: "my-cluster" # ECS cluster name

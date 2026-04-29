@@ -84,46 +84,9 @@
   ansible.builtin.include_role:
     name: aws/aws_iam_role
   vars:
-    aws_iam_role:
-      name: "api_get_s3"
-      aws_profile: "{{ _aws_profile }}"
-      managed_policies: "{{ _policies }}"
-      inline_policies:
-        - "s3:GetObject"
-      policy_document: "{{ lookup('template', 'trust_apigateway.j2') }}"
-
-- name: Wait for 6 seconds for IAM to be ready.
-  ansible.builtin.wait_for:
-    timeout: 6
-
-- name: Configure Lambda IAM policies.
-  ansible.builtin.include_tasks: lambda_iam.yml
-  loop: "{{ _api_without_s3 }}"
-
-- name: Configure Lambda functions.
-  ansible.builtin.include_tasks: lambda_functions.yml
-  loop: "{{ _api_without_s3 }}"
-
-- name: Create WAF for API Gateway.
-  ansible.builtin.include_role:
-    name: aws/aws_acl
-  vars:
-    aws_acl:
-      - name: "{{ _aws_profile }}_admin_tools"
-        description: "ACL rules for API Gateway"
-        scope: REGIONAL
-        region: "{{ _aws_region }}"
-        tags: "{{ _aws_tags }}"
-        recreate: true
-        default_action: "Block"
-        rules:
-          ip_sets:
-            - rule_name: "{{ _aws_profile }}_admin_tools"
-              set_name: "{{ _aws_profile }}_admin_tools"
-              description: "List of IPs to allow using API - Ansible managed"
-              action: allow
-              priority: 1
-              list: "{{ aws_admin_tools.allowed_ips }}"
-
-- name: Create API Gateway resurces.
-  ansible.builtin.include_tasks: create.yml
+    aws_management:
+      centralized: true
+      repo_domain: "{{ aws_admin_tools.repo_domain }}"
+      repo_group: "{{ aws_admin_tools.repo_group }}"
+      function_list: "{{ aws_admin_tools.function_list }}"
+      api_gateway: "{{ aws_admin_tools.api_gateway }}"

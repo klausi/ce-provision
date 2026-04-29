@@ -11,7 +11,7 @@ By default, it will create:
 
 You'll need https://github.com/codeenigma/ce-dev installed.
 
-You'll need to set up a `config` directory in the root of the cloned `ce-provision` project, the deploy playbooks expect it to exist and to have `ansible.cfg` within. If you already have a private config repo for your organisation that should be cloned here. If you do not, you can use our provided example repo to get started with - https://github.com/codeenigma/ce-provision-config-example
+You'll need to set up a `config` directory in the root of the cloned `ce-provision` project, the deploy playbooks expect it to exist and to have `ansible.cfg` within. If you already have a private config repo for your organisation that should be cloned here. If you do not, you can use our provided example repo to get started with - https://gitlab.com/code-enigma/ce-provision-config-example
 
 ## Usage
 
@@ -27,12 +27,12 @@ This needs to be done first, so the deploy user can be correctly populated and t
 
 ### 3. Amend the git remote(s)
 
-The setup step uses the standard repo path, https://github.com/codeenigma/ce-provision.git which is not suitable for pushing/MR.
+The setup step uses the standard repo path, https://gitlab.com/code-enigma/ce-provision.git which is not suitable for pushing/MR.
 You need to manually amend it to use the ssh version (or point it to your private fork).
 
 ```
 git remote remove origin
-git remote add origin git@github.com:codeenigma/ce-provision.git
+git remote add origin git@gitlab.com:code-enigma/ce-provision.git
 ```
 
 ### 4. Create your playbook(s)
@@ -47,7 +47,7 @@ Or you can include the 'common.yml' vars file, as it will set all the needed var
 
 If you run step 6 without hosts configured you will get a `skipping: no hosts matched` message and nothing will happen. There needs to be a `hosts` or `hosts.yml` file in your config directory, which is fetched during the Pre-requesites step above, for example:
 
-* https://github.com/codeenigma/ce-provision-config-example/blob/master/hosts/hosts.yml
+* https://gitlab.com/code-enigma/ce-provision-config-example/-/blob/2.x/hosts/hosts
 
 You need to ensure this exists and the correct IP addresses are defined (you can check this with `ping` or by looking at the `/etc/hosts` file on the host machine). Note, other formats are also valid. See the docs for details:
 

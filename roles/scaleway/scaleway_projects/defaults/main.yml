@@ -1,0 +1,8 @@
+---
+scaleway_projects:
+  client_bin: "{{ _init_scaleway_client_bin }}"  # see _init defaults for _init_scaleway_client_bin
+  projects:
+    - project_name: example
+      project_description: "Created by ce-provision and Ansible."
+    - project_name: example2
+      project_description: "Created by ce-provision and Ansible."

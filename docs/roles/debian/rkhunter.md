@@ -36,7 +36,7 @@ rkhunter:
     - /usr/bin/which
   allowhiddendir:
     - /etc/.java
-    - /tmp/.ce-deploy # see https://github.com/codeenigma/ce-deploy/blob/1.x/roles/database_backup/database_backup-mysql/defaults/main.yml#L7
+    - /tmp/.ce-deploy  # see https://gitlab.com/code-enigma/ce-deploy/-/blob/1.x/roles/database_backup/database_backup-mysql/defaults/main.yml#L7
   allowhiddenfile:
     - /etc/.etckeeper
   allowdevfile:

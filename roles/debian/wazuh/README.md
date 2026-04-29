@@ -15,7 +15,7 @@ wazuh_agent_sources_installation:
 wazuh:
   path: wazuh
   #roles_directory: "/path/to/roles" # defaults to /home/controller/.ansible/roles/wazuh-ansible
-  branch: "v4.7.2" # wazuh-ansible git branch to checkout - not to be confused with wazuh_version!
+  branch: "v4.14.4" # wazuh-ansible git branch to checkout - not to be confused with wazuh_version!
   # Agent variables, installed locally by default
   # Role defaults - https://github.com/wazuh/wazuh-ansible/blob/master/roles/wazuh/ansible-wazuh-agent/defaults/main.yml
   agent:
@@ -48,7 +48,7 @@ wazuh:
     indexer_network_host: 127.0.0.1
     indexer_http_port: 9200
     indexer_api_protocol: https
-    indexer_custom_user: ""
+    indexer_custom_user: false
     indexer_custom_user_role: "admin"
     indexer_admin_password: changeme
     minimum_master_nodes: 1
@@ -98,12 +98,14 @@ wazuh:
     wazuh_manager_log_level: 3
     wazuh_manager_email_level: 12
     wazuh_manager_config:
+      ruleset:
+        rules_path: "{{ playbook_dir }}/../roles/debian/wazuh/templates/var-ossec-rules-local_rules.xml.j2"
       decoder_dir: "ruleset/decoders"
       rule_dir: "ruleset/rules"
       active_responses:
         - command: "firewall-drop"
           location: "all"
-          rules_id: "31151,5712,104130,101071,101132,101238,101251,103011"
+          rules_id: "31115,31151,31168,5712,104130,101071,101132,101238,101251,103011"
           repeated_offenders: "30,60,120"
           timeout: 600
         - command: "firewall-drop"
@@ -113,6 +115,7 @@ wazuh:
           timeout: 3600
       authd:
         enabled: false
+        use_password: false
     wazuh_manager_globals:
       - '1.1.1.1'
     agent_groups: [] # maps to `groups` string in agent config above

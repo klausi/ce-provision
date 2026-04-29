@@ -1,6 +1,6 @@
 ---
 phpmyadmin:
-  version: 5.2.1 # see https://www.phpmyadmin.net/files/
+  version: 5.2.3  # see https://www.phpmyadmin.net/files/
   method: install # can be changed to 'upgrade' to overwrite an existing installation
   install_path: "/home/{{ ce_deploy.username }}/deploy"
   # Assuming user and group should match php-fpm by default
