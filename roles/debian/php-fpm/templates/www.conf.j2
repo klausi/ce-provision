@@ -3,8 +3,8 @@ user = {{ php.fpm.pool_user }}
 group = {{ php.fpm.pool_group }}
 listen = {% if php.fpm.unix_socket %}'/var/run/php{{ version | replace('.','') }}-fpm.sock'{% else %}{{ php.fpm.server_ip }}:90{{ version | replace('.','') }}{% endif %}
 
-listen.owner = {{ php.fpm.pool_user }}
-listen.group = {{ php.fpm.pool_group }}
+listen.owner = {{ php.fpm.listen_owner }}
+listen.group = {{ php.fpm.listen_group }}
 pm = {{ php.fpm.pm }}
 pm.max_children = {{ php.fpm.max_children }}
 pm.start_servers = {{ php.fpm.start_servers }}
@@ -21,3 +21,9 @@ slowlog = {{ php.fpm.slowlog_file_directory }}/php{{ version }}-fpm.slow.log
 {% endif %}
 
 clear_env = {{ php.fpm.clear_env }}
+
+{% if php.fpm.log_errors_exclude_e_user_deprecated %}
+php_admin_value[error_reporting] = E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED & ~E_STRICT
+php_admin_flag[display_errors] = off
+php_admin_flag[log_errors] = on
+{% endif %}

@@ -1,10 +1,10 @@
 # Autoscale cluster
 Supports either AWS EC2 Autoscaling Groups (ASGs) or AWS ECS clusters. Note, this role only deals with setting up the config and surrounding services, it does not handle any deployment of code or containers. If you want to use Code Enigma complementary tools, see these two roles in our `ce-deploy` project:
-* https://github.com/codeenigma/ce-deploy/tree/1.x/roles/deploy_container (ECS)
-* https://github.com/codeenigma/ce-deploy/tree/1.x/roles/deploy_code (EC2)
+* https://gitlab.com/code-enigma/ce-deploy/-/tree/1.x/roles/deploy_container (ECS)
+* https://gitlab.com/code-enigma/ce-deploy/-/tree/1.x/roles/deploy_code (EC2)
 
 Note also that the `deploy_code` role needs to be used in tandem with this `ce-provision` role, which ensures there is a `cloud-init` script in place to install the code in the event of an instance replacement:
-* https://github.com/codeenigma/ce-provision/tree/2.x/roles/debian/mount_sync
+* https://gitlab.com/code-enigma/ce-provision/-/tree/2.x/roles/debian/mount_sync
 
 ## Networking
 Regardless of the scenario, ECS or EC2, if you decide to use a private subnet instead of giving your instances or containers public IP addresses, you will need at least one NAT gateway (more than one for resilience). When you are creating NAT gateways they must be in a *public* subnet and your routing tables in the private subnets should use the NAT gateway as the default route. Do not put the NAT gateways on the private subnets, it cannot possibly work and your containers or instances will not have internet access.
@@ -63,7 +63,8 @@ aws_ec2_autoscale_cluster:
   ebs_optimized: true
   encrypt_boot: false # Whether to encrypt the EBS volumes or not, passed to the aws_ami role and to EBS volumes when instances are built
   # Container variables - if type is "ecs"
-  container_repo_name: example/project # leave an empty string to not create a repo
+  container_repo_names: []  # list of ECR repos to create, leave empty if none
+    #- example/project
   # ElastiCache variables
   elasticache: false
   elasticache_engine: memcached
@@ -115,6 +116,12 @@ aws_ec2_autoscale_cluster:
       adjustment: -1 # Reduce by one server at a time
       adjustment_step: -1 # Only used when adjustment_type is PercentChangeInCapacity.
       cooldown: 120
+    # - name: "{{ _env_type }}-target-tracking-policy"
+    #   policy_type: "TargetTrackingScaling"
+    #   target_tracking_config:
+    #     predefined_metric_spec:
+    #       predefined_metric_type: "ASGAverageCPUUtilization" # ASGAverageNetworkIn, ASGAverageNetworkOut, ALBRequestCountPerTarget.
+    #     target_value: "70.0"
   asg_cloudwatch_alarm_scale_up_name: "{{ _env_type }}-cloudwatch-metric-alarm-cpu-scale-up"
   asg_cloudwatch_alarm_scale_down_name: "{{ _env_type }}-cloudwatch-metric-alarm-cpu-scale-down"
   asg_cloudwatch_alarms:
@@ -296,6 +303,7 @@ aws_ec2_autoscale_cluster:
     create_cert: false
     create_distribution: false
     cf_certificate_ARN: "" # Certificate must be in us-east-1 for CloudFront. Define a certificate to build a distribution.
+  # skip_dns_override: true # Use this option to skip pointing DNS records to the ALB, if Cloudfront is not part of the ASG play and is built separately.
   # Add rules to http or https listener
   listeners_http:
     rules: []

@@ -1,0 +1,13 @@
+{
+    "Comment": "{{ _requirements.description }}",
+    "Runtime": "{{ _requirements.cf_function.runtime }}"{% if _requirements.cf_function.kvs %},
+    "KeyValueStoreAssociations": {
+        "Quantity": 1,
+        "Items": [
+            {
+                "KeyValueStoreARN": "{{_requirements.cf_function.kvs }}"
+            }
+        ]
+    }
+    {% endif %}
+}

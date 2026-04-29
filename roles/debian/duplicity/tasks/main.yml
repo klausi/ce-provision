@@ -104,7 +104,7 @@
         timer_OnCalendar: "{{ duplicity.upgrade_on_calendar }}"
   when: duplicity.create_upgrade_timer
 
-# @TODO - cannot currently send failure notifications - see https://github.com/codeenigma/ce-provision/issues/1215
+# @TODO - cannot currently send failure notifications
 - name: Create systemd timer for Duplicity backup.
   ansible.builtin.include_role:
     name: contrib/systemd_timers

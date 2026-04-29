@@ -42,7 +42,7 @@
         - python-botocore
         - python-urllib3
       install_packages:
-        - python3-distutils
+        - python3-setuptools
         - python3-venv
         - cloud-init # package can get removed with python3-yaml but we need it for auto-scale
 
@@ -72,6 +72,11 @@
         - name: ansible-lint
         - name: yamllint
   when: ce_ansible.linters.enabled
+
+- name: Ensure the original yamllint wrapper is gone.
+  ansible.builtin.file:
+    path: /usr/local/bin/yamllint  # this seems to be left trailing sometimes
+    state: absent
 
 - name: Add the venv to $PATH using profile.d.
   ansible.builtin.copy:

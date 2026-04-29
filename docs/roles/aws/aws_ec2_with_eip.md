@@ -15,7 +15,7 @@ aws_ec2_with_eip:
   hostname: "{{ _aws_resource_name }}" # The hostname is used to check if the machine exists already.
   force: false # Force a new EC2 machine to be created if a new AMI is packed.
   instance_type: t3.micro
-  key_name: "{{ ce_provision.username }}@{{ ansible_hostname }}" # This needs to match your "provision" user SSH key.
+  key_name: "{{ _ce_provision_username }}@{{ ansible_hostname }}" # This needs to match your "provision" user SSH key.
   pubkey: ""  # The contents of the controller's public key to place in authorized_keys on boot, usually handled by a lookup()
   # See also the aws_ami role, generally these AMI variables will match
   # Filter values available here - https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_DescribeImages.html
@@ -31,6 +31,7 @@ aws_ec2_with_eip:
   state: started # started = running + EC2 status checks report OK
   termination_protection: false # set to true to disable termination and avoid accidents
   instance_name: "{{ _domain_name }}"
+  root_volume_device_name: /dev/xvda  # make sure this matches what your image expects - might be some other value, such as /dev/sda1 for Ubuntu
   root_volume_size: 80
   root_volume_type: gp3 # available options - https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ebs-volume-types.html
   root_volume_encrypted: "{{ aws_ami.encrypt_boot }}" # in most cases this should match encrypt_boot in the aws_ami role

@@ -13,7 +13,8 @@ usage(){
   /usr/bin/echo 'Available options:'
   /usr/bin/echo '--version: ce-provision version to use (default: 2.x)'
   /usr/bin/echo '--user: Ansible controller user (default: controller)'
-  /usr/bin/echo '--config: Git URL to your ce-provision Ansible config repository (default: https://github.com/codeenigma/ce-provision-config-example.git)'
+  /usr/bin/echo '--ce-provision-repo: Git URL to ce-provision (default: https://gitlab.com/code-enigma/ce-provision.git)'
+  /usr/bin/echo '--config: Git URL to your ce-provision Ansible config repository (default: https://gitlab.com/code-enigma/ce-provision-config-example.git)'
   /usr/bin/echo '--config-branch: branch of your Ansible config repository to use (default: 2.x)'
   /usr/bin/echo '--hostname: the server hostname to set (default: depends on system or provider)'
   /usr/bin/echo '--no-firewall: skip installing iptables with ports 22, 80 and 443 open'
@@ -21,6 +22,7 @@ usage(){
   /usr/bin/echo '--ansible-version: pass an Ansible version string such as <12 for less than version 12 (default: latest)'
   /usr/bin/echo '--letsencrypt: try to create an SSL certificate with LetsEncrypt (requires DNS pointing at this server for provided GitLab URL)'
   /usr/bin/echo '--aws: enable AWS support'
+  /usr/bin/echo '--scaleway: enable Scaleway support'
   /usr/bin/echo '--docker: script is running in a Docker container'
   /usr/bin/echo ''
 }
@@ -36,6 +38,10 @@ parse_options(){
       "--user")
           shift
           CONTROLLER_USER="$1"
+        ;;
+      "--ce-provision-repo")
+          shift
+          CE_PROVISION_REPO="$1"
         ;;
       "--config")
           shift
@@ -66,6 +72,9 @@ parse_options(){
       "--aws")
           AWS_SUPPORT="true"
         ;;
+      "--scaleway")
+          SCALEWAY_SUPPORT="true"
+        ;;
       "--docker")
           IS_LOCAL="true"
         ;;
@@ -81,12 +90,14 @@ parse_options(){
 # Set default variables.
 VERSION="2.x"
 CONTROLLER_USER="controller"
-CONFIG_REPO="https://github.com/codeenigma/ce-provision-config-example.git"
+CE_PROVISION_REPO="https://gitlab.com/code-enigma/ce-provision.git"
+CONFIG_REPO="https://gitlab.com/code-enigma/ce-provision-config-example.git"
 CONFIG_REPO_BRANCH="2.x"
 GITLAB_URL="no"
 LE_SUPPORT="no"
 FIREWALL="true"
 AWS_SUPPORT="false"
+SCALEWAY_SUPPORT="false"
 IS_LOCAL="false"
 SERVER_HOSTNAME=$(hostname)
 ANSIBLE_VERSION=""
@@ -162,7 +173,7 @@ fi
 /usr/bin/echo "Install ce-provision."
 /usr/bin/echo "-------------------------------------------------"
 if [ ! -d "/home/$CONTROLLER_USER/ce-provision" ]; then
-  /usr/bin/su - "$CONTROLLER_USER" -c "git clone --branch $VERSION https://github.com/codeenigma/ce-provision.git /home/$CONTROLLER_USER/ce-provision"
+  /usr/bin/su - "$CONTROLLER_USER" -c "git clone --branch $VERSION $CE_PROVISION_REPO /home/$CONTROLLER_USER/ce-provision"
   /usr/bin/su - "$CONTROLLER_USER" -c "git clone --branch $CONFIG_REPO_BRANCH $CONFIG_REPO /home/$CONTROLLER_USER/ce-provision/config"
   /usr/bin/su - "$CONTROLLER_USER" -c "/usr/bin/ln -s /home/$CONTROLLER_USER/ce-provision/config/ansible.cfg /home/$CONTROLLER_USER/ce-provision/ansible.cfg"
 else
@@ -216,12 +227,13 @@ ce_provision:
   venv_install_username: ${CONTROLLER_USER}
   upgrade_timer_name: upgrade_ce_provision_ansible
   aws_support: ${AWS_SUPPORT}
+  scaleway_support: ${SCALEWAY_SUPPORT}
   new_user: true
   username: ${CONTROLLER_USER}
   ssh_key_bits: "521"
   ssh_key_type: ed25519
   public_key_name: id_ed25519.pub
-  own_repository: "https://github.com/codeenigma/ce-provision.git"
+  own_repository: "${CE_PROVISION_REPO}"
   own_repository_branch: "${VERSION}"
   own_repository_skip_checkout: false
   local_dir: "/home/${CONTROLLER_USER}/ce-provision"
@@ -232,7 +244,7 @@ ce_provision:
   contrib_roles:
     - directory: wazuh
       repo: https://github.com/wazuh/wazuh-ansible.git
-      branch: "v4.7.2"
+      branch: "v4.14.0"
     - directory: systemd_timers
       repo: https://github.com/vlcty/ansible-systemd-timers.git
       branch: master

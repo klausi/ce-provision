@@ -1,98 +1,36 @@
----
-- name: Define dict for rules.
+- name: Set dict as path to json file.
   ansible.builtin.set_fact:
-    _rules: []
+    waf_raw_file: "{{ _ce_provision_build_dir }}/files/{{ _acl.json }}"
 
-- name: Set priority dict.
-  set_fact:
-    _priority_dict: {}
+- name: Read rendered raw WAF JSON.
+  ansible.builtin.set_fact:
+    waf_raw_obj: "{{ lookup('ansible.builtin.file', waf_raw_file) | from_json }}"
 
-- name: Create IP set rules.
-  ansible.builtin.include_tasks: ip_sets.yml
-  when:
-    - _acl.rules.ip_sets is defined
-    - _acl.rules.ip_sets | length > 0
-  loop: "{{ _acl.rules.ip_sets | list }}"
-  loop_control:
-    loop_var: _ip_set
+- name: Build create-web-acl payload from raw JSON
+  ansible.builtin.set_fact:
+    waf_create_payload: >-
+      {{
+        {
+          'Name': waf_raw_obj.WebACL.Name,
+          'Scope': _acl.scope,
+          'Description': waf_raw_obj.WebACL.Description | default(None),
+          'DefaultAction': waf_raw_obj.WebACL.DefaultAction | default(None),
+          'Rules': waf_raw_obj.WebACL.Rules | default(None),
+          'VisibilityConfig': waf_raw_obj.WebACL.VisibilityConfig | default(None),
+          'AssociationConfig': waf_raw_obj.WebACL.AssociationConfig | default(None),
+          'CaptchaConfig': waf_raw_obj.WebACL.CaptchaConfig | default(None),
+          'ChallengeConfig': waf_raw_obj.WebACL.ChallengeConfig | default(None),
+          'CustomResponseBodies': waf_raw_obj.WebACL.CustomResponseBodies | default(None),
+          'DataProtectionConfig': waf_raw_obj.WebACL.DataProtectionConfig | default(None),
+          'TokenDomains': waf_raw_obj.WebACL.TokenDomains | default(None),
+          'ApplicationConfig': waf_raw_obj.WebACL.ApplicationConfig | default(None),
+          'OnSourceDDoSProtectionConfig': waf_raw_obj.WebACL.OnSourceDDoSProtectionConfig | default(None)
+        }
+        | dict2items
+        | rejectattr('value', 'equalto', None)
+        | items2dict
+      }}
 
-- name: Create CC rule set.
-  ansible.builtin.include_tasks: cc_rules.yml
-  when:
-    - _acl.rules.country_codes is defined
-    - _acl.rules.country_codes | length > 0
-  loop: "{{ _acl.rules.country_codes | list }}"
-  loop_control:
-    loop_var: _cc_set
-
-- name: Set rate limit variable.
-  ansible.builtin.include_tasks: rate_limit.yml
-  when:
-    - _acl.rules.rate_limit is defined
-    - _acl.rules.rate_limit.value > 0
-
-- name: Create Bot Control rule.
-  ansible.builtin.include_tasks: bot_control.yml
-  when:
-    - _acl.rules.bot_control is defined
-    - _acl.rules.bot_control.enabled
-
-- name: Create regular rules.
-  ansible.builtin.include_tasks: regular_rule.yml
-  when:
-    - _acl.rules.regular_rules is defined
-    - _acl.rules.regular_rules | length > 0
-  loop: "{{ _acl.rules.regular_rules | list }}"
-  loop_control:
-    loop_var: _reg_rule
-
-- name: Create CyberSecurityCloudInc rule.
-  ansible.builtin.include_tasks: cyber_sec.yml
-  when:
-    - _acl.rules.cyber_sec is defined
-    - _acl.rules.cyber_sec.enabled
-
-- name: Create Amazon IP reputation rule.
-  ansible.builtin.include_tasks: amazon_ip_reputation.yml
-  when:
-    - _acl.rules.amazon_ip_reputation is defined
-    - _acl.rules.amazon_ip_reputation.enabled
-
-- name: Create Common Rule Set rule.
-  ansible.builtin.include_tasks: common_rule_set.yml
-  when:
-    - _acl.rules.common_rule_set is defined
-    - _acl.rules.common_rule_set.enabled
-
-- name: Create PHP Rule Set rule.
-  ansible.builtin.include_tasks: php_rule_set.yml
-  when:
-    - _acl.rules.php_rule_set is defined
-    - _acl.rules.php_rule_set.enabled
-
-- name: Create Known Bad Inputs rule.
-  ansible.builtin.include_tasks: known_bad_inputs.yml
-  when:
-    - _acl.rules.known_bad_inputs is defined
-    - _acl.rules.known_bad_inputs.enabled
-
-- name: Create Anomymous IP List rule.
-  ansible.builtin.include_tasks: anonymous_ip_list.yml
-  when:
-    - _acl.rules.anonymous_ip_list is defined
-    - _acl.rules.anonymous_ip_list.enabled
-
-- name: Create web acl.
-  community.aws.wafv2_web_acl:
-    name: "{{ _acl.name }}" # Member must satisfy regular expression pattern: ^[\\w\\-]+$
-    description: "{{ _acl.description }}"
-    scope: "{{ _acl.scope }}"
-    region: "{{ _acl.region }}"
-    default_action: "{{ _acl.default_action }}" # or "Block"
-    sampled_requests: false
-    cloudwatch_metrics: true # or "false" to disable metrics
-    metric_name: test-metric-name # not sure about this name, since each rule also has it's own metrics name (maybe log group name)
-    rules: "{{ _rules | list }}"
-    purge_rules: true
-    tags: "{{ _acl.tags }}"
-    state: present
+- name: Create Web ACL.
+  ansible.builtin.command: aws wafv2 create-web-acl --name "{{ _acl.name }}" --cli-input-json "file:///tmp/{{ _acl.json }}.updated" --description "{{ _acl.description }}" --region "{{ _acl.region }}" --scope "{{ _acl.scope }}" --profile "{{ _aws_profile }}"
+  register: waf_create_result

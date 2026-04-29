@@ -12,6 +12,7 @@ _user_ansible_username: ""
 user_ansible:
   # This sets both username and main group.
   username: "{{ _user_ansible_username }}"
+  password: "*"  # defaults to a locked account - see https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/user_module.html#parameter-password
   home: "/home/{{ _user_ansible_username }}"
   create: true  # if you know the user already exists, set this to false to not create the user.
   create_home: true

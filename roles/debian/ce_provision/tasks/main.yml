@@ -78,7 +78,7 @@
 
 - name: Ensure provision scripts are presents.
   ansible.builtin.git:
-    repo: "{{ ce_provision.own_repository | default('https://github.com/codeenigma/ce-provision.git') }}"
+    repo: "{{ ce_provision.own_repository | default('https://gitlab.com/code-enigma/ce-provision.git') }}"
     dest: "{{ ce_provision.local_dir }}"
     version: "{{ ce_provision.own_repository_branch | default('main') }}"
     update: true
@@ -149,6 +149,18 @@
   become_user: "{{ ce_provision.username }}"
   with_items: "{{ ce_provision.contrib_roles }}"
   when: ce_provision.contrib_roles | length > 0
+
+# Install AWS CLI
+- name: Install AWS CLI.
+  ansible.builtin.include_role:
+    name: debian/aws_cli
+  when: ce_provision.aws_support
+
+  # Install Scaleway CLI
+- name: Install Scaleway CLI.
+  ansible.builtin.include_role:
+    name: debian/scaleway_cli
+  when: ce_provision.scaleway_support
 
 # Optionally set Python venv variables.
 - name: Override Python venv path if provided.

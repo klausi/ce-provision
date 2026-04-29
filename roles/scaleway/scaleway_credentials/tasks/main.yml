@@ -1,0 +1,23 @@
+---
+- name: Ensure Scaleway config directory.
+  ansible.builtin.file:
+    path: "/home/{{ user_creds.user }}/.config/scw"
+    recurse: true
+    owner: "{{ user_creds.user }}"
+    group: "{{ user_creds.user }}"
+    state: directory
+  with_items: "{{ scaleway_credentials }}"
+  loop_control:
+    loop_var: user_creds
+  no_log: true
+
+- name: Generate Scaleway credentials.
+  ansible.builtin.template:
+    src: credentials.j2
+    dest: "/home/{{ user_creds.user }}/.config/scw/config.yaml"
+    owner: "{{ user_creds.user }}"
+    group: "{{ user_creds.user }}"
+  with_items: "{{ scaleway_credentials }}"
+  loop_control:
+    loop_var: user_creds
+  no_log: true

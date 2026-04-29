@@ -15,13 +15,16 @@ Note, the directives are mostly DENY FIRST so if you're expecting to find config
 # Default version should track the php-common role.
 php:
   version:
-    - 8.1 # see https://www.php.net/supported-versions.php
+    - 8.3  # see https://www.php.net/supported-versions.php
 symfony_env: "{{ _env_type }}"
 # Nginx variables actually start here.
 nginx:
   # Global default config for nginx.conf.
+  # le_email: sysadm@codeenigma.com Globally defined email for Let's Encrypt notifications
+  # le_cron: Globally defined cron for LE renewals
   user: www-data
   worker_processes: auto
+  hide_server_banner: true  # prevent NGINX from announcing itself as the web server
   events:
     worker_connections: 768
   http:
@@ -53,6 +56,7 @@ nginx:
       text/xml: ["xml", "rss"]
       image/gif: ["gif"]
       image/jpeg: ["jpeg", "jpg"]
+      image/webp: ["webp"]
       application/x-javascript: ["js"]
       application/atom+xml: ["atom"]
       text/mathml: ["mml"]
@@ -141,6 +145,9 @@ nginx:
   php_fastcgi_backend: "127.0.0.1:90{{ php.version[-1] | replace('.', '') }}" # for unix socket use "unix:/var/run/php{{ php.version[-1] | replace('.','') }}-fpm.sock"
   ratelimitingcrawlers: false
   client_max_body_size: "700M"
+  ssl_ciphers: [] # Defaults to empty list, you can add ciphers if needed
+#   - ECDHE-RSA-AES256-GCM-SHA384
+#   - ECDHE-RSA-CHACHA20-POLY1305
   # drupal_fallback: []
   # Default location behavior for nginx
   # If no custom location behavior is defined, this will be used:
@@ -205,7 +212,9 @@ nginx:
           #custom_directives: []
         - port: 443
           ssl: true
+          #http2: true
           https_redirect: false
+          set_cookie_header: "Path=/; HttpOnly; Secure"  # this should always be present, see docs: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie
           #custom_directives: []
       upstreams: []
       # upstreams:
