@@ -1,0 +1,4 @@
+---
+scaleway_legacy_zones:
+  # See https://www.scaleway.com/en/developers/api/#regions-and-zones
+  zone: fr-par-1

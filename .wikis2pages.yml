@@ -1,5 +1,5 @@
 ce-provision-2.x:
-  src: https://github.com/codeenigma/ce-provision.git
+  src: https://gitlab.com/code-enigma/ce-provision.git
   src_branch: 2.x
   src_subdir: 'docs'
   dest: https://github.com/codeenigma/ce-provision-docs.git # remote and token for pushing added in GitHub Actions directly

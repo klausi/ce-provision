@@ -1,5 +1,5 @@
 # AWS Security Groups
-This is a helper role for managing AWS security groups. Security groups are created in the [`aws_vpc`](https://github.com/codeenigma/ce-provision/tree/2.x/roles/aws/aws_vpc) role, however different roles and modules require different data when working with security groups. This role allows you to feed in a list of security group names and get back, in private variables, the following data for later use in other places:
+This is a helper role for managing AWS security groups. Security groups are created in the [`aws_vpc`](https://gitlab.com/code-enigma/ce-provision/-/tree/2.x/roles/aws/aws_vpc) role, however different roles and modules require different data when working with security groups. This role allows you to feed in a list of security group names and get back, in private variables, the following data for later use in other places:
 
 ```yaml
 - name: Set up lists.

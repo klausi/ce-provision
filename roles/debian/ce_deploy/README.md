@@ -18,7 +18,8 @@ ce_deploy:
   #upgrade_timer_name: upgrade_ce_deploy_ansible
 
   # Other ce-deploy settings.
-  aws_support: true # installs boto3
+  aws_support: false  # installs AWS CLI and boto3
+  scaleway_support: false  # installs Scaleway CLI
   #uid: 1300 # optional
   #gid: 1300 # optional
   new_user: true # set to false if user already exists or is ephemeral, e.g. an LDAP user
@@ -26,12 +27,13 @@ ce_deploy:
   ssh_key_type: ed25519 # set to rsa to create an RSA key or ecdsa to create an ECDSA key
   public_key_name: id_ed25519.pub # this might be id_rsa.pub for RSA keys or id_ecdsa.pub for ECDSA keys, existing users may have a key of a different name
   username: "{{ _ce_deploy.username }}"
-  own_repository: "https://github.com/codeenigma/ce-deploy.git"
+  own_repository: "https://gitlab.com/code-enigma/ce-deploy.git"
   own_repository_branch: "master"
   config_repository: ""
   config_repository_branch: "master"
   local_dir: "/home/{{ _ce_deploy.username }}/ce-deploy"
   ansible_collections_dir: "/home/{{ _ce_deploy.username }}/ce-deploy/galaxy/ansible_collections" # See ansible.cfg.
+  ce_provision_dir: /home/controller/ce-provision  # location of ce-provision on the infra controller
   # List of additional groups to add the user to.
   groups: []
   # File containing default roles and collections to install via Ansible Galaxy.

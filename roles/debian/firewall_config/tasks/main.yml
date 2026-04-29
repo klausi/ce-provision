@@ -104,3 +104,37 @@
 - name: Apply firewall rules.
   ansible.builtin.import_role:
     name: geerlingguy.firewall
+
+- name: Add docker restart line to script.
+  ansible.builtin.blockinfile:
+    path: /etc/firewall.bash
+    prepend_newline: true
+    block: |
+      # Restart docker
+      service docker restart
+  when: firewall_config.restart_docker
+
+- name: Install Firewall Drift check
+  when: firewall_config.check_firewall_drift
+  block:
+    - name: Install check-firewall-drift script.
+      ansible.builtin.template:
+        src: "{{ item }}"
+        dest: "/usr/local/sbin/{{ firewall_config.template_filename }}"
+        owner: root
+        group: root
+        mode: 0744
+        force: true
+      with_first_found:
+        - "{{ _ce_provision_base_dir }}/config/files/templates/{{ firewall_config.template_filename }}.j2"
+        - "{{ playbook_dir }}/templates/{{ firewall_config.template_filename }}.j2"
+        - "check-firewall-drift.sh.j2"
+
+    - name: Create systemd timer and service to execute check-firewall-drift.
+      ansible.builtin.include_role:
+        name: contrib/systemd_timers
+      vars:
+        timers:
+          check-firewall-drift:
+            timer_command: "/usr/local/sbin/{{ firewall_config.template_filename }}"
+            timer_OnCalendar: "{{ firewall_config.check_firewall_drift_oncalendar }}"

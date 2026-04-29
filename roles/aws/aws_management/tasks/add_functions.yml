@@ -1,0 +1,140 @@
+- name: Get Lambda functions.
+  ansible.builtin.set_fact:
+    _lambda_functions: "{{ item.functions | selectattr('type', 'equalto', 'lambda') | list }}"
+
+- name: Get CF functions.
+  ansible.builtin.set_fact:
+    _cf_functions: "{{ item.functions | selectattr('type', 'equalto', 'cf') | list }}"
+
+- name: Set function associations.
+  ansible.builtin.template:
+    src: cf_functions.json.j2
+    dest: /tmp/cf_functions.json
+    mode: 0644
+
+- name: Set lambda function associations.
+  ansible.builtin.template:
+    src: lambda_functions.json.j2
+    dest: /tmp/lambda_functions.json
+    mode: 0644
+
+- name: Read replacement content for CF.
+  ansible.builtin.slurp:
+    src: /tmp/cf_functions.json
+  register: _cf_replacement
+
+- name: Read replacement content for Lambda.
+  ansible.builtin.slurp:
+    src: /tmp/lambda_functions.json
+  register: _lambda_replacement
+
+- name: Set facts for files
+  ansible.builtin.set_fact:
+    input_file: /tmp/dist-config.json
+    output_file: /tmp/output_file.json
+
+- name: Set default cache behavior for _regex_find if path is default.
+  ansible.builtin.set_fact:
+    _regex_find: "DefaultCacheBehavior"
+  when: item.path == "default"
+
+- name: Set _regex_find if path is not default.
+  ansible.builtin.set_fact:
+    _regex_find: "{{ item.path }}"
+  when: item.path != "default"
+
+- name: Replace FunctionAssociations using shell script.
+  ansible.builtin.shell: |
+    cat > /tmp/replace_script.py << 'SCRIPT'
+    import json
+    import re
+    import sys
+
+    with open('{{ input_file }}', 'r') as f:
+        content = f.read()
+
+    replacement = '''{{ _cf_replacement.content | b64decode }}'''
+
+    # Find position after the specified search term
+    default_pos = content.find('"{{ _regex_find }}"')
+
+    if default_pos != -1:
+        # Pattern to match FunctionAssociations block regardless of its content
+        # This matches from "FunctionAssociations": { until the closing }
+        pattern = r'"FunctionAssociations"\s*:\s*\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}'
+
+        # Search for the pattern after the found position
+        match = re.search(pattern, content[default_pos:])
+
+        if match:
+            # Calculate actual position in full content
+            actual_pos = default_pos + match.start()
+            end_pos = default_pos + match.end()
+
+            # Replace the entire matched block with the replacement content
+            new_content = content[:actual_pos] + replacement.strip() + content[end_pos:]
+
+            with open('{{ output_file }}', 'w') as f:
+                f.write(new_content)
+
+            print("Successfully replaced the FunctionAssociations block")
+        else:
+            print("FunctionAssociations not found after {{ _regex_find }}")
+    else:
+        print("{{ _regex_find }} not found in file")
+    SCRIPT
+
+    python3 /tmp/replace_script.py
+
+- name: Copy updated file into original.
+  ansible.builtin.copy:
+    src: /tmp/output_file.json
+    dest: /tmp/dist-config.json
+
+- name: Replace LambdaFunctionAssociations using shell script.
+  ansible.builtin.shell: |
+    cat > /tmp/replace_script.py << 'SCRIPT'
+    import json
+    import re
+    import sys
+
+    with open('{{ input_file }}', 'r') as f:
+        content = f.read()
+
+    replacement = '''{{ _lambda_replacement.content | b64decode }}'''
+
+    # Find position after the specified search term
+    default_pos = content.find('"{{ _regex_find }}"')
+
+    if default_pos != -1:
+        # Pattern to match LambdaFunctionAssociations block regardless of its content
+        # This matches from "LambdaFunctionAssociations": { until the closing }
+        pattern = r'"LambdaFunctionAssociations"\s*:\s*\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}'
+
+        # Search for the pattern after the found position
+        match = re.search(pattern, content[default_pos:])
+
+        if match:
+            # Calculate actual position in full content
+            actual_pos = default_pos + match.start()
+            end_pos = default_pos + match.end()
+
+            # Replace the entire matched block with the replacement content
+            new_content = content[:actual_pos] + replacement.strip() + content[end_pos:]
+
+            with open('{{ output_file }}', 'w') as f:
+                f.write(new_content)
+
+            print("Successfully replaced the LambdaFunctionAssociations block")
+        else:
+            print("LambdaFunctionAssociations not found after {{ _regex_find }}")
+    else:
+        print("{{ _regex_find }} not found in file")
+    SCRIPT
+
+    python3 /tmp/replace_script.py
+
+- name: Copy updated file into original.
+  ansible.builtin.copy:
+    src: /tmp/output_file.json
+    dest: /tmp/dist-config.json
