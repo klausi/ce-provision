@@ -101,7 +101,7 @@
     - name: Remove default client-config-dir param.
       ansible.builtin.lineinfile:
         path: /etc/openvpn/server/server.conf
-        search_string: 'client-config-dir /etc/openvpn/ccd'
+        search_string: 'client-config-dir ccd'
         state: absent
 
     - name: Add client config directory to config if path is provided.
@@ -272,7 +272,7 @@
 
 - name: Enforce username and password authentication.
   ansible.builtin.lineinfile:
-    path: /etc/openvpn/client-template.txt
+    path: /etc/openvpn/server/client-template.txt
     line: auth-user-pass
   when: openvpn.auth_user_pass
 
