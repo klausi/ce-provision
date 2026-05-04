@@ -1,7 +1,7 @@
 ---
 # to cover both the old and new openvpn service names and restart them
 - name: Restart OpenVPN.
-  ansible.builtin.shell: "systemctl restart $(systemctl list-units --no-legend --state=active 'openvpn@*' 'openvpn-server@*' | awk '{print $1}')"
+  ansible.builtin.shell: "set -o pipefail && systemctl restart $(systemctl list-units --no-legend --state=active 'openvpn@*' 'openvpn-server@*' | awk '{print $1}')"
 
 - name: Reload systemd.
   ansible.builtin.systemd_service:
