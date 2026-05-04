@@ -12,8 +12,8 @@
 
 - name: Manage libssl3 based on avs_efs_client version.
   when:
-    - avs_efs_client.version is defined
-    - avs_efs_client.version is version('2.1', '>=')
+    - aws_efs_client.version is defined
+    - aws_efs_client.version is version('2.1', '>=')
   block:
     - name: Check if libssl3 is installed.
       ansible.builtin.set_fact:
