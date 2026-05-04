@@ -1,7 +1,7 @@
 ---
 openvpn:
   script_install_path: "/home/{{ user_provision.username }}"
-  # "install --multi-client --subnet-ipv4 10.8.0.0 --dns custom --dns-primary 10.8.0.1"
+  # "install --multi-client --subnet-ipv4 10.8.0.0 --dns custom --dns-primary 10.8.0.1 --cipher AES-256-GCM"
   # see https://github.com/angristan/openvpn-install/tree/master#install-options
   install_options: "install"
   fqdn: "" # fully qualified domain name of VPN server for use in client config, uses IP address if empty.
