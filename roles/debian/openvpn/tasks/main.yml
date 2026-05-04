@@ -13,7 +13,6 @@
     cmd: "{{ openvpn.script_install_path }}/openvpn-install.sh {{ openvpn.install_options }}"
   args:
     creates: /etc/openvpn/server/server.conf
-  become: true
   register: openvpn_install
 
 - name: Show last 30 lines of OpenVPN install log.
