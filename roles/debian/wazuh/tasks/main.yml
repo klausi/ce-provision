@@ -65,6 +65,10 @@
     wazuh_manager_config:
       active_responses: "{{ wazuh.manager.wazuh_manager_config.active_responses }}"
       authd: "{{ wazuh.manager.wazuh_manager_config.authd }}"
+      indexer:
+        enabled: "yes"
+        hosts: "{{ wazuh.manager.wazuh_manager_config.indexer.hosts }}"
+      vulnerability_detection: "{{ wazuh.manager.wazuh_manager_config.vulnerability_detection }}"
     wazuh_manager_email_level: "{{ wazuh.manager.wazuh_manager_email_level }}"
     wazuh_manager_extra_emails: "{{ wazuh.manager.wazuh_manager_extra_emails }}"
     wazuh_manager_reports: "{{ wazuh.manager.wazuh_manager_reports }}"
