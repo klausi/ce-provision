@@ -112,7 +112,9 @@
     name: "contrib/{{ wazuh.path }}/roles/wazuh/ansible-wazuh-agent"
   vars:
     wazuh_managers: "{{ wazuh.agent.managers }}"
+    authd_pass: "{{ _wazuh_authd }}"
     wazuh_agent_enrollment:
+      authorization_pass_path: "{{ wazuh.agent.wazuh_agent_enrollment.authorization_pass_path }}"
       enabled: "{{ wazuh.agent.wazuh_agent_enrollment.enabled }}"
       agent_name: "{{ wazuh.agent.wazuh_agent_enrollment.agent_name }}"
       groups: "{{ wazuh.agent.wazuh_agent_enrollment.groups }}"
