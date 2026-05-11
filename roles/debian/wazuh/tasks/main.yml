@@ -65,6 +65,10 @@
     wazuh_manager_config:
       active_responses: "{{ wazuh.manager.wazuh_manager_config.active_responses }}"
       authd: "{{ wazuh.manager.wazuh_manager_config.authd }}"
+      indexer:
+        enabled: "yes"
+        hosts: "{{ wazuh.manager.wazuh_manager_config.indexer.hosts }}"
+      vulnerability_detection: "{{ wazuh.manager.wazuh_manager_config.vulnerability_detection }}"
     wazuh_manager_email_level: "{{ wazuh.manager.wazuh_manager_email_level }}"
     wazuh_manager_extra_emails: "{{ wazuh.manager.wazuh_manager_extra_emails }}"
     wazuh_manager_reports: "{{ wazuh.manager.wazuh_manager_reports }}"
@@ -108,7 +112,9 @@
     name: "contrib/{{ wazuh.path }}/roles/wazuh/ansible-wazuh-agent"
   vars:
     wazuh_managers: "{{ wazuh.agent.managers }}"
+    authd_pass: "{{ _wazuh_authd }}"
     wazuh_agent_enrollment:
+      authorization_pass_path: "{{ wazuh.agent.wazuh_agent_enrollment.authorization_pass_path }}"
       enabled: "{{ wazuh.agent.wazuh_agent_enrollment.enabled }}"
       agent_name: "{{ wazuh.agent.wazuh_agent_enrollment.agent_name }}"
       groups: "{{ wazuh.agent.wazuh_agent_enrollment.groups }}"
