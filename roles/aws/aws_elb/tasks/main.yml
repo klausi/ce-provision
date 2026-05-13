@@ -100,22 +100,13 @@
       Rules: "{{ aws_elb.listeners_https.rules }}"
   when: aws_elb.restrict_elb_to_cdn | length == 0
 
-- name: Define default ALB HTTPS listener restricted to CDN.
-  ansible.builtin.set_fact:
-    _aws_ec2_listeners_https:
-      Protocol: HTTPS
-      Port: "443"
-      SslPolicy: "{{ aws_elb.elb_ssl_policy }}"
-      Certificates:
-        - CertificateArn: "{{ _ssl_certificate_ARN }}"
-      DefaultActions:
-        - Type: fixed-response
-          FixedResponseConfig:
-            StatusCode: "403"
-            MessageBody: "Forbidden"
-            ContentType: "text/plain"
-      Rules:
-        - Conditions:
+- name: Define default ALB HTTPS listener if restricted to CDN.
+  when: aws_elb.restrict_elb_to_cdn | length > 0
+  block:
+    - name: Define CDN restriction rule.
+      ansible.builtin.set_fact:
+        _elb_cdn_restriction_rule:
+          Conditions:
             - Field: http-header
               HttpHeaderConfig:
                 HttpHeaderName: "{{ aws_elb.restrict_elb_to_cdn.header_name }}"
@@ -125,8 +116,22 @@
             - Type: forward
               TargetGroupName: "{{ aws_elb.listeners_https.default_target_group }}"
           Priority: 1
-        - "{{ aws_elb.listeners_https.rules }}"
-  when: aws_elb.restrict_elb_to_cdn | length > 0
+
+    - name: Define default ALB HTTPS listener restricted to CDN.
+      ansible.builtin.set_fact:
+        _aws_ec2_listeners_https:
+          Protocol: HTTPS
+          Port: "443"
+          SslPolicy: "{{ aws_elb.elb_ssl_policy }}"
+          Certificates:
+            - CertificateArn: "{{ _ssl_certificate_ARN }}"
+          DefaultActions:
+            - Type: fixed-response
+              FixedResponseConfig:
+                StatusCode: "403"
+                MessageBody: "Forbidden"
+                ContentType: "text/plain"
+          Rules: "{{ [_elb_cdn_restriction_rule] + aws_elb.listeners_https.rules }}"
 
 - name: Add HTTP listeners.
   ansible.builtin.set_fact:
