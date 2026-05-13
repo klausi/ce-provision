@@ -350,7 +350,7 @@
 - name: Build an ALB.
   when: aws_ec2_autoscale_cluster.create_elb
   block:
-    - name: Define default ALB listeners.
+    - name: Define default ALB HTTP listeners.
       ansible.builtin.set_fact:
         _aws_ec2_autoscale_cluster_listeners_http:
           Protocol: HTTP
@@ -371,6 +371,9 @@
                 Path: "/#{path}"
                 Port: "{{ aws_ec2_autoscale_cluster.alb_https_port|string }}"
                 StatusCode: HTTP_301
+
+    - name: Define default ALB HTTPS listener.
+      ansible.builtin.set_fact:
         _aws_ec2_autoscale_cluster_listeners_https:
           Protocol: HTTPS
           Port: "{{ aws_ec2_autoscale_cluster.alb_https_port }}"
@@ -381,6 +384,35 @@
             - Type: forward
               TargetGroupName: "{{ aws_ec2_autoscale_cluster.name }}"
           Rules: "{{ aws_ec2_autoscale_cluster.listeners_https.rules }}"
+      when: aws_ec2_autoscale_cluster.restrict_elb_to_cdn | length == 0
+
+    - name: Define default ALB HTTPS listener restricted to CDN.
+      ansible.builtin.set_fact:
+        _aws_ec2_listeners_https:
+          Protocol: HTTPS
+          Port: "{{ aws_ec2_autoscale_cluster.alb_https_port }}"
+          SslPolicy: "{{ aws_ec2_autoscale_cluster.alb_ssl_policy }}"
+          Certificates:
+            - CertificateArn: "{{ _ssl_certificate_ARN }}"
+          DefaultActions:
+            - Type: fixed-response
+              FixedResponseConfig:
+                StatusCode: "403"
+                MessageBody: "Forbidden"
+                ContentType: "text/plain"
+          Rules:
+            - Conditions:
+                - Field: http-header
+                  HttpHeaderConfig:
+                    HttpHeaderName: "{{ aws_ec2_autoscale_cluster.restrict_elb_to_cdn.header_name }}"
+                    Values:
+                      - "{{ aws_ec2_autoscale_cluster.restrict_elb_to_cdn.header_value }}"
+              Actions:
+                - Type: forward
+                  TargetGroupName: "{{ aws_ec2_autoscale_cluster.name }}"
+              Priority: 1
+            - "{{ aws_ec2_autoscale_cluster.listeners_https.rules }}"
+      when: aws_ec2_autoscale_cluster.restrict_elb_to_cdn | length > 0
 
     # @TODO - we can use the aws_acm_obsolete_certificate_arn variable to tidy up previous ACM certs, if it is defined.
 

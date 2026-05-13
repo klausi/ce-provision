@@ -68,3 +68,6 @@ aws_elb:
   listeners: []
   elb_ssl_policy: "ELBSecurityPolicy-TLS-1-2-2017-01" # Sets the ELB SSL policy to only accect TLSv1.2 and apply more secure ciphers.
   web_acl: false # Set to true to create Web ACL for ALB.
+  restrict_elb_to_cdn: {} # Set a custom header to restrict access to the ALB to requests that include it.
+    # header_name: name  # You need to add the same header to pass to the Cloudfront (or another CDN) origin/backend.
+    # header_value: "value"
