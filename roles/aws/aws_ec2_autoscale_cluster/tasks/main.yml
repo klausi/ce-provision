@@ -386,22 +386,13 @@
           Rules: "{{ aws_ec2_autoscale_cluster.listeners_https.rules }}"
       when: aws_ec2_autoscale_cluster.restrict_elb_to_cdn | length == 0
 
-    - name: Define default ALB HTTPS listener restricted to CDN.
-      ansible.builtin.set_fact:
-        _aws_ec2_autoscale_cluster_listeners_https:
-          Protocol: HTTPS
-          Port: "{{ aws_ec2_autoscale_cluster.alb_https_port }}"
-          SslPolicy: "{{ aws_ec2_autoscale_cluster.alb_ssl_policy }}"
-          Certificates:
-            - CertificateArn: "{{ _ssl_certificate_ARN }}"
-          DefaultActions:
-            - Type: fixed-response
-              FixedResponseConfig:
-                StatusCode: "403"
-                MessageBody: "Forbidden"
-                ContentType: "text/plain"
-          Rules:
-            - Conditions:
+    - name: Define default ALB HTTPS listener if restricted to CDN.
+      when: aws_ec2_autoscale_cluster.restrict_elb_to_cdn | length > 0
+      block:
+        - name: Define CDN restriction rule.
+          ansible.builtin.set_fact:
+            _cdn_restriction_rule:
+              Conditions:
                 - Field: http-header
                   HttpHeaderConfig:
                     HttpHeaderName: "{{ aws_ec2_autoscale_cluster.restrict_elb_to_cdn.header_name }}"
@@ -411,8 +402,22 @@
                 - Type: forward
                   TargetGroupName: "{{ aws_ec2_autoscale_cluster.name }}"
               Priority: 1
-            - "{{ aws_ec2_autoscale_cluster.listeners_https.rules }}"
-      when: aws_ec2_autoscale_cluster.restrict_elb_to_cdn | length > 0
+
+        - name: Define default ALB HTTPS listener restricted to CDN.
+          ansible.builtin.set_fact:
+            _aws_ec2_autoscale_cluster_listeners_https:
+              Protocol: HTTPS
+              Port: "{{ aws_ec2_autoscale_cluster.alb_https_port }}"
+              SslPolicy: "{{ aws_ec2_autoscale_cluster.alb_ssl_policy }}"
+              Certificates:
+                - CertificateArn: "{{ _ssl_certificate_ARN }}"
+              DefaultActions:
+                - Type: fixed-response
+                  FixedResponseConfig:
+                    StatusCode: "403"
+                    MessageBody: "Forbidden"
+                    ContentType: "text/plain"
+              Rules: "{{ [_cdn_restriction_rule] + aws_ec2_autoscale_cluster.listeners_https.rules }}"
 
     # @TODO - we can use the aws_acm_obsolete_certificate_arn variable to tidy up previous ACM certs, if it is defined.
 
