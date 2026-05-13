@@ -35,6 +35,9 @@ aws_cloudfront_distribution:
         origin_ssl_protocols:
           items:
             - "TLSv1.2"
+      # custom_headers: # pass a custom header to the origin.
+      #   - header_name: name
+      #     header_value: "value"
       domain_name: "backend.example.com" # Back end domain name, e.g. the DNS name of the ALB.
       id: "backend-example-com" # Identifying string.
       origin_path: "" # Optional if you to prepend back end calls with a path.
