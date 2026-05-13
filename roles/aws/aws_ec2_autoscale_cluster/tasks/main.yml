@@ -388,7 +388,7 @@
 
     - name: Define default ALB HTTPS listener restricted to CDN.
       ansible.builtin.set_fact:
-        _aws_ec2_listeners_https:
+        _aws_ec2_autoscale_cluster_listeners_https:
           Protocol: HTTPS
           Port: "{{ aws_ec2_autoscale_cluster.alb_https_port }}"
           SslPolicy: "{{ aws_ec2_autoscale_cluster.alb_ssl_policy }}"
