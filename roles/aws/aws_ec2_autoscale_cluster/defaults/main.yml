@@ -312,3 +312,6 @@ aws_ec2_autoscale_cluster:
   efs: true # Whether to create an EFS volume.
   efs_encrypt: false # Whether to encrypt the EFS volume
   efs_backup: "{{ _infra_name }}-{{ _env_type }}" # Whether to back up the EFS volume. Set to the plan you want to use, or an empty string if you don't want to back up.
+  restrict_elb_to_cdn: {} # Set a custom header to restrict access to the ALB to requests that include it.
+    # header_name: name  # You need to add the same header to pass to the Cloudfront (or another CDN) origin/backend.
+    # header_value: "value"
