@@ -97,12 +97,19 @@ aws_ec2_autoscale_cluster:
       adjustment: -1 # Reduce by one server at a time
       adjustment_step: -1 # Only used when adjustment_type is PercentChangeInCapacity.
       cooldown: 120
-    # - name: "{{ _env_type }}-target-tracking-policy"
+    # - name: "{{ _env_type }}-CPU"
     #   policy_type: "TargetTrackingScaling"
     #   target_tracking_config:
     #     predefined_metric_spec:
     #       predefined_metric_type: "ASGAverageCPUUtilization" # ASGAverageNetworkIn, ASGAverageNetworkOut, ALBRequestCountPerTarget.
     #     target_value: "70.0"
+    # - name: "{{ _env_type }}-ALB-requests"
+    #   policy_type: "TargetTrackingScaling"
+    #   target_tracking_config:
+    #     predefined_metric_spec:
+    #       predefined_metric_type: "ALBRequestCountPerTarget"
+    #       resource_label: "{{ _aws_ec2_autoscale_cluster_alb.load_balancer_arn.split('loadbalancer/')[1] }}/targetgroup/{{ _aws_ec2_autoscale_cluster_target_group.target_group_arn.split('targetgroup/')[1] }}"
+    #     target_value: "1000"
   asg_cloudwatch_alarm_scale_up_name: "{{ _env_type }}-cloudwatch-metric-alarm-cpu-scale-up"
   asg_cloudwatch_alarm_scale_down_name: "{{ _env_type }}-cloudwatch-metric-alarm-cpu-scale-down"
   asg_cloudwatch_alarms:
