@@ -46,6 +46,32 @@
     - php.fpm.overrides is defined
     - php.fpm.overrides | length > 0
 
+- name: Ensure php-fpm systemd override directory exists.
+  ansible.builtin.file:
+    path: "/etc/systemd/system/php{{ php.version | first }}-fpm.service.d"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  when: php.fpm.config_override
+
+- name: Configure php-fpm systemd override.
+  ansible.builtin.template:
+    src: php-fpm-override.conf.j2
+    dest: "/etc/systemd/system/php{{ php.version | first }}-fpm.service.d/override.conf"
+    owner: root
+    group: root
+    mode: "0644"
+  register: php_fpm_override_file
+  when: php.fpm.config_override
+
+- name: Reload systemd daemon.
+  ansible.builtin.systemd:
+    daemon_reload: true
+  when:
+    - php_fpm_override_file.changed
+    - is_local is not defined or not is_local
+
 - name: Restart FPM service.
   ansible.builtin.service:
     name: "php{{ version }}-fpm"
