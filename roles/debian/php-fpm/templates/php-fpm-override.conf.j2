@@ -1,0 +1,4 @@
+[Service]
+# We need PHP to write to the shared /tmp directory
+# PHP has been hardened https://codeberg.org/oerdnj/deb.sury.org/issues/102
+PrivateTmp=false
