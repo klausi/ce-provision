@@ -1,4 +1,5 @@
 # LiteLLM
+This role uses a Python virtual environment to install the LiteLLM AI management software.
 
 <!--TOC-->
 <!--ENDTOC-->

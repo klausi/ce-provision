@@ -62,6 +62,7 @@ php:
     cookie_lifetime: 0
     zend_assertions: -1
     session_cookie_secure: "Off"
+    config_override: false
     opcache:
       enable: 1
       enable_cli: 0
