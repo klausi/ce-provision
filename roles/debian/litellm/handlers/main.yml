@@ -1,0 +1,7 @@
+---
+- name: reload_systemd_and_restart_litellm
+  ansible.builtin.systemd:
+    daemon_reload: true
+    name: litellm
+    enabled: true
+    state: restarted

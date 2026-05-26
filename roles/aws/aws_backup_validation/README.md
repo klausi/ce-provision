@@ -18,6 +18,7 @@ aws_backup_validation:
     - aurora_create_instance
     - aurora_test_instance
     - validation_report
+    - assign_rt_instances
 
 ```
 

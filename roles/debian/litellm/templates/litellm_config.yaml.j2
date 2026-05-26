@@ -1,0 +1,21 @@
+---
+general_settings:
+  master_key: {{ litellm.master_key }}
+  database_url: postgresql://{{ litellm.db_user }}:{{ litellm.db_password }}@{{ litellm.db_host }}/{{ litellm.db_name }}
+
+# model_list:
+#   - model_name: MistralSmall24BInstruct
+#     litellm_params:
+#       model: openai/mistralai/Mistral-Small-24B-Instruct
+#       api_base: https://openai.inference.de-txl.ionos.com/v1
+#       api_key: os.environ/LITELLM_IONOS_API_KEY
+#       input_cost_per_token: 12e-08
+#       output_cost_per_token: 35e-08
+#
+#   - model_name: CodeLlama13BInstruct
+#     litellm_params:
+#       model: openai/meta-llama/CodeLlama-13b-Instruct-hf
+#       api_base: https://openai.inference.de-txl.ionos.com/v1
+#       api_key: os.environ/LITELLM_IONOS_API_KEY
+#       input_cost_per_token: 52e-08
+#       output_cost_per_token: 52e-08
