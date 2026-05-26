@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+
+GIT_DIR=$(git rev-parse --show-toplevel 2> /dev/null)
+
+# Run toc.sh to generate documentation
+"$GIT_DIR/contribute/toc.sh"
+
+# Check if there are changes to commit
+if git diff --quiet docs/ && git diff --quiet -- '*README.md'; then
+  exit 0
+fi
+
+# Add generated documentation and README files
+git add docs/
+git add --update '*README.md'
+
+# Create commit with automated message
+git commit -m "Automated documentation update." --no-verify
+
+echo "Documentation updated and committed."
