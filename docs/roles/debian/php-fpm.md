@@ -19,7 +19,9 @@ php:
     server_ip: "127.0.0.1"
     tcp_port: ""  # leave empty to automate port selection - port will be "90{{ version | replace('.','') }}" - e.g. 9081 for PHP 8.1
     pool_user: "{{ user_deploy.username }}"   # this should always be the deploy user, usually deploy
-    pool_group: "{{ user_deploy.username }}"  # if using unix socket this should be the web server user, often www-data
+    pool_group: "{{ user_deploy.username }}"  # this should be the deploy user. If using unix socket, in some cases this may be the web server user.
+    listen_owner: "{{ user_deploy.username }}"   # if using unix socket this should be the web server user, usually www-data (or deploy user, if listen_group is www-data).
+    listen_group: "{{ user_deploy.username }}"  # if using unix socket this should be the deploy user, usually deploy (or web server user, if listen_owner is deploy).
     pm: dynamic # can also be static, see https://tideways.com/profiler/blog/an-introduction-to-php-fpm-tuning
     default_socket_timeout: 60
     # It is important to scale up processes on bigger servers, so that more
