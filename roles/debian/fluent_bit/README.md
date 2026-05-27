@@ -64,6 +64,7 @@ fluent_bit:
 # The role tasks should fetch this automatically based on the Name tag. But that can be overriden here, or the fetching can be adjusted via grafana_loki_host_tag_search var.
   loki_host: "{{ grafana_server_private_ip | default('localhost', true) }}" # https://docs.fluentbit.io/manual/data-pipeline/outputs/loki
   configuration: ""
+  apt_origin: "n=${distro_codename},site=packages.fluentbit.io"
 
 ```
 
