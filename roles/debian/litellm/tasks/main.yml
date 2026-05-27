@@ -1,0 +1,31 @@
+---
+- name: Install LiteLLM packages.
+  ansible.builtin.import_role:
+    name: debian/python_pip_packages
+  vars:
+    python_pip_packages:
+      venv_path: "{{ litellm.venv_path | default(_venv_path) }}"
+      venv_command: "{{ litellm.venv_command | default(_venv_command) }}"
+      venv_install_username: "{{ litellm.venv_install_username | default(_venv_install_username) }}"
+      packages: "{{ litellm.packages }}"
+
+- name: Import LiteLLM database with Prisma.
+  ansible.builtin.command:
+    cmd: "{{ litellm.venv_path | default(_venv_path) }}/bin/prisma generate --schema {{ litellm.venv_path | default(_venv_path) }}/lib/python{{ litellm.python_version | default('3.12') }}/site-packages/litellm/proxy/schema.prisma"
+  when: litellm.import_db
+
+- name: Create LiteLLM configuration file.
+  ansible.builtin.template:
+    src: litellm_config.yaml.j2
+    dest: "{{ litellm.venv_path | default(_venv_path) }}/litellm_config.yaml"
+    owner: "{{ litellm.venv_install_username | default(_venv_install_username) }}"
+    mode: '0600'
+
+- name: Install LiteLLM systemd service.
+  ansible.builtin.template:
+    src: litellm.service.j2
+    dest: /etc/systemd/system/litellm.service
+    owner: root
+    group: root
+    mode: '0600'
+  notify: reload_systemd_and_restart_litellm

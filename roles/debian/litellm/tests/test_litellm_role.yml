@@ -1,0 +1,56 @@
+---
+- name: Test LiteLLM role
+  hosts: localhost
+  become: true
+  vars:
+    _venv_path: /tmp/test_litellm_venv
+    _venv_command: python3 -m venv
+    _venv_install_username: root
+    litellm:
+      import_db: false
+      master_key: "sk-test_master_key_12345"
+      db_user: "testuser"
+      db_password: "testpassword"
+      db_host: "localhost:5432"
+      db_name: "testdb"
+      store_model_in_db: "True"
+      packages:
+        - name: litellm
+        - name: litellm[proxy]
+        - name: prisma
+        - name: nodejs-bin
+
+  roles:
+    - role: debian/litellm
+
+  tasks:
+    - name: Verify LiteLLM configuration file exists
+      ansible.builtin.stat:
+        path: "{{ _venv_path }}/litellm_config.yaml"
+      register: config_file
+
+    - name: Assert configuration file was created
+      ansible.builtin.assert:
+        that:
+          - config_file.stat.exists
+          - config_file.stat.size > 0
+
+    - name: Verify configuration file content
+      ansible.builtin.slurp:
+        src: "{{ _venv_path }}/litellm_config.yaml"
+      register: config_content
+
+    - name: Assert master key is in config
+      ansible.builtin.assert:
+        that:
+          - "'sk-test_master_key_12345' in (config_content.content | b64decode)"
+
+    - name: Assert database URL is in config
+      ansible.builtin.assert:
+        that:
+          - "'postgresql://testuser:testpassword@localhost:5432/testdb' in (config_content.content | b64decode)"
+
+    - name: Clean up test venv
+      ansible.builtin.file:
+        path: "{{ _venv_path }}"
+        state: absent
