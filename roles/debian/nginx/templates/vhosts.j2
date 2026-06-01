@@ -1,5 +1,11 @@
 ### {{ ansible_managed }}
 
+{% if domain.custom_directives_top is defined %}
+{% for directive in domain.custom_directives_top %}
+    {{ directive }}
+{% endfor %}
+{% endif %}
+
 {% for upstream in domain.upstreams %}
 upstream {{ upstream.name }} {
 {% for backend in upstream.backends %}
