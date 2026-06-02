@@ -1,7 +1,7 @@
 ---
 aws_acl:
   - name: "{{ _infra_name }}_main_acl"
-    json: waf.json
+    json: waf.json # name of the file located in the files folder located in the root of the repo
     description: "Master ACL for CF done through files/waf.json"
     scope: CLOUDFRONT # Can be REGIONAL for ALBs
     region: "us-east-1"
