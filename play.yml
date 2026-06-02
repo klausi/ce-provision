@@ -1,0 +1,18 @@
+---  
+- hosts: localhost  
+  
+  vars:  
+    ansible_python_interpreter: /home/controller/ansible/bin/python3  
+  
+  tasks:  
+    - name: Get ip information and register it in a variable  
+      community.general.scaleway_private_nic_info:  
+        region: par2
+        api_token: "ac16a0f2-dfe0-46d5-bb8c-1c12cdd057eb"
+        instance_id: "0887a86e-cf13-44ec-94b4-70371696ee9b"
+      register: nics  
+  
+    - name: Display ips variable.
+      ansible.builtin.debug:
+        var: nics
+
