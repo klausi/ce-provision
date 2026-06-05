@@ -110,6 +110,10 @@
   ansible.builtin.command: /opt/gitlab/bin/gitlab-ctl stop
   when: gitlab.force_stop
 
+- name: Enable PostGreSQL before reconfiguring gitlab.
+  ansible.builtin.command: /opt/gitlab/bin/gitlab-ctl start postgresql
+  when: gitlab.force_stop
+
 - name: Reconfigure Gitlab.
   ansible.builtin.command: /opt/gitlab/bin/gitlab-ctl reconfigure
   when: not is_local
