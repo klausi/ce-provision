@@ -7,9 +7,15 @@
   become: true
   become_user: "{{ ce_provision.username }}"
 
-- name: Include the vars from requirements.yml file.
+- name: Include the vars from requirements.yml or main.yml file
   ansible.builtin.set_fact:
-    _requirements: "{{ lookup('template', '/tmp/funct/requirements.yml') | from_yaml }}"
+    _requirements: "{{ lookup('template', item) | from_yaml }}"
+  with_first_found:
+    - files:
+        - requirements.yml
+        - main.yml
+      paths:
+        - /tmp/funct/
 
 - name: Find all .j2 template files.
   ansible.builtin.find:
