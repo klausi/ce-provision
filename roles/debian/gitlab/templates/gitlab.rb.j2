@@ -64,8 +64,13 @@ gitlab_rails['content_security_policy'] = {
 
 ### Email Settings
 # gitlab_rails['gitlab_email_enabled'] = true
+{% if gitlab.gitlab_email_from | default('') %}
+gitlab_rails['gitlab_email_from'] = '{{ gitlab.gitlab_email_from }}'
+gitlab_rails['gitlab_email_display_name'] = 'gitlab.{{ ansible_hostname }}'
+{% else %}
 # gitlab_rails['gitlab_email_from'] = 'example@example.com'
 # gitlab_rails['gitlab_email_display_name'] = 'Example'
+{% endif %}
 # gitlab_rails['gitlab_email_reply_to'] = 'noreply@example.com'
 # gitlab_rails['gitlab_email_subject_suffix'] = ''
 
