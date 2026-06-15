@@ -50,6 +50,7 @@
   ],
   "provisioners": [{
       "type": "ansible",
+      "use_proxy": {{ aws_ami.use_proxy | default(false) | lower }},
       "playbook_file": "{{ aws_ami.playbook_file }}",
       "inventory_directory": "{{ _ce_provision_base_dir }}/hosts",
       "ssh_authorized_key_file": "/home/{{ user_provision.username }}/.ssh/{{ aws_ami.public_key_name }}",
@@ -64,6 +65,7 @@
       ],
       "extra_arguments":
       [
+        "-e", "ansible_ssh_common_args='-o ControlMaster=auto -o ControlPersist=60m -o ControlPath=/tmp/ansible-ssh-%r@%h:%p'",
         {# "--scp-extra-args", "'-O'", #}
         {% if ansible_verbosity >= 1 %}
         "-vvvv",
@@ -73,7 +75,7 @@
         "{{ _aws_ami_extra_vars }}",
         {% endif %}
         "--extra-vars",
-        "{ _ce_provision_base_dir: {{ _ce_provision_base_dir }}, _ce_provision_build_dir: {{ _ce_provision_build_dir }}, _ce_provision_build_tmp_dir: {{ _ce_provision_build_tmp_dir }}, _ce_provision_data_dir: {{ _ce_provision_data_dir }}, _ce_provision_build_id: {{ _ce_provision_build_id }}, _ce_provision_force_play: true }"
+        "{ _ce_provision_base_dir: {{ _ce_provision_base_dir }}, _ce_provision_build_dir: {{ _ce_provision_build_dir }}, _ce_provision_build_tmp_dir: {{ _ce_provision_build_tmp_dir }}, _ce_provision_data_dir: {{ _ce_provision_data_dir }}, _ce_provision_build_id: {{ _ce_provision_build_id }}, _ce_provision_force_play: true, packer_build: true }"
       ]
   }]
 }
