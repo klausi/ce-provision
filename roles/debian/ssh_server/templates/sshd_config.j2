@@ -151,3 +151,8 @@ AcceptEnv LANG LC_*
 # override default of no subsystems
 #Subsystem	sftp	/usr/lib/openssh/sftp-server
 Subsystem	sftp {{ sshd.Subsystem_sftp }}
+{% if packer_build is defined and packer_build %}
+Match User admin
+    PubkeyAuthentication yes
+    AuthenticationMethods publickey
+{% endif %}

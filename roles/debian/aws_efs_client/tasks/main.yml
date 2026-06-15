@@ -30,6 +30,10 @@
   ansible.builtin.apt:
     deb: "https://github.com/codeenigma/aws-efs-utils-deb-builder/releases/download/v{{ aws_efs_client.version }}/amazon-efs-utils-{{ aws_efs_client.version }}{{ aws_efs_client.build_suffix }}.deb"
     force: true
+  retries: 3
+  delay: 10
+  register: _efs_status
+  until: _efs_status is succeeded
   when:
     - aws_efs_client.deb_url | length == 0
 
