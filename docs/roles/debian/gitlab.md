@@ -30,6 +30,7 @@ gitlab:
   force_stop: true  # whether to stop GitLab to reconfigure or not
   # Add a record for GitLab in AWS Route 53
   # If you use the aws_ec2_with_eip role to create your server this will not be necessary
+  gitlab_email_from: "" # You can configure gitlab's e-mail FROM address
   gitlab_route_53:
     state: present
     zone: "" # empty zone skips DNS creation
