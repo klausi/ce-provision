@@ -154,10 +154,15 @@ aws_ec2_autoscale_cluster:
   health_check_path: "/"
   health_check_port: "traffic-port" # Default is traffic-port, which matches the target port. Can be overridden with a port number.
   health_check_success_codes: "200" # Can be single code, like "200", or a comma-separated value with ranges: "200,250-260".
+  # IMPORTANT -
+  # (health_check_interval * health_check_unhealthy_count) must be less than
+  # (period * evaluation_periods) for the scale up CloudWatch alarm.
+  # If this is not the case, instances will be declared unhealthy and destroyed before scaling can occur.
+  # Default: 120 seconds healthcheck, 90 seconds scale up.
   health_check_interval: 30
   health_check_timeout: 5
-  health_check_healthy_count: 5
-  health_check_unhealthy_count: 2
+  health_check_healthy_count: 4
+  health_check_unhealthy_count: 4
   ## Target Group Stickiness. Disabled by default unless set otherwise. Uncomment if needed:
   # target_group_stickiness_enabled: true
   # target_group_stickiness_type: "lb_cookie" # Valid values are lb_cookie, app_cookie or source_ip.
