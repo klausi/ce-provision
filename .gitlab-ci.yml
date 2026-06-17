@@ -54,6 +54,7 @@ build-docs:
       changes:
         - README.md
         - roles/**/README.md
+        - roles/**/defaults/main.yml
         - install/README.md
         - contribute/README.md
         - scripts/README.md
