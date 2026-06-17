@@ -37,7 +37,7 @@ build-docs:
     - |
       /usr/bin/apt-get update
       /usr/bin/apt-get install -y git
-      /usr/bin/git config --global user.email "ci@code-enigma.com"
+      /usr/bin/git config --global user.email "sysadm@codeenigma.com"
       /usr/bin/git config --global user.name "GitLab CI"
       /usr/bin/git config --global --add safe.directory "$CI_PROJECT_DIR"
       /bin/sh "$CI_PROJECT_DIR/contribute/toc.sh"
