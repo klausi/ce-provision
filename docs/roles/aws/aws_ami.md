@@ -52,6 +52,7 @@ aws_ami:
   #   - "example"
   # List of additional arguments to pass as ansible --extra-vars.
   # Values must me escaped already, they will be passed as-is.
+  use_proxy: false # Without proxy, it doesn't put much strain on CPU usage and it runs faster
   extra_vars:
     - "_aws_resource_name: {{ _aws_resource_name }}"
     - "_aws_region: {{ _aws_region }}"
