@@ -116,6 +116,19 @@ aws_ec2_autoscale_cluster:
       adjustment: -1 # Reduce by one server at a time
       adjustment_step: -1 # Only used when adjustment_type is PercentChangeInCapacity.
       cooldown: 120
+    # - name: "{{ _env_type }}-CPU"
+    #   policy_type: "TargetTrackingScaling"
+    #   target_tracking_config:
+    #     predefined_metric_spec:
+    #       predefined_metric_type: "ASGAverageCPUUtilization" # ASGAverageNetworkIn, ASGAverageNetworkOut, ALBRequestCountPerTarget.
+    #     target_value: "70.0"
+    # - name: "{{ _env_type }}-ALB-requests"
+    #   policy_type: "TargetTrackingScaling"
+    #   target_tracking_config:
+    #     predefined_metric_spec:
+    #       predefined_metric_type: "ALBRequestCountPerTarget"
+    #       resource_label: "{{ _aws_ec2_autoscale_cluster_alb.load_balancer_arn.split('loadbalancer/')[1] }}/targetgroup/{{ _aws_ec2_autoscale_cluster_target_group.target_group_arn.split('targetgroup/')[1] }}"
+    #     target_value: "1000"
   asg_cloudwatch_alarm_scale_up_name: "{{ _env_type }}-cloudwatch-metric-alarm-cpu-scale-up"
   asg_cloudwatch_alarm_scale_down_name: "{{ _env_type }}-cloudwatch-metric-alarm-cpu-scale-down"
   asg_cloudwatch_alarms:
@@ -297,6 +310,7 @@ aws_ec2_autoscale_cluster:
     create_cert: false
     create_distribution: false
     cf_certificate_ARN: "" # Certificate must be in us-east-1 for CloudFront. Define a certificate to build a distribution.
+  # skip_dns_override: true # Use this option to skip pointing DNS records to the ALB, if Cloudfront is not part of the ASG play and is built separately.
   # Add rules to http or https listener
   listeners_http:
     rules: []
@@ -324,6 +338,9 @@ aws_ec2_autoscale_cluster:
   efs: true # Whether to create an EFS volume.
   efs_encrypt: false # Whether to encrypt the EFS volume
   efs_backup: "{{ _infra_name }}-{{ _env_type }}" # Whether to back up the EFS volume. Set to the plan you want to use, or an empty string if you don't want to back up.
+  restrict_elb_to_cdn: {} # Set a custom header to restrict access to the ALB to requests that include it.
+    # header_name: name  # You need to add the same header to pass to the Cloudfront (or another CDN) origin/backend.
+    # header_value: "value"
 
 ```
 

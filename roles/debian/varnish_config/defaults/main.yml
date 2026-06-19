@@ -1,7 +1,7 @@
 ---
 # Defaults file for varnish_config, other variables exist from importing geerlingguy.varnish and can be overriden
 
-limit_memlock: 82000
+limit_memlock: 85983232
 limit_core: infinity
 tasks_max: infinity
 varnish_storage: "malloc,{{ ansible_facts.memtotal_mb // 10 }}M"

@@ -1,0 +1,17 @@
+[Unit]
+Description=LiteLLM Service
+After=network.target
+
+[Service]
+User={{ litellm.venv_install_username | default(_venv_install_username) }}
+Group={{ litellm.venv_install_username | default(_venv_install_username) }}
+WorkingDirectory={{ litellm.venv_path | default(_venv_path) }}
+Environment="LITELLM_MASTER_KEY={{ litellm.master_key }}"
+Environment="LITELLM_DATABASE_URL=postgresql://{{ litellm.db_user }}:{{ litellm.db_password }}@{{ litellm.db_host }}/{{ litellm.db_name }}"
+Environment="STORE_MODEL_IN_DB={{ litellm.store_model_in_db }}"
+ExecStart={{ litellm.venv_path | default(_venv_path) }}/bin/litellm --config {{ litellm.venv_path | default(_venv_path) }}/litellm_config.yaml
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -133,6 +133,18 @@
     owner: "{{ ce_deploy.username }}"
     recurse: true
 
+# Install AWS CLI
+- name: Install AWS CLI.
+  ansible.builtin.include_role:
+    name: debian/aws_cli
+  when: ce_deploy.aws_support
+
+  # Install Scaleway CLI
+- name: Install Scaleway CLI.
+  ansible.builtin.include_role:
+    name: debian/scaleway_cli
+  when: ce_deploy.scaleway_support
+
 # Optionally set Python venv variables.
 - name: Override Python venv path if provided.
   ansible.builtin.set_fact:

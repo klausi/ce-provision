@@ -97,6 +97,19 @@ aws_ec2_autoscale_cluster:
       adjustment: -1 # Reduce by one server at a time
       adjustment_step: -1 # Only used when adjustment_type is PercentChangeInCapacity.
       cooldown: 120
+    # - name: "{{ _env_type }}-CPU"
+    #   policy_type: "TargetTrackingScaling"
+    #   target_tracking_config:
+    #     predefined_metric_spec:
+    #       predefined_metric_type: "ASGAverageCPUUtilization" # ASGAverageNetworkIn, ASGAverageNetworkOut, ALBRequestCountPerTarget.
+    #     target_value: "70.0"
+    # - name: "{{ _env_type }}-ALB-requests"
+    #   policy_type: "TargetTrackingScaling"
+    #   target_tracking_config:
+    #     predefined_metric_spec:
+    #       predefined_metric_type: "ALBRequestCountPerTarget"
+    #       resource_label: "{{ _aws_ec2_autoscale_cluster_alb.load_balancer_arn.split('loadbalancer/')[1] }}/targetgroup/{{ _aws_ec2_autoscale_cluster_target_group.target_group_arn.split('targetgroup/')[1] }}"
+    #     target_value: "1000"
   asg_cloudwatch_alarm_scale_up_name: "{{ _env_type }}-cloudwatch-metric-alarm-cpu-scale-up"
   asg_cloudwatch_alarm_scale_down_name: "{{ _env_type }}-cloudwatch-metric-alarm-cpu-scale-down"
   asg_cloudwatch_alarms:
@@ -141,10 +154,15 @@ aws_ec2_autoscale_cluster:
   health_check_path: "/"
   health_check_port: "traffic-port" # Default is traffic-port, which matches the target port. Can be overridden with a port number.
   health_check_success_codes: "200" # Can be single code, like "200", or a comma-separated value with ranges: "200,250-260".
+  # IMPORTANT -
+  # (health_check_interval * health_check_unhealthy_count) must be less than
+  # (period * evaluation_periods) for the scale up CloudWatch alarm.
+  # If this is not the case, instances will be declared unhealthy and destroyed before scaling can occur.
+  # Default: 120 seconds healthcheck, 90 seconds scale up.
   health_check_interval: 30
   health_check_timeout: 5
-  health_check_healthy_count: 5
-  health_check_unhealthy_count: 2
+  health_check_healthy_count: 4
+  health_check_unhealthy_count: 4
   ## Target Group Stickiness. Disabled by default unless set otherwise. Uncomment if needed:
   # target_group_stickiness_enabled: true
   # target_group_stickiness_type: "lb_cookie" # Valid values are lb_cookie, app_cookie or source_ip.
@@ -278,6 +296,7 @@ aws_ec2_autoscale_cluster:
     create_cert: false
     create_distribution: false
     cf_certificate_ARN: "" # Certificate must be in us-east-1 for CloudFront. Define a certificate to build a distribution.
+  # skip_dns_override: true # Use this option to skip pointing DNS records to the ALB, if Cloudfront is not part of the ASG play and is built separately.
   # Add rules to http or https listener
   listeners_http:
     rules: []
@@ -305,3 +324,6 @@ aws_ec2_autoscale_cluster:
   efs: true # Whether to create an EFS volume.
   efs_encrypt: false # Whether to encrypt the EFS volume
   efs_backup: "{{ _infra_name }}-{{ _env_type }}" # Whether to back up the EFS volume. Set to the plan you want to use, or an empty string if you don't want to back up.
+  restrict_elb_to_cdn: {} # Set a custom header to restrict access to the ALB to requests that include it.
+    # header_name: name  # You need to add the same header to pass to the Cloudfront (or another CDN) origin/backend.
+    # header_value: "value"

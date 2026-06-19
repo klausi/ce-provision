@@ -1,11 +1,11 @@
 ---
-- name: Load elastic-stack variables.
-  ansible.builtin.include_vars:
-    file: "/home/{{ user_provision.username }}/ce-provision/roles/contrib/{{ wazuh.path }}/roles/elastic-stack/ansible-kibana/defaults/main.yml"
+#- name: Load elastic-stack variables.
+#  ansible.builtin.include_vars:
+#    file: "/home/{{ user_provision.username }}/ce-provision/roles/contrib/{{ wazuh.path }}/roles/elastic-stack/ansible-kibana/defaults/main.yml"
 
-- name: Load opendistro variables.
-  ansible.builtin.include_vars:
-    file: "/home/{{ user_provision.username }}/ce-provision/roles/contrib/{{ wazuh.path }}/roles/opendistro/opendistro-kibana/defaults/main.yml"
+#- name: Load opendistro variables.
+#  ansible.builtin.include_vars:
+#    file: "/home/{{ user_provision.username }}/ce-provision/roles/contrib/{{ wazuh.path }}/roles/opendistro/opendistro-kibana/defaults/main.yml"
 
 - name: Generate certificates.
   ansible.builtin.import_role:
@@ -52,6 +52,7 @@
   ansible.builtin.import_role:
     name: "contrib/{{ wazuh.path }}/roles/wazuh/ansible-wazuh-manager"
   vars:
+    authd_pass: "{{ wazuh.manager.wazuh_manager_config.authd.authd_pass }}"
     wazuh_manager_mailto: "{{ wazuh.manager.wazuh_manager_mailto }}"
     wazuh_manager_email_smtp_server: "{{ wazuh.manager.wazuh_manager_email_smtp_server }}"
     wazuh_manager_email_from: "{{ wazuh.manager.wazuh_manager_email_from }}"
@@ -64,6 +65,10 @@
     wazuh_manager_config:
       active_responses: "{{ wazuh.manager.wazuh_manager_config.active_responses }}"
       authd: "{{ wazuh.manager.wazuh_manager_config.authd }}"
+      indexer:
+        enabled: "yes"
+        hosts: "{{ wazuh.manager.wazuh_manager_config.indexer.hosts }}"
+      vulnerability_detection: "{{ wazuh.manager.wazuh_manager_config.vulnerability_detection }}"
     wazuh_manager_email_level: "{{ wazuh.manager.wazuh_manager_email_level }}"
     wazuh_manager_extra_emails: "{{ wazuh.manager.wazuh_manager_extra_emails }}"
     wazuh_manager_reports: "{{ wazuh.manager.wazuh_manager_reports }}"
@@ -107,7 +112,9 @@
     name: "contrib/{{ wazuh.path }}/roles/wazuh/ansible-wazuh-agent"
   vars:
     wazuh_managers: "{{ wazuh.agent.managers }}"
+    authd_pass: "{{ _wazuh_authd }}"
     wazuh_agent_enrollment:
+      authorization_pass_path: "{{ wazuh.agent.wazuh_agent_enrollment.authorization_pass_path }}"
       enabled: "{{ wazuh.agent.wazuh_agent_enrollment.enabled }}"
       agent_name: "{{ wazuh.agent.wazuh_agent_enrollment.agent_name }}"
       groups: "{{ wazuh.agent.wazuh_agent_enrollment.groups }}"
@@ -154,15 +161,6 @@
   tags:
     - rules
   when: wazuh_manager_exists
-
-- name: Write the password to /var/ossec/etc/authd.pass
-  ansible.builtin.copy:
-    dest: /var/ossec/etc/authd.pass
-    content: "{{ _wazuh_authd }}"
-    mode: '0640'
-    owner: root
-    group: wazuh
-  when: wazuh_manager_exists or 'wazuh-agent.service' in wazuh_service.stdout
 
 - name: Restart wazuh-manager to apply changes.
   ansible.builtin.systemd:

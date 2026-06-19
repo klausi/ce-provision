@@ -35,6 +35,17 @@ $metadata['urn:amazon:{{ _aws_account_info.account }}'] = array (
   ),
   'saml20.sign.assertion' => true,
   'authproc' => array(
+    5 => [
+      'class' => 'ldap:AttributeAddUsersGroups',
+      'authsource' => 'codeenigma',
+      'ldap.product' => 'OpenLDAP',
+      'attribute.return' => 'cn',
+      'attribute.username' => 'uid',
+      'attribute.memberOf' => 'memberUid',
+      'search.base' => [
+        'ou=Groups,dc=codeenigma,dc=com',
+      ],
+    ],
     # AWS settings
     10 => array(
       'class' => 'core:AttributeAdd',
@@ -58,7 +69,7 @@ $metadata['urn:amazon:{{ _aws_account_info.account }}'] = array (
 {% if aws_iam_saml.linotp_server is defined and aws_iam_saml.linotp_server|length > 0 %}
     # LinOTP settings
     55 => array(
-      'class' => 'linotp2:OTP',
+      'class' => 'linotp:Yubico',
       'linotpserver' => '{{ aws_iam_saml.linotp_server }}',
       'linotpuidattribute' => 'https://aws.amazon.com/SAML/Attributes/RoleSessionName',
       'sslverifyhost' => True,

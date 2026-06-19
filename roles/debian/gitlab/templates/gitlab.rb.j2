@@ -52,12 +52,25 @@ gitlab_rails['gitlab_ssh_host'] = '{{ gitlab.ssh_url }}'
 {% else %}
 # gitlab_rails['gitlab_ssh_host'] = 'ssh.host_example.com'
 {% endif %}
-# gitlab_rails['time_zone'] = 'UTC'
+gitlab_rails['time_zone'] = '{{ gitlab.time_zone }}'
+
+### Security Settings
+{% if gitlab.set_csp %}
+gitlab_rails['content_security_policy'] = {
+    enabled: true,
+    report_only: false
+}
+{% endif %}
 
 ### Email Settings
 # gitlab_rails['gitlab_email_enabled'] = true
+{% if gitlab.gitlab_email_from | default('') %}
+gitlab_rails['gitlab_email_from'] = '{{ gitlab.gitlab_email_from }}'
+gitlab_rails['gitlab_email_display_name'] = 'gitlab.{{ ansible_hostname }}'
+{% else %}
 # gitlab_rails['gitlab_email_from'] = 'example@example.com'
 # gitlab_rails['gitlab_email_display_name'] = 'Example'
+{% endif %}
 # gitlab_rails['gitlab_email_reply_to'] = 'noreply@example.com'
 # gitlab_rails['gitlab_email_subject_suffix'] = ''
 

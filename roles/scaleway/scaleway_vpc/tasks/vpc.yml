@@ -1,0 +1,53 @@
+---
+- name: Load in current VPC information.
+  ansible.builtin.include_role:
+    name: scaleway/scaleway_network_info
+  when: _scaleway_vpc_id is not defined
+  vars:
+    scaleway_network_info:
+      client_bin: "{{ scaleway_projects.client_bin }}"
+      project_name: "{{ vpc.project_name }}"
+      vpc_name: "{{ vpc.name }}"
+
+# Scaleway allows duplicate VPC names, but we don't want this, so skip if name already exists.
+- name: Create a VPC.
+  when:
+    - vpc.state == 'present'
+    - not _scaleway_vpc_names | select('search', vpc.name) | length > 0
+  block:
+    - name: Set empty variables.
+      ansible.builtin.set_fact:
+        _scaleway_vpc_cli_parameter_string: ""
+
+    - name: Enable routing between networks.
+      ansible.builtin.set_fact:
+        _scaleway_vpc_cli_parameter_string: "enable-routing=true"
+      when: vpc.enable_routing
+
+    - name: Build tags.
+      ansible.builtin.set_fact:
+        _scaleway_vpc_cli_parameter_string: "{{ _scaleway_vpc_cli_parameter_string + ' tags.' + tag_id | string + '=' + tag }}"
+      with_items: "{{ vpc.scaleway_tags }}"
+      loop_control:
+        index_var: tag_id
+        loop_var: tag
+      when:
+        - vpc.scaleway_tags is defined
+        - vpc.scaleway_tags | length > 0
+
+    - name: Create VPC.
+      ansible.builtin.command:
+        cmd: "{{ scaleway_vpc.client_bin }} vpc vpc create name={{ vpc.name }} region={{ scaleway_vpc.region }} project-id={{ _scaleway_project_id }} {{ _scaleway_vpc_cli_parameter_string }} --output json"
+      register: _scaleway_vpc_vpc
+
+    - name: Build list of created VPCs.
+      ansible.builtin.set_fact:
+        _scaleway_vpc_vpcs: "{{ _scaleway_vpc_vpcs + [_scaleway_vpc_vpc.stdout | ansible.builtin.from_yaml] }}"
+
+- name: Delete VPC.
+  ansible.builtin.command:
+    cmd: "{{ scaleway_vpc.client_bin }} vpc vpc region={{ scaleway_vpc.region }} delete {{ vpc.vpc_id }}"
+  when:
+    - vpc.state == 'absent'
+    - vpc.vpc_id is defined
+    - vpc.vpc_id | length > 0

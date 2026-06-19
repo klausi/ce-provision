@@ -18,7 +18,7 @@ python_common:
     #- python-urllib3
   # Commonly required Python system packages
   install_packages:
-    - python3-distutils
+    - python3-setuptools
     - python3-debian
     - python3-venv
     - cloud-init # package can get removed with python3-yaml but we need it for auto-scale

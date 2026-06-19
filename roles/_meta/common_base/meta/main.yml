@@ -21,7 +21,7 @@ dependencies:
       - tcpdump
       - mtr-tiny
       - htop
-      - ntp
+      - ntpsec
       - screen
       - iptraf-ng
       - gawk
