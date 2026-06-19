@@ -30,7 +30,6 @@
     _aws_vpc_route_new_routes: "{{ _aws_vpc_route_new_routes + [item.value] }}"
   with_items: "{{ _aws_vpc_route_routes | dict2items() }}"
 
-
 - name: Create new vpc endpoints with the default policy.
   amazon.aws.ec2_vpc_endpoint:
     state: present
