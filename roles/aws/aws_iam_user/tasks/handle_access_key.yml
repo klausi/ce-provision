@@ -42,4 +42,4 @@
     cd
     rm -rf /tmp/auto-sops
   vars:
-    is_local: false
+    is_local: true

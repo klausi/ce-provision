@@ -1,0 +1,17 @@
+aws_iam_user:
+  aws_profile: "{{ _aws_profile }}"
+  general_tags:
+    version: 1.0
+  state: present
+  rotate_keys: false
+  list:
+    - name: "example"
+      create: false
+      # Pass either names or ARNs for the role.
+      managed_policies: []
+      inline_policies:
+        name: "example_inline_polcy" # Name of inline policy
+        resource: "*"
+        action: []
+      purge_policies: true # set to false if you want to add policies to an existing role
+  #_result: {} # might not needed

@@ -1,0 +1,58 @@
+- name: Create an inline IAM Managed Policy if defined.
+  amazon.aws.iam_managed_policy:
+    profile: "{{ aws_iam_user.aws_profile }}"
+    policy_name: "inline_{{ user.inline_policies.name }}_policy"
+    policy:
+      Version: "2012-10-17"
+      Statement:
+        - Effect: "Allow"
+          Action: "{{ user.inline_policies.action }}"
+          Resource: "{{ user.inline_policies.resource }}"
+    state: present
+    tags: "{{ aws_iam_user.general_tags | combine(user.tags) | default({}) }}"
+  register: _inline_iam_policy
+  when: user.inline_policies.action is defined and user.inline_policies.action | length > 0
+
+- name: Join managed and inline policy.
+  ansible.builtin.set_fact:
+    _combined_policies: "{{ user.managed_policies + [_inline_iam_policy.policy.arn] }}"
+  when: user.inline_policies.action is defined and user.inline_policies.action | length > 0
+
+- name: Create combined var if inline policy is not defined or empty.
+  ansible.builtin.set_fact:
+    _combined_policies: "{{ user.managed_policies }}"
+  when: user.inline_policies.action is not defined or user.inline_policies.action | length == 0
+
+- name: Check if user exist.
+  amazon.aws.iam_user_info:
+    name: "{{ user.name }}"
+  register: _user_exist
+  failed_when: false
+
+- name: Create an IAM user {{ user.name }}.
+  amazon.aws.iam_user:
+    profile: "{{ aws_iam_user.aws_profile }}"
+    name: "{{ user.name }}"
+    managed_policies: "{{ _combined_policies }}"
+    purge_policies: "{{ user.purge_policies | default(true) }}"
+    tags: "{{ aws_iam_user.general_tags | combine(user.tags) | default({}) }}"
+    state: present
+  register: _user_result
+
+- name: Wait until IAM is ready.
+  ansible.builtin.command: "aws iam get-user --user-name {{ user.name }} --region {{ _aws_region  }} --profile {{ _infra_name }}"
+  register: _iam_result
+  changed_when: false
+  retries: 10
+  delay: 2
+  until: _iam_result.stdout | length > 0
+
+- name: Handle access keys for user.
+  ansible.builtin.include_tasks: handle_access_key.yml
+  when:
+    - _user_exist.iam_users | length == 0 or
+      aws_iam_user.rotate_keys
+
+- name: Register user results.
+  ansible.builtin.set_fact:
+    user: "{{ user | combine({'_result': {user.name: _user_result}}, recursive=True) }}"
