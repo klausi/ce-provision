@@ -1,0 +1,23 @@
+{
+    "Arn": "arn:aws:ecs:{{ _aws_region }}:{{ _acc_id }}:cluster/{{ _requirements.ecs.cluster_name }}",
+    "EcsParameters": {
+        "CapacityProviderStrategy": [],
+        "EnableECSManagedTags": true,
+        "EnableExecuteCommand": false,
+        "NetworkConfiguration": {
+            "awsvpcConfiguration": {
+                "AssignPublicIp": "DISABLED",
+                "SecurityGroups": {{ _requirements.ecs.sg_list }},
+                "Subnets": {{ _requirements.ecs.subnets | default(_subnets) }}
+            }
+        },
+        "TaskCount": {{ _requirements.ecs.task_count }},
+        "TaskDefinitionArn": "{{ _task_definition.task_definition_arn }}"
+    },
+    "RetryPolicy": {
+        "MaximumEventAgeInSeconds": 86400,
+        "MaximumRetryAttempts": 0
+    },
+    "Input": "{\n    \"containerOverrides\": [\n {\n \"name\": \"{{ _requirements.ecs.cluster_name }}\",\n \"command\": [\n {% for comm in _command_list %} \"{{ comm }}\"{% if not loop.last %},{% endif %}\n{% endfor %}]\n }\n ]\n}",
+    "RoleArn": "arn:aws:iam::{{ _acc_id }}:role/{{ _env_type }}_{{ _schedule.name }}_schedule"
+}
