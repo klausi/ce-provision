@@ -1,4 +1,3 @@
-# handle access keys if first time, if next, if rotate true, etc
 - name: Recreate access keys if user already exist.
   when: _user_exist.iam_users | length > 0
   block:
