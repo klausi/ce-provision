@@ -5,6 +5,10 @@
       ansible.builtin.get_url:
         url: "{{ fluent_bit.repo_key_url }}"
         dest: "{{ fluent_bit.key_location }}"
+      retries: 5
+      delay: 5
+      register: _download_result
+      until: _download_result is succeeded
 
     - name: Set apt source.
       ansible.builtin.apt_repository:
