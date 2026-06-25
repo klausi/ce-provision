@@ -16,7 +16,7 @@ aws_cloudfront_distribution:
     cloudfront_default_certificate: false
     acm_certificate_arn: "" # The certificate must be in us-east-1 for CloudFront.
     ssl_support_method: "sni-only" # Do not include if cloudfront_default_certificate is true.
-    minimum_protocol_version: "TLSv1.2_2019" # Allowed values here: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-cloudfront-distribution-viewercertificate.html#cfn-cloudfront-distribution-viewercertificate-minimumprotocolversion
+    minimum_protocol_version: "TLSv1.2_2021" # Allowed values here: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-cloudfront-distribution-viewercertificate.html#cfn-cloudfront-distribution-viewercertificate-minimumprotocolversion
   origins:
     - custom_origin_config:
         http_port: 80
@@ -34,6 +34,23 @@ aws_cloudfront_distribution:
       id: "backend-example-com" # Identifying string.
       origin_path: "" # Optional if you to prepend back end calls with a path.
   #s3_origin_access_identity_enabled: false
+  cache_policies:
+    - Name: drupal-default
+      Comment: ""
+      DefaultTTL: 3600
+      MaxTTL: 300000
+      MinTTL: 0
+      ParametersInCacheKeyAndForwardedToOrigin:
+        EnableAcceptEncodingGzip: true
+        EnableAcceptEncodingBrotli: true
+        HeadersConfig:
+          HeaderBehavior: whitelist
+          Headers: { Quantity: 3, Items: ["Accept", "Authorization", "Host"] }
+        CookiesConfig:
+          CookieBehavior: whitelist
+          Cookies: { Quantity: 2, Items: ["SESS*", "SSESS*"] }
+        QueryStringsConfig: { QueryStringBehavior: all }
+  origin_request_policies: []
   default_cache_behavior:
     target_origin_id: "backend-example-com" # Must match the desired origin: id.
     viewer_protocol_policy: redirect-to-https
@@ -50,22 +67,10 @@ aws_cloudfront_distribution:
         - GET
         - HEAD
         - OPTIONS
-    min_ttl: 0
-    max_ttl: 300000
-    default_ttl: 3600
-    forwarded_values:
-      query_string: true
-      cookies:
-        forward: whitelist
-        whitelisted_names:
-          - "SESS*"
-          - "SSESS*"
-      headers:
-        - 'Accept'
-        - 'Authorization'
-        - 'Host'
     smooth_streaming: false
     compress: true
+    cache_policy_id: "{{ _cf_cache_policy_ids['drupal-default'] }}"
+    origin_request_policy_id: "216adef6-5c7f-47e4-b989-5492eafa07d3" # AWS Managed-AllViewer; or set it like "{{ _cf_origin_request_policy_ids['custom-drupal-policy'] }}"
   cache_behaviors: [] # A list of cache behaviors same as default_cache_behavior with additional path_pattern var required.
   enabled: true
   purge_existing: true # Set to false to append entries instead of replacing them.
