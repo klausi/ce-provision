@@ -30,6 +30,30 @@
       include_cookies: false # Set true to add cookies in logs
       prefix: "cf-logging/" # Prefix for S3 object names
 
+- name: Build payload for policy sync script.
+  ansible.builtin.set_fact:
+    _cf_policy_payload:
+      profile: "{{ aws_cloudfront_distribution.aws_profile }}"
+      cache_policies: "{{ aws_cloudfront_distribution.cache_policies }}"
+      origin_request_policies: "{{ aws_cloudfront_distribution.origin_request_policies }}"
+
+- name: Sync CloudFront cache and origin-request policies.
+  ansible.builtin.command:
+    argv: [python3, "{{ role_path }}/files/cf_policy_sync.py", "{{ _cf_policy_payload | to_json }}"]
+  register: _cf_policy_sync
+  changed_when: >-
+    ((_cf_policy_sync.stdout | from_json).summary.created | length
+     + (_cf_policy_sync.stdout | from_json).summary.updated | length) > 0
+
+- name: Show CF policies result.
+  ansible.builtin.debug:
+    msg: "{{ (_cf_policy_sync.stdout | from_json).summary }}"
+
+- name: Expose resolved policy id maps.
+  ansible.builtin.set_fact:
+    _cf_cache_policy_ids: "{{ (_cf_policy_sync.stdout | from_json).cache_policy_ids }}"
+    _cf_origin_request_policy_ids: "{{ (_cf_policy_sync.stdout | from_json).origin_request_policy_ids }}"
+
 - name: Create a CloudFront distribution.
   community.aws.cloudfront_distribution:
     profile: "{{ aws_cloudfront_distribution.aws_profile }}"
