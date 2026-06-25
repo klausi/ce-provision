@@ -39,7 +39,10 @@
 
 - name: Sync CloudFront cache and origin-request policies.
   ansible.builtin.command:
-    argv: [python3, "{{ role_path }}/files/cf_policy_sync.py", "{{ _cf_policy_payload | to_json }}"]
+    argv:
+      - "{{ _venv_path }}/bin/python3"
+      - "{{ role_path }}/files/cf_policy_sync.py"
+      - "{{ _cf_policy_payload | to_json }}"
   register: _cf_policy_sync
   changed_when: >-
     ((_cf_policy_sync.stdout | from_json).summary.created | length

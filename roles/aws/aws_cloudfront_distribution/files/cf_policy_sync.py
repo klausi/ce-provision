@@ -8,7 +8,6 @@ Output: JSON on stdout -> {"cache_policy_ids": {...}, "origin_request_policy_ids
 """
 import json, sys, boto3
 
-
 def list_all(list_func, list_key):
     items, kwargs = [], {"Type": "custom"}
     while True:
@@ -20,6 +19,12 @@ def list_all(list_func, list_key):
         else:
             return items
 
+def _normalize(obj):
+    if isinstance(obj, dict):
+        return {k: _normalize(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return sorted(_normalize(v) for v in obj)
+    return obj
 
 def sync(client, desired, list_func, list_key, item_key, get_func, create_func, update_func, id_field, config_field):
     name = desired["Name"]
@@ -32,13 +37,12 @@ def sync(client, desired, list_func, list_key, item_key, get_func, create_func, 
         created = create_func(**{config_field: desired})[item_key]
         return created[id_field], "created"
 
-    if existing[config_field] == desired:
+    if _normalize(existing[config_field]) == _normalize(desired):
         return existing[id_field], "unchanged"
 
     current = get_func(Id=existing[id_field])
     update_func(Id=existing[id_field], IfMatch=current["ETag"], **{config_field: desired})
     return existing[id_field], "updated"
-
 
 def main():
     payload = json.loads(sys.argv[1])
@@ -70,7 +74,6 @@ def main():
         result["summary"][status].append(f"origin:{cfg['Name']}")
 
     print(json.dumps(result))
-
 
 if __name__ == "__main__":
     main()
