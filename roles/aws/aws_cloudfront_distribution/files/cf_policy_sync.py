@@ -1,3 +1,26 @@
+#!/usr/bin/env python3
+"""
+Idempotent create-or-update for CloudFront cache & origin-request policies.
+Input: JSON on argv[1] -> {"profile": "...", "cache_policies": [CachePolicyConfig,...],
+                            "origin_request_policies": [OriginRequestPolicyConfig,...]}
+Output: JSON on stdout -> {"cache_policy_ids": {...}, "origin_request_policy_ids": {...},
+                            "summary": {"created": [...], "updated": [...], "unchanged": [...]}}
+"""
+import json, sys, boto3
+
+
+def list_all(list_func, list_key):
+    items, kwargs = [], {"Type": "custom"}
+    while True:
+        resp = list_func(**kwargs)
+        body = resp[list_key]
+        items.extend(body.get("Items", []))
+        if body.get("IsTruncated") and body.get("NextMarker"):
+            kwargs["Marker"] = body["NextMarker"]
+        else:
+            return items
+
+
 def sync(client, desired, list_func, list_key, item_key, get_func, create_func, update_func, id_field, config_field):
     name = desired["Name"]
     existing = next(
@@ -47,3 +70,7 @@ def main():
         result["summary"][status].append(f"origin:{cfg['Name']}")
 
     print(json.dumps(result))
+
+
+if __name__ == "__main__":
+    main()
