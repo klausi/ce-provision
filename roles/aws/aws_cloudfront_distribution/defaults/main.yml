@@ -37,20 +37,57 @@ aws_cloudfront_distribution:
   cache_policies:
     - Name: drupal-default
       Comment: ""
-      DefaultTTL: 3600
-      MaxTTL: 300000
+      DefaultTTL: 0
+      MaxTTL: 31536000
       MinTTL: 0
       ParametersInCacheKeyAndForwardedToOrigin:
         EnableAcceptEncodingGzip: true
         EnableAcceptEncodingBrotli: true
         HeadersConfig:
           HeaderBehavior: whitelist
-          Headers: { Quantity: 3, Items: ["Accept", "Authorization", "Host"] }
+          Headers:
+            Quantity: 2
+            Items: ["Authorization", "Host"]
         CookiesConfig:
           CookieBehavior: whitelist
-          Cookies: { Quantity: 2, Items: ["SESS*", "SSESS*"] }
-        QueryStringsConfig: { QueryStringBehavior: all }
-  origin_request_policies: []
+          Cookies:
+            Quantity: 2
+            Items: ["SESS*", "SSESS*"]
+        QueryStringsConfig:
+          QueryStringBehavior: all
+    # - Name: custom-cache-policy
+    #   Comment: ""
+    #   DefaultTTL: 3600
+    #   MaxTTL: 31536000
+    #   MinTTL: 0
+    #   ParametersInCacheKeyAndForwardedToOrigin:
+    #     EnableAcceptEncodingGzip: true
+    #     EnableAcceptEncodingBrotli: true
+    #     HeadersConfig:
+    #       HeaderBehavior: whitelist
+    #       Headers:
+    #         Quantity: 3
+    #         Items: ["Host", "CloudFront-Viewer-Country", "Accept-Language"]
+    #     CookiesConfig:
+    #       CookieBehavior: whitelist
+    #       Cookies:
+    #         Quantity: 1
+    #         Items: ["PHPSESSID"]
+    #     QueryStringsConfig:
+    #       QueryStringBehavior: all
+  origin_request_policies: [] # For custom policies. Default is AWS Managed-AllViewer.
+    ## https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-managed-origin-request-policies.html
+    # - Name: custom-origin-request-policy
+    #   Comment: ""
+    #   CookiesConfig:
+    #     CookieBehavior: all
+    #   HeadersConfig:
+    #     HeaderBehavior: allViewerAndWhitelistCloudFront
+    #     Headers:
+    #       Quantity: 1
+    #       Items: ["CloudFront-Viewer-Address", "CloudFront-Is-Mobile-Viewer"]
+    #   QueryStringsConfig:
+    #     QueryStringBehavior: all
   default_cache_behavior:
     target_origin_id: "backend-example-com" # Must match the desired origin: id.
     viewer_protocol_policy: redirect-to-https
@@ -69,8 +106,8 @@ aws_cloudfront_distribution:
         - OPTIONS
     smooth_streaming: false
     compress: true
-    cache_policy_id: "{{ _cf_cache_policy_ids['drupal-default'] }}"
-    origin_request_policy_id: "216adef6-5c7f-47e4-b989-5492eafa07d3" # AWS Managed-AllViewer; or set it like "{{ _cf_origin_request_policy_ids['custom-drupal-policy'] }}"
+    cache_policy_id: "{{ _cf_cache_policy_ids['drupal-default'] }}" # Or set AWS-managed policy ID https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-managed-cache-policies.html
+    origin_request_policy_id: "216adef6-5c7f-47e4-b989-5492eafa07d3" # AWS Managed-AllViewer. Or set your custom policy "{{ _cf_origin_request_policy_ids['custom-origin-request-policy'] }}"
   cache_behaviors: [] # A list of cache behaviors same as default_cache_behavior with additional path_pattern var required.
   enabled: true
   purge_existing: true # Set to false to append entries instead of replacing them.
