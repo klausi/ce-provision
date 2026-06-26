@@ -39,10 +39,32 @@ server {
     ssl_certificate_key {{ ssl_facts[_ssl_domains[0]].key }};
 {% endif %}
     error_log {{ domain.error_log }} {{ domain.error_log_level }};
+{% if domain.redaction_maps is defined and domain.redaction_maps | length > 0 %}
+{% for redaction_map in domain.redaction_maps %}
+    access_log {{ domain.access_log }} {{ redaction_map.name }};
+{% endfor %}
+{% else %}
     access_log {{ domain.access_log }} {{ domain.access_log_format | default('main') }};
+{% endif %}
     root "{{ domain.webroot }}";
     include "/etc/nginx/conf.d/{{ domain.project_type }}";
     include "/etc/nginx/conf.d/_common";
+{% if domain.redaction_maps is defined and domain.redaction_maps | length > 0 %}
+{% for redaction_map in domain.redaction_maps %}
+
+    # Log redaction map: {{ redaction_map.name }}
+    map $request_uri ${{ redaction_map.name }}_uri {
+        default $request_uri;
+{% for map_item in redaction_map.maps %}
+        {{ map_item.pattern }} {{ map_item.replacement }};
+{% endfor %}
+    }
+    log_format {{ redaction_map.name }} '$remote_addr - $remote_user [$time_local] '
+        '"$request_method ${{ redaction_map.name }}_uri $server_protocol" '
+        '$status $body_bytes_sent "$http_referer" '
+        '"$http_user_agent"';
+{% endfor %}
+{% endif %}
 
 {% if domain.ssl is defined and domain.ssl.handling == 'letsencrypt' %}
     # Proxy for certbot (LetsEncrypt)
