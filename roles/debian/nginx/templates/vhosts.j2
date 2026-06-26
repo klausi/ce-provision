@@ -1,5 +1,21 @@
 ### {{ ansible_managed }}
 
+{% if domain.redaction_maps is defined and domain.redaction_maps | length > 0 %}
+# REDACTION MAPS
+map $request_uri $redacted_uri {
+    default $request_uri;
+{% for map_item in domain.redaction_maps %}
+    {{ map_item.pattern }} {{ map_item.replacement }};
+{% endfor %}
+}
+log_format redacted '$remote_addr - $remote_user [$time_local] '
+    '"$request_method $redacted_uri $server_protocol" '
+    '$status $body_bytes_sent "$http_referer" '
+    '"$http_user_agent"';
+{% endif %}
+
+{% if domain.upstreams is defined and domain.upstreams | length > 0 %}
+# UPSTREAMS
 {% for upstream in domain.upstreams %}
 upstream {{ upstream.name }} {
 {% for backend in upstream.backends %}
@@ -7,10 +23,12 @@ upstream {{ upstream.name }} {
 {% endfor %}
 }
 {% endfor %}
+{% endif %}
 
 {% set primary_domain = domain.server_name.split(' ')[0] %}
 
 {% for server in domain.servers %}
+# SERVERS
 server {
     listen {{ server.port }}{% if domain.is_default is defined and domain.is_default %} default_server{% endif %}{% if server.ssl %} ssl{% endif %};
 {% if server.ssl and server.http2 is defined and server.http2 %}
@@ -33,7 +51,11 @@ server {
     ssl_certificate_key {{ ssl_facts[_ssl_domains[0]].key }};
 {% endif %}
     error_log {{ domain.error_log }} {{ domain.error_log_level }};
+{% if domain.redaction_maps is defined and domain.redaction_maps | length > 0 %}
+    access_log {{ domain.access_log }} redacted;
+{% else %}
     access_log {{ domain.access_log }} {{ domain.access_log_format | default('main') }};
+{% endif %}
     root "{{ domain.webroot }}";
     include "/etc/nginx/conf.d/{{ domain.project_type }}";
     include "/etc/nginx/conf.d/_common";
