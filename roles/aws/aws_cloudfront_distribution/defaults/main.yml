@@ -84,7 +84,7 @@ aws_cloudfront_distribution:
     #   HeadersConfig:
     #     HeaderBehavior: allViewerAndWhitelistCloudFront
     #     Headers:
-    #       Quantity: 1
+    #       Quantity: 2
     #       Items: ["CloudFront-Viewer-Address", "CloudFront-Is-Mobile-Viewer"]
     #   QueryStringsConfig:
     #     QueryStringBehavior: all
