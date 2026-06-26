@@ -22,19 +22,19 @@
 
 - name: Save secret in a file.
   ansible.builtin.shell: |
-    git clone "{{ ce_provision.config_repository }}" /tmp/auto-sops
+    git clone {{ ce_provision.config_repository }} /tmp/auto-sops
     cd /tmp/auto-sops
     git checkout -b "New-sops-changes-MR-2.x"
-    sops --set '["_encrypted_aws_credentials_{{ user.name }}"]["{{ _infra_name }}"]["access_key_id"] "{{ _iam_access_key.access_key.access_key_id }}"' -i hosts/group_vars/_{{ _infra_name }}/_encrypted.sops.yml
-    sops --set '["_encrypted_aws_credentials_{{ user.name "]["{{ _infra_name }}"]["secret_access_key"] "{{ _iam_access_key.secret_access_key }}"' -i hosts/group_vars/_{{ _infra_name }}/_encrypted.sops.yml
+    sops --set '[ _encrypted_aws_credentials_{{ user.name }}][{{ _infra_name }}]["access_key_id"] {{ _iam_access_key.access_key.access_key_id }}' -i hosts/group_vars/_{{ _infra_name }}/_encrypted.sops.yml
+    sops --set '[ _encrypted_aws_credentials_{{ user.name ][{{ _infra_name }}]["secret_access_key"] {{ _iam_access_key.secret_access_key }}' -i hosts/group_vars/_{{ _infra_name }}/_encrypted.sops.yml
     git add -A
     git commit -m "Automatic-sops-update"
     git push origin New-sops-changes-MR-2.x
     git checkout devel-2.x
     git pull origin devel-2.x
     git checkout -b "New-sops-changes-MR-devel-2.x"
-    sops --set '["_encrypted_aws_credentials_{{ user.name "]["{{ _infra_name }}"]["access_key_id"] "{{ _iam_access_key.access_key.access_key_id }}"' -i hosts/group_vars/_{{ _infra_name }}/_encrypted.sops.yml
-    sops --set '["_encrypted_aws_credentials_{{ user.name "]["{{ _infra_name }}"]["secret_access_key"] "{{ _iam_access_key.secret_access_key }}"' -i hosts/group_vars/_{{ _infra_name }}/_encrypted.sops.yml
+    sops --set '[ _encrypted_aws_credentials_{{ user.name ][ {{ _infra_name }} ]["access_key_id"] {{ _iam_access_key.access_key.access_key_id }}' -i hosts/group_vars/_{{ _infra_name }}/_encrypted.sops.yml
+    sops --set '[ _encrypted_aws_credentials_{{ user.name ][ {{ _infra_name }} ]["secret_access_key"] {{ _iam_access_key.secret_access_key }}' -i hosts/group_vars/_{{ _infra_name }}/_encrypted.sops.yml
     git add -A
     git commit -m "Automatic-sops-update"
     git push origin New-sops-changes-MR-devel-2.x
