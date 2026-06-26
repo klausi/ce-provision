@@ -13,5 +13,12 @@ location ~ \.php(/|$) {
   fastcgi_param DOCUMENT_ROOT $realpath_root;
 }
 
+location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot|otf|webp|avif|pdf)$ {
+  expires 84h;
+  add_header Cache-Control "public, max-age=302400";
+  add_header Vary "Accept-Encoding";
+  try_files $uri =404;
+}
+
 # Disable content sniffing, since it's an attack vector.
 add_header X-Content-Type-Options nosniff;
