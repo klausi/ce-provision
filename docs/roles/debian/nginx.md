@@ -160,6 +160,14 @@ nginx:
   #   - 'set $boost_cache_path "/cache/normal/$host";'
   #   - 'set $boost_cache_file "${boost_cache_path}${uri}_.html";'
   #   - 'try_files $boost_cache_file $uri $uri/ @drupal;'
+  # Log redaction maps - mask sensitive data in access logs (e.g., webhook tokens)
+  # Example:
+  # redaction_maps:
+  #   - name: "webhook_redacted"
+  #     maps:
+  #       - pattern: "~^/webhooks/[^/]+"
+  #         replacement: "/webhooks/REDACTED"
+  redaction_maps: []
   fastcgi_read_timeout: 60
   recreate_vhosts: true # handle vhosts with ansible, if 'true' then clean up 'sites-enabled' dir and run domain.yml.
   vhost_backup_location: "/home/{{ _ce_provision_username }}" # see _init for _ce_provision_username
