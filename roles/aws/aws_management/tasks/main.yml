@@ -19,7 +19,7 @@
 - name: Build dict of all paths from CF distro.
   ansible.builtin.set_fact:
     _cf_paths: "{{ _cf_paths + [ { 'path': item.path_pattern, 'functions': [] } ] }}"
-  loop: "{{ aws_management.cf_distro.cache_behaviors['items'] | default([]) }}"
+  loop: "{{ (aws_management.cf_distro.cache_behaviors | default({})).get('items', []) }}"
   when: aws_management.cf_distro is defined
 
 - name: Add default path to the list.
