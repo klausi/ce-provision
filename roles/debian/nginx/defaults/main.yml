@@ -164,10 +164,8 @@ nginx:
       # Log redaction maps - mask sensitive data in access logs (e.g., webhook tokens) - overrides access_log_format
       # Example:
       # redaction_maps:
-      #   - name: "webhook_redacted"
-      #     maps:
-      #       - pattern: "~^/webhooks/[^/]+"
-      #         replacement: "/webhooks/REDACTED"
+      #   - pattern: "~^/webhooks/[^/]+"
+      #     replacement: "/webhooks/REDACTED"
       redaction_maps: []
       # Server specific log stream (Cloudwatch),
       log_stream_name: example
