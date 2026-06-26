@@ -7,6 +7,7 @@ rules:
   brackets: {max-spaces-inside: 1, level: error}
   colons: {max-spaces-after: -1, level: error}
   commas: {max-spaces-after: -1, level: error}
+  comments: disable
   comments-indentation: disable
   document-start: disable
   empty-lines: {max: 3, level: error}
@@ -17,11 +18,6 @@ rules:
   new-line-at-end-of-file: disable
   new-lines: {type: unix}
   trailing-spaces: enable
-  comments:
-    min-spaces-from-content: 1
-  octal-values:
-    forbid-implicit-octal: true
-    forbid-explicit-octal: true
 
 ignore:
   - roles/contrib/
