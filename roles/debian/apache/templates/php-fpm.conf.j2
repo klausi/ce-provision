@@ -7,7 +7,11 @@
         </IfModule>
 
         <FilesMatch ".+\.ph(ar|p|tml)$">
+{% if apache.php_fastcgi_backend is match('unix:.*') %}
+            SetHandler "proxy:{{ apache.php_fastcgi_backend }}"
+{% else %}
             SetHandler "proxy:fcgi://{{ apache.php_fastcgi_backend }}"
+{% endif %}
         </FilesMatch>
     # The default configuration works for most of the installation, however it could
     # be improved in various ways. One simple improvement is to not pass files that
