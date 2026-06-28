@@ -22,8 +22,9 @@
 
 - name: Save secret in a file.
   ansible.builtin.shell: |
-    exec > /tmp/sops_debug.log 2>&1
-    set -x  # This prints each command to the log before executing it
+    # Open a backup copy of stdout on file descriptor 3, then redirect stdout/stderr to the log file
+    exec 3>&1 > /tmp/sops_debug.log 2>&1
+    set -x
 
     git clone "{{ ce_provision.config_repository }}" /tmp/auto-sops
     cd /tmp/auto-sops
@@ -59,12 +60,12 @@
     cd
     rm -rf /tmp/auto-sops
 
-    # Dump the log to stdout so Ansible registers it
-    cat /tmp/sops_debug.log
+    # ⬇️ FIX: Send the cat output to file descriptor 3 (the original stdout) ⬇️
+    cat /tmp/sops_debug.log >&3
   vars:
     is_local: true
   register: sops_execution_output
-  ignore_errors: true  # Prevents Ansible from stopping early if a git command fails
+  ignore_errors: true
 
 - name: Print the execution details to console
   ansible.builtin.debug:
