@@ -11,6 +11,7 @@
     _api_gate: {}
     _api_res_list: []
     _cf_paths: []
+    _subnets: []
 
 - name: Setup API Gateway prior to function association.
   ansible.builtin.include_tasks: set_api.yml

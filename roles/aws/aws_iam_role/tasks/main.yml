@@ -1,3 +1,4 @@
+---
 - name: Create an inline IAM Managed Policy if defined.
   amazon.aws.iam_managed_policy:
     profile: "{{ aws_iam_role.aws_profile }}"
@@ -48,9 +49,13 @@
     wait: true
   register: _aws_iam_role_result
 
-- name: Wait for 8 seconds for IAM to be ready.
-  ansible.builtin.wait_for:
-    timeout: 8
+- name: Wait until IAM is ready.
+  ansible.builtin.command:  "aws iam get-role --role-name {{ aws_iam_role.name }} --region {{ _aws_region  }} --profile {{ _infra_name }}"
+  register: _iam_result
+  changed_when: false
+  retries: 10
+  delay: 2
+  until: _iam_result.stdout | length > 0
 
 - name: Register aws_iam_role results.
   ansible.builtin.set_fact:
