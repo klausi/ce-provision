@@ -16,85 +16,23 @@
   amazon.aws.iam_access_key:
     user_name: "{{ user.name }}"
     state: present
-    rotate_keys: "{{ user.rotate_keys | default(aws_iam_user.rotate_keys) }}"
+    rotate_keys: "{{ user.rotate_key }}"
   no_log: true
   register: _iam_access_key
 
-- name: Set sops_path_prefix.
-  ansible.builtin.set_fact:
-    sops_path_prefix: "{{ main_keys | map('regex_replace', '^(.*)$', '[\"\\1\"]') | join('') }}"
-
-- name: Save secret in a file.
-  ansible.builtin.shell: >
-    exec 3>&1 > /tmp/sops_debug.log 2>&1
-
-    set -x
-
-
-    git clone "{{ ce_provision.config_repository }}" /tmp/auto-sops
-
-    cd /tmp/auto-sops
-
-
-    git checkout -b "New-sops-changes-{{ user.name }}-{{ ansible_date_time.date }}-MR-2.x"
-
-
-    sops --set '{{ sops_path_prefix }}["{{ keys[0] }}"] "{{ _iam_access_key.access_key.access_key_id }}"' -i hosts/group_vars/{{ user.target_folder }}/_encrypted.sops.yml
-
-    sops --set '{{ sops_path_prefix }}["{{ keys[1] }}"] "{{ _iam_access_key.secret_access_key }}"' -i hosts/group_vars/{{ user.target_folder }}/_encrypted.sops.yml
-
-
-    echo "=== Git Status after SOPS on MR-2.x ==="
-
-    git status
-
-    echo "=== Git Diff after SOPS on MR-2.x ==="
-
-    git diff
-
-
-    git add -A
-
-    git commit -m "Automatic-sops-update"
-
-    git push origin "New-sops-changes-{{ user.name }}-{{ ansible_date_time.date }}-MR-2.x"
-
-
-    git checkout devel-2.x
-
-    git pull origin devel-2.x
-
-    git checkout -b "New-sops-changes-{{ user.name }}-{{ ansible_date_time.date }}-MR-devel-2.x"
-
-
-    sops --set '{{ sops_path_prefix }}["{{ keys[0] }}"] "{{ _iam_access_key.access_key.access_key_id }}"' -i hosts/group_vars/{{ user.target_folder }}/_encrypted.sops.yml
-
-    sops --set '{{ sops_path_prefix }}["{{ keys[1] }}"] "{{ _iam_access_key.secret_access_key }}"' -i hosts/group_vars/{{ user.target_folder }}/_encrypted.sops.yml
-
-
-    echo "=== Git Status after SOPS on MR-devel-2.x ==="
-
-    git status
-
-
-    git add -A
-
-    git commit -m "Automatic-sops-update"
-
-    git push origin "New-sops-changes-{{ user.name }}-{{ ansible_date_time.date }}-MR-devel-2.x"
-
-
-    cd
-
-    rm -rf /tmp/auto-sops
-
-
-    cat /tmp/sops_debug.log >&3
+- name: Push the keys to sops.
+  ansible.builtin.include_role:
+    name: config/sops
   vars:
-    is_local: true
-  register: sops_execution_output
-  ignore_errors: true
-
-- name: Print the execution details to console
-  ansible.builtin.debug:
-    var: sops_execution_output.stdout_lines
+    sops:
+      repo:
+        default: true
+      file: hosts/group_vars/{{ user.target_folder }}/_encrypted.sops.yml
+      mr_name: ""
+      parents: []
+      keys:
+        - "access_key_id"
+        - "secret_access_key"
+      values:
+        - _iam_access_key.access_key.access_key_id
+        - _iam_access_key.secret_access_key
