@@ -29,7 +29,7 @@
       default_repo: true
       main_branch: 2.x
       test_branch: devel-2.x
-      file: "hosts/group_vars/_{{ _infra_name }}/_encrypted.sops.yml"
+      file: "{{ user.file }}"
       mr_name: "New-sops-changes-{{ user.name }}-{{ ansible_date_time.date }}-MR-2.x"
       parents:
         - "_encrypted_aws_credentials_{{ user.name }}"
