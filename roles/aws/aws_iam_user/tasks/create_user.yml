@@ -51,7 +51,7 @@
   ansible.builtin.include_tasks: handle_access_key.yml
   when:
     - _user_exist.iam_users | length == 0 or
-      user.rotate_key
+      user.rotate_keys
 
 - name: Register user results.
   ansible.builtin.set_fact:

@@ -1,0 +1,64 @@
+- name: Set repo url if default_repo is false.
+  ansible.builtin.set_fact:
+    _sops_path_prefix: "{{ sops.parents | map('regex_replace', '^(.*)$', '[\"\\1\"]') | join('') }}"
+
+- name: Save secret in a file.
+  ansible.builtin.shell: >
+    exec 3>&1 > /tmp/sops_debug.log 2>&1
+
+    set -x
+
+
+    cd /tmp/auto-sops
+
+
+    git checkout -b "{{ sops.mr_name }}-MR-2.x"
+
+
+    sops --set '"{{ _sops_path_prefix }}["{{ sops.keys[0] }}"] "{{ sops.values[0] }}"' -i {{ sops.file }}
+
+    sops --set '"{{ _sops_path_prefix }}["{{ sops.keys[1] }}"] "{{ sops.values[1] }}"' -i {{ sops.file }}
+
+
+    echo "=== Git Status after SOPS on MR-2.x ==="
+
+    git status
+
+    echo "=== Git Diff after SOPS on MR-2.x ==="
+
+    git diff
+
+
+    git add -A
+
+    git commit -m "Automatic-sops-update"
+
+    git push origin "{{ sops.mr_name }}-MR-2.x"
+
+
+    git checkout devel-2.x
+
+    git pull origin devel-2.x
+
+    git checkout -b "{{ sops.mr_name }}-MR-devel-2.x"
+
+
+    sops --set '"{{ _sops_path_prefix }}["{{ sops.keys[0] }}"] "{{ sops.values[0] }}"' -i {{ sops.file }}
+
+    sops --set '"{{ _sops_path_prefix }}["{{ sops.keys[0] }}"] "{{ sops.values[0] }}"' -i {{ sops.file }}
+
+
+    echo "=== Git Status after SOPS on MR-devel-2.x ==="
+
+    git status
+
+
+    git add -A
+
+    git commit -m "Automatic-sops-update"
+
+    git push origin "{{ sops.mr_name }}-MR-devel-2.x"
+
+
+
+    cat /tmp/sops_debug.log >&3

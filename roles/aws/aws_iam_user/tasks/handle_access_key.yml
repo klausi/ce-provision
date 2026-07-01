@@ -20,16 +20,20 @@
   no_log: true
   register: _iam_access_key
 
-- name: Push the keys to sops.
+- name: Include SOPS prepare config if the key require rotation.
   ansible.builtin.include_role:
-    name: config/sops
+    name: "conf/sops"
+    tasks_from: "update_sops.yml"
   vars:
     sops:
-      repo:
-        default: true
-      file: hosts/group_vars/{{ user.target_folder }}/_encrypted.sops.yml
-      mr_name: ""
-      parents: []
+      default_repo: true
+      main_branch: 2.x
+      test_branch: devel-2.x
+      file: "hosts/group_vars/_{{ _infra_name }}/_encrypted.sops.yml"
+      mr_name: "New-sops-changes-{{ user.name }}-{{ ansible_date_time.date }}-MR-2.x"
+      parents:
+        - "_encrypted_aws_credentials_{{ user.name }}"
+        - "{{ _infra_name }}"
       keys:
         - "access_key_id"
         - "secret_access_key"
