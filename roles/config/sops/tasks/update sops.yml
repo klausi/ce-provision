@@ -12,7 +12,7 @@
     cd /tmp/auto-sops
 
 
-    git checkout -b "{{ sops.mr_name }}-MR-2.x"
+    git checkout -b "{{ sops.mr_name }}-MR-{{ sops.main_branch }}"
 
 
     sops --set '"{{ _sops_path_prefix }}["{{ sops.keys[0] }}"] "{{ sops.values[0] }}"' -i {{ sops.file }}
@@ -20,11 +20,11 @@
     sops --set '"{{ _sops_path_prefix }}["{{ sops.keys[1] }}"] "{{ sops.values[1] }}"' -i {{ sops.file }}
 
 
-    echo "=== Git Status after SOPS on MR-2.x ==="
+    echo "=== Git Status after SOPS on MR-{{ sops.main_branch }} ==="
 
     git status
 
-    echo "=== Git Diff after SOPS on MR-2.x ==="
+    echo "=== Git Diff after SOPS on MR-{{ sops.main_branch }} ==="
 
     git diff
 
@@ -33,14 +33,14 @@
 
     git commit -m "Automatic-sops-update"
 
-    git push origin "{{ sops.mr_name }}-MR-2.x"
+    git push origin "{{ sops.mr_name }}-MR-{{ sops.main_branch }}"
 
 
-    git checkout devel-2.x
+    git checkout {{ sops.test_branch }}
 
-    git pull origin devel-2.x
+    git pull origin {{ sops.test_branch }}
 
-    git checkout -b "{{ sops.mr_name }}-MR-devel-2.x"
+    git checkout -b "{{ sops.mr_name }}-MR-{{ sops.test_branch }}"
 
 
     sops --set '"{{ _sops_path_prefix }}["{{ sops.keys[0] }}"] "{{ sops.values[0] }}"' -i {{ sops.file }}
@@ -48,7 +48,7 @@
     sops --set '"{{ _sops_path_prefix }}["{{ sops.keys[0] }}"] "{{ sops.values[0] }}"' -i {{ sops.file }}
 
 
-    echo "=== Git Status after SOPS on MR-devel-2.x ==="
+    echo "=== Git Status after SOPS on MR-{{ sops.test_branch }} ==="
 
     git status
 
@@ -57,7 +57,7 @@
 
     git commit -m "Automatic-sops-update"
 
-    git push origin "{{ sops.mr_name }}-MR-devel-2.x"
+    git push origin "{{ sops.mr_name }}-MR-{{ sops.test_branch }}"
 
 
 

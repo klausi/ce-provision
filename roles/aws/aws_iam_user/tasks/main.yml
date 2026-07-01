@@ -21,3 +21,14 @@
   when:
   - aws_iam_user.list is defined and aws_iam_user.list | length > 0
   - user.create
+
+- name: Include SOPS prepare config if the key require rotation.
+  ansible.builtin.include_role:
+    name: "conf/sops"
+    tasks_from: "create_mr.yml"
+  vars:
+    sops:
+      default_repo: true
+      main_branch: 2.x
+      test_branch: devel-2.x
+      mr_name: "New-sops-changes-{{ user.name }}-{{ ansible_date_time.date }}-MR-2.x"
