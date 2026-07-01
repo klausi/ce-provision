@@ -1,0 +1,26 @@
+- name: Remove existing auto-sops directory if it exists
+  ansible.builtin.file:
+    path: /tmp/auto-sops
+    state: absent
+
+- name: Set repo url if default_repo is false.
+  ansible.builtin.set_fact:
+    _git_url: "git@{{ sops.repo_domain }}:{{ sops.repo_group }}/{{ sops.repo_name }}.git"
+  when: not default_repo
+
+- name: Set repo url if default_repo is true.
+  ansible.builtin.set_fact:
+    _git_url: "{{ ce_provision.config_repository }}"
+  when: default_repo
+
+- name: Clone the auto-sops repository
+  ansible.builtin.git:
+    repo: "{{ _git_url }}"
+    dest: /tmp/auto-sops
+    clone: yes
+    update: yes
+  register: sops_execution_output
+
+- name: Print the execution details to console
+  ansible.builtin.debug:
+    var: sops_execution_output

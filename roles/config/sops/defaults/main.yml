@@ -1,10 +1,11 @@
-config_sops:
+sops:
   repo_domain: "gitlab.com"
+  file: "" # Path to file for editing
   repo_group: "conf"
   repo_name: "project_repository"
   main_branch: 2.x
   test_branch: devel-2.x
-  mr_name: "merge-request_name"
+  mr_name: "merge-request-name"
   parents: []
   keys: []
   values: []
