@@ -9,7 +9,7 @@
 
 - name: Include SOPS prepare config if the key require rotation.
   ansible.builtin.include_role:
-    name: "conf/sops"
+    name: "config/sops"
     tasks_from: "prepare_conf.yml"
   when: _rotate_key_list | length > 0
 
