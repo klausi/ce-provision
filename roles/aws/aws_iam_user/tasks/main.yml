@@ -7,11 +7,10 @@
   ansible.builtin.set_fact:
     _rotate_key_list: "{{ _create_user_list | selectattr('rotate_key', 'equalto', true) | list }}"
 
-- name: Include SOPS prepare config if the key require rotation.
+- name: Include SOPS prepare repo.
   ansible.builtin.include_role:
     name: "config/sops"
     tasks_from: "prepare_repo.yml"
-  when: _rotate_key_list | length > 0
 
 - name: Create IAM users.
   ansible.builtin.include_tasks: create_user.yml
@@ -22,7 +21,7 @@
   - aws_iam_user.list is defined and aws_iam_user.list | length > 0
   - user.create
 
-- name: Include SOPS prepare config if the key require rotation.
+- name: Include SOPS create MR.
   ansible.builtin.include_role:
     name: "config/sops"
     tasks_from: "create_mr.yml"
