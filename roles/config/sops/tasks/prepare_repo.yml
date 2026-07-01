@@ -6,12 +6,12 @@
 - name: Set repo url if default_repo is false.
   ansible.builtin.set_fact:
     _git_url: "git@{{ sops.repo_domain }}:{{ sops.repo_group }}/{{ sops.repo_name }}.git"
-  when: not default_repo
+  when: not sops.default_repo
 
 - name: Set repo url if default_repo is true.
   ansible.builtin.set_fact:
     _git_url: "{{ ce_provision.config_repository }}"
-  when: default_repo
+  when: sops.default_repo
 
 - name: Clone the auto-sops repository.
   ansible.builtin.git:

@@ -1,6 +1,13 @@
+
 - name: Set repo url if default_repo is false.
   ansible.builtin.set_fact:
-    _sops_path_prefix: "{{ sops.parents | map('regex_replace', '^(.*)$', '[\"\\1\"]') | join('') }}"
+    _git_url: "git@{{ sops.repo_domain }}:{{ sops.repo_group }}/{{ sops.repo_name }}.git"
+  when: not sops.default_repo
+
+- name: Set repo url if default_repo is true.
+  ansible.builtin.set_fact:
+    _git_url: "{{ ce_provision.config_repository }}"
+  when: sops.default_repo
 
 - name: Save secret in a file.
   ansible.builtin.shell: >
