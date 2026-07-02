@@ -183,14 +183,29 @@
     state: restarted
   when: _nginx_test_result.rc == 0
 
-- name: Restore previous NGINX config from backup if test fails.
-  ansible.builtin.unarchive:
-    src: "{{ nginx.vhost_backup_location }}/nginx_backup.tar.gz"
-    dest: /
-    remote_src: true
+- name: Handle failed NGINX config.
   when: _nginx_test_result.rc != 0
+  block:
+    - name: Show failed config file.
+      ansible.builtin.shell: |
+        set -o pipefail
+        printf '%s\n' "{{ _nginx_test_result.stderr }}" | grep -oP 'in \K/.*(?=:\d+$)' | xargs -r -I{} sh -c 'echo "===== {} ====="; cat -n "{}"; echo'
+      args:
+        executable: /bin/bash
+      register: _nginx_failed_config
+      failed_when: false
+      changed_when: false
 
-- name: Fail the playbook after restore.
-  ansible.builtin.fail:
-    msg: "NGINX configuration test failed. Previous configuration was restored. You need to check it manually."
-  when: _nginx_test_result.rc != 0
+    - name: Display failed config file.
+      ansible.builtin.debug:
+        msg: "{{ _nginx_failed_config.stdout }}"
+
+    - name: Restore previous NGINX config from backup if test fails.
+      ansible.builtin.unarchive:
+        src: "{{ nginx.vhost_backup_location }}/nginx_backup.tar.gz"
+        dest: /
+        remote_src: true
+
+    - name: Fail the playbook after restore.
+      ansible.builtin.fail:
+        msg: "NGINX configuration test failed. Previous configuration was restored."
