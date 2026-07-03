@@ -3,13 +3,9 @@
   ansible.builtin.set_fact:
     _create_user_list: "{{ aws_iam_user.list | selectattr('create', 'equalto', true) | list }}"
 
-- name: Extract only users with rotate_key set to true.
-  ansible.builtin.set_fact:
-    _rotate_key_list: "{{ _create_user_list | selectattr('rotate_key', 'equalto', true) | list }}"
-
 - name: Create IAM users.
   ansible.builtin.include_tasks: create_user.yml
-  loop: "{{ _user_list }}"
+  loop: "{{ _create_user_list }}"
   loop_control:
     loop_var: user
   when:
