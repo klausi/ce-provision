@@ -21,3 +21,8 @@
 
 
     cat /tmp/sops_debug.log >&3
+  register: git_output
+
+- name: Print git output to GitLab logs
+  ansible.builtin.debug:
+    var: git_output.stdout_lines
