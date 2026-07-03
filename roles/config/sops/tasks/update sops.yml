@@ -11,6 +11,7 @@
 
     cd /tmp/auto-sops
 
+    git checkout {{ sops.main_branch }}
 
     git checkout -b "{{ sops.mr_name }}-MR-{{ sops.main_branch }}"
 
@@ -58,7 +59,6 @@
     git commit -m "Automatic-sops-update"
 
     git push origin "{{ sops.mr_name }}-MR-{{ sops.test_branch }}"
-
 
 
     cat /tmp/sops_debug.log >&3
