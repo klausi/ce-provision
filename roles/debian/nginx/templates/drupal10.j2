@@ -112,6 +112,11 @@ location ~ ^/sites/.*/files/(css|js|styles)/ {
 {% if nginx.http.cache_behavior_public %}
     {{ nginx.http.cache_behavior_public }};
 {% endif %}
+{% if nginx.http.custom_headers is defined %}
+{% for name, value in nginx.http.custom_headers.items() %}
+    add_header {{ name }} "{{ value }}" always;
+{% endfor %}
+{% endif %}
 }
 
 # Allow public files and image styles.
@@ -119,6 +124,11 @@ location ~ ^/sites/.*/files/.* {
     try_files $uri @rewrite;
 {% if nginx.http.cache_behavior_public %}
     {{ nginx.http.cache_behavior_public }};
+{% endif %}
+{% if nginx.http.custom_headers is defined %}
+{% for name, value in nginx.http.custom_headers.items() %}
+    add_header {{ name }} "{{ value }}" always;
+{% endfor %}
 {% endif %}
 }
 
@@ -128,6 +138,11 @@ location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|eot|woff2|ttf|otf|webm|webp)
     try_files $uri @rewrite =404;
 {% if nginx.http.cache_behavior_public %}
     {{ nginx.http.cache_behavior_public }};
+{% endif %}
+{% if nginx.http.custom_headers is defined %}
+{% for name, value in nginx.http.custom_headers.items() %}
+    add_header {{ name }} "{{ value }}" always;
+{% endfor %}
 {% endif %}
 }
 
