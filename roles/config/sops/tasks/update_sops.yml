@@ -4,43 +4,61 @@
 
 - name: Save secret in a file.
   ansible.builtin.shell: |
-    # Cleaned up the redirection so it safely outputs to GitLab
     exec 2>&1
+
     set -x
+
     cd /tmp/auto-sops
 
-    # --- Main Branch Processing ---
+
     git checkout {{ sops.main_branch }}
+
     git checkout -b "{{ sops.mr_name }}-MR-{{ sops.main_branch }}"
 
-    # Fixed syntax here (bracket notation)
+
     sops --set '"{{ _sops_path_prefix }}["{{ sops["keys"][0] }}"] "{{ sops["values"][0] }}"' -i {{ sops.file }}
+
     sops --set '"{{ _sops_path_prefix }}["{{ sops["keys"][1] }}"] "{{ sops["values"][1] }}"' -i {{ sops.file }}
 
+
     echo "=== Git Status after SOPS on MR-{{ sops.main_branch }} ==="
+
     git status
+
     echo "=== Git Diff after SOPS on MR-{{ sops.main_branch }} ==="
+
     git diff
 
     git add -A
+
     git commit -m "Automatic-sops-update"
+
     git push origin "{{ sops.mr_name }}-MR-{{ sops.main_branch }}"
 
-    # --- Test Branch Processing ---
+
     git checkout {{ sops.test_branch }}
+
     git pull origin {{ sops.test_branch }}
+
     git checkout -b "{{ sops.mr_name }}-MR-{{ sops.test_branch }}"
 
-    # Fixed syntax here AND corrected the second index to [1]
+
     sops --set '"{{ _sops_path_prefix }}["{{ sops["keys"][0] }}"] "{{ sops["values"][0] }}"' -i {{ sops.file }}
+
     sops --set '"{{ _sops_path_prefix }}["{{ sops["keys"][1] }}"] "{{ sops["values"][1] }}"' -i {{ sops.file }}
 
+
     echo "=== Git Status after SOPS on MR-{{ sops.test_branch }} ==="
+
     git status
 
+
     git add -A
+
     git commit -m "Automatic-sops-update"
+
     git push origin "{{ sops.mr_name }}-MR-{{ sops.test_branch }}"
+
   register: sops_git_output
 
 - name: Print output to GitLab log
