@@ -1,4 +1,4 @@
-- name: Set repo url if default_repo is false.
+- name: Set sops dict for secret.
   ansible.builtin.set_fact:
     _sops_path_prefix: "{{ sops.parents | map('regex_replace', '^(.*)$', '[\"\\1\"]') | join('') }}"
 

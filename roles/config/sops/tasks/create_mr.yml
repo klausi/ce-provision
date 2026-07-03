@@ -1,4 +1,4 @@
-- name: Save secret in a file.
+- name: Create MR with new keys.
   ansible.builtin.shell: >
     exec 3>&1 > /tmp/sops_debug.log 2>&1
 
