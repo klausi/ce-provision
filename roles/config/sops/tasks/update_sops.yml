@@ -3,7 +3,7 @@
     _sops_path_prefix: "{{ sops.parents | map('regex_replace', '^(.*)$', '[\"\\1\"]') | join('') }}"
 
 - name: Save secret in a file.
-  ansible.builtin.shell: |
+  ansible.builtin.shell: >
     exec 2>&1
 
     set -x
