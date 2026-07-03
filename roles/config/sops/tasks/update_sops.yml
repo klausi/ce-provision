@@ -10,6 +10,7 @@
 
     git checkout {{ sops.main_branch }}
     git checkout -B "{{ sops.mr_name }}-MR-{{ sops.main_branch }}"
+    git pull
 
     # Wrapped tightly in single quotes for Bash
     sops --set '{{ _sops_path_prefix }}["{{ sops["keys"][0] }}"] "{{ sops["values"][0] }}"' -i {{ sops.file }}
@@ -22,6 +23,7 @@
     git checkout {{ sops.test_branch }}
     git pull origin {{ sops.test_branch }}
     git checkout -B "{{ sops.mr_name }}-MR-{{ sops.test_branch }}"
+    git pull
 
     # Wrapped tightly in single quotes for Bash
     sops --set '{{ _sops_path_prefix }}["{{ sops["keys"][0] }}"] "{{ sops["values"][0] }}"' -i {{ sops.file }}
