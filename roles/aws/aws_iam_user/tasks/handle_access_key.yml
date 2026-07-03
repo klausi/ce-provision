@@ -12,6 +12,17 @@
       id: "{{ _old_access_key.access_key[0].access_key_id }}"
       state: absent
 
+- name: Include SOPS prepare repo
+  ansible.builtin.include_role:
+    name: "config/sops"
+    tasks_from: "prepare_repo.yml"
+  when: _sops_prepared is not defined or not _sops_prepared
+
+- name: Mark SOPS as done
+  ansible.builtin.set_fact:
+    _sops_prepared: true
+  when: _sops_prepared is not defined or not _sops_prepared
+
 - name: Create a new access key.
   amazon.aws.iam_access_key:
     user_name: "{{ user.name }}"
@@ -26,11 +37,11 @@
     tasks_from: "update_sops.yml"
   vars:
     sops:
-      default_repo: true
+      repo_url: "{{ ce_provision.config_repository }}"
       main_branch: 2.x
       test_branch: devel-2.x
       file: "{{ user.file }}"
-      mr_name: "New-sops-changes-{{ user.name }}-{{ ansible_date_time.date }}-MR-2.x"
+      mr_name: "New-sops-changes-{{ user.name }}-{{ ansible_date_time.date }}"
       parents:
         - "_encrypted_aws_credentials_{{ user.name }}"
         - "{{ _infra_name }}"
