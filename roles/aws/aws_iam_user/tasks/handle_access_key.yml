@@ -31,7 +31,7 @@
   no_log: true
   register: _iam_access_key
 
-- name: Include SOPS prepare config if the key require rotation.
+- name: Include SOPS update vars.
   ansible.builtin.include_role:
     name: "config/sops"
     tasks_from: "update_sops.yml"
