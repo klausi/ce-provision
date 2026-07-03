@@ -3,62 +3,41 @@
     _sops_path_prefix: "{{ sops.parents | map('regex_replace', '^(.*)$', '[\"\\1\"]') | join('') }}"
 
 - name: Save secret in a file.
-  ansible.builtin.shell: >
+  ansible.builtin.shell: |
     exec 2>&1
-
     set -x
-
     cd /tmp/auto-sops
 
-
     git checkout {{ sops.main_branch }}
-
     git checkout -b "{{ sops.mr_name }}-MR-{{ sops.main_branch }}"
 
-
-    sops --set '"{{ _sops_path_prefix }}["{{ sops["keys"][0] }}"] "{{ sops["values"][0] }}"' -i {{ sops.file }}
-
-    sops --set '"{{ _sops_path_prefix }}["{{ sops["keys"][1] }}"] "{{ sops["values"][1] }}"' -i {{ sops.file }}
-
+    # Wrapped tightly in single quotes for Bash
+    sops --set '{{ _sops_path_prefix }}["{{ sops["keys"][0] }}"] "{{ sops["values"][0] }}"' -i {{ sops.file }}
+    sops --set '{{ _sops_path_prefix }}["{{ sops["keys"][1] }}"] "{{ sops["values"][1] }}"' -i {{ sops.file }}
 
     echo "=== Git Status after SOPS on MR-{{ sops.main_branch }} ==="
-
     git status
-
     echo "=== Git Diff after SOPS on MR-{{ sops.main_branch }} ==="
-
     git diff
 
     git add -A
-
     git commit -m "Automatic-sops-update"
-
     git push origin "{{ sops.mr_name }}-MR-{{ sops.main_branch }}"
 
-
     git checkout {{ sops.test_branch }}
-
     git pull origin {{ sops.test_branch }}
-
     git checkout -b "{{ sops.mr_name }}-MR-{{ sops.test_branch }}"
 
-
-    sops --set '"{{ _sops_path_prefix }}["{{ sops["keys"][0] }}"] "{{ sops["values"][0] }}"' -i {{ sops.file }}
-
-    sops --set '"{{ _sops_path_prefix }}["{{ sops["keys"][1] }}"] "{{ sops["values"][1] }}"' -i {{ sops.file }}
-
+    # Wrapped tightly in single quotes for Bash
+    sops --set '{{ _sops_path_prefix }}["{{ sops["keys"][0] }}"] "{{ sops["values"][0] }}"' -i {{ sops.file }}
+    sops --set '{{ _sops_path_prefix }}["{{ sops["keys"][1] }}"] "{{ sops["values"][1] }}"' -i {{ sops.file }}
 
     echo "=== Git Status after SOPS on MR-{{ sops.test_branch }} ==="
-
     git status
 
-
     git add -A
-
     git commit -m "Automatic-sops-update"
-
     git push origin "{{ sops.mr_name }}-MR-{{ sops.test_branch }}"
-
   register: sops_git_output
 
 - name: Print output to GitLab log
