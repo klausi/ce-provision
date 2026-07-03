@@ -10,7 +10,6 @@
 
     git checkout {{ sops.main_branch }}
     git checkout -B "{{ sops.mr_name }}-MR-{{ sops.main_branch }}"
-    git pull
 
     # Wrapped tightly in single quotes for Bash
     sops --set '{{ _sops_path_prefix }}["{{ sops["keys"][0] }}"] "{{ sops["values"][0] }}"' -i {{ sops.file }}
@@ -18,12 +17,12 @@
 
     git add -A
     git commit -m "Automatic-sops-update"
+    git pull
     git push origin "{{ sops.mr_name }}-MR-{{ sops.main_branch }}"
 
     git checkout {{ sops.test_branch }}
     git pull origin {{ sops.test_branch }}
     git checkout -B "{{ sops.mr_name }}-MR-{{ sops.test_branch }}"
-    git pull
 
     # Wrapped tightly in single quotes for Bash
     sops --set '{{ _sops_path_prefix }}["{{ sops["keys"][0] }}"] "{{ sops["values"][0] }}"' -i {{ sops.file }}
@@ -31,6 +30,7 @@
 
     git add -A
     git commit -m "Automatic-sops-update"
+    git pull
     git push origin "{{ sops.mr_name }}-MR-{{ sops.test_branch }}"
   register: sops_git_output
 
