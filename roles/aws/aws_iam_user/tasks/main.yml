@@ -20,4 +20,4 @@
     sops:
       main_branch: 2.x
       test_branch: devel-2.x
-      mr_name: "New-sops-changes-{{ user.name }}-{{ ansible_date_time.date }}"
+      mr_name: "New-sops-changes-{{ ansible_date_time.date }}"

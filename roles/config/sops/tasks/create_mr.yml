@@ -1,4 +1,4 @@
-- name: Save secret in a file.
+- name: Create MR with new keys.
   ansible.builtin.shell: >
     exec 3>&1 > /tmp/sops_debug.log 2>&1
 
@@ -21,3 +21,8 @@
 
 
     cat /tmp/sops_debug.log >&3
+  register: git_output
+
+- name: Print git output to GitLab logs
+  ansible.builtin.debug:
+    var: git_output.stdout_lines
