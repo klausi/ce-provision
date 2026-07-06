@@ -16,6 +16,13 @@
   ansible.builtin.include_role:
     name: "config/sops"
     tasks_from: "prepare_repo.yml"
+  vars:
+    sops:
+      repo_url: "{{ ce_provision.config_repository }}"
+      main_branch: 2.x
+      test_branch: devel-2.x
+      file: "{{ user.file }}"
+      mr_name: "New-sops-changes-{{ ansible_date_time.date }}"
   when: _sops_prepared is not defined or not _sops_prepared
 
 - name: Mark SOPS as done
