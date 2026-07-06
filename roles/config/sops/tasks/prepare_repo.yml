@@ -9,3 +9,23 @@
     dest: /tmp/auto-sops
     clone: yes
     update: yes
+
+- name: Set gitlab branches.
+  ansible.builtin.shell: |
+    exec 2>&1
+    set -x
+    cd /tmp/auto-sops
+
+    git checkout {{ sops.main_branch }}
+    git pull origin {{ sops.main_branch }}
+    git checkout -B "{{ sops.mr_name }}-MR-{{ sops.main_branch }}"
+
+
+    git checkout {{ sops.test_branch }}
+    git pull origin {{ sops.test_branch }}
+    git checkout -B "{{ sops.mr_name }}-MR-{{ sops.test_branch }}"
+  register: sops_git_output
+
+- name: Print output to GitLab log
+  ansible.builtin.debug:
+    var: sops_git_output.stdout_lines
