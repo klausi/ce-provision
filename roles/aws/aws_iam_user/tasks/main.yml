@@ -1,7 +1,8 @@
 ---
-- name: Extract only users with create set to true.
+- name: Extract only users with create set to true and set the MR name.
   ansible.builtin.set_fact:
     _create_user_list: "{{ aws_iam_user.list | selectattr('create', 'equalto', true) | list }}"
+    _mr_name: "New-sops-changes-{{ ansible_date_time.date }}-{{ _infra_name }}"
 
 - name: Create IAM users.
   ansible.builtin.include_tasks: create_user.yml
@@ -20,4 +21,4 @@
     sops:
       main_branch: 2.x
       test_branch: devel-2.x
-      mr_name: "New-sops-changes-{{ ansible_date_time.date }}"
+      mr_name: "{{ _mr_name }}"

@@ -22,7 +22,7 @@
       main_branch: 2.x
       test_branch: devel-2.x
       file: "{{ user.file }}"
-      mr_name: "New-sops-changes-{{ ansible_date_time.date }}"
+      mr_name: "{{ _mr_name }}"
   when: _sops_prepared is not defined or not _sops_prepared
 
 - name: Mark SOPS as done
@@ -48,7 +48,7 @@
       main_branch: 2.x
       test_branch: devel-2.x
       file: "{{ user.file }}"
-      mr_name: "New-sops-changes-{{ ansible_date_time.date }}"
+      mr_name: "{{ _mr_name }}"
       parents:
         - "_encrypted_aws_credentials_{{ user.name }}"
         - "{{ _infra_name }}"
