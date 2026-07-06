@@ -24,8 +24,3 @@
     git checkout {{ sops.test_branch }}
     git pull origin {{ sops.test_branch }}
     git checkout -B "{{ sops.mr_name }}-MR-{{ sops.test_branch }}"
-  register: sops_git_output
-
-- name: Print output to GitLab log
-  ansible.builtin.debug:
-    var: sops_git_output.stdout_lines
