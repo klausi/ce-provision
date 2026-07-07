@@ -13,7 +13,7 @@
   - name: Remove old access key.
     amazon.aws.iam_access_key:
       user_name: "{{ user.name }}"
-      id: "{{ _old_access_key.access_key[0].access_key_id }}"
+      id: "{{ _old_access_key.access_keys[0].access_key_id }}"
       state: absent
 
 - name: Include SOPS prepare repo
