@@ -22,3 +22,4 @@
       main_branch: 2.x
       test_branch: devel-2.x
       mr_name: "{{ _mr_name }}"
+  when: _sops_prepared is not defined or not _sops_prepared
