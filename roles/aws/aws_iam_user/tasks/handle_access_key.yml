@@ -27,12 +27,12 @@
       test_branch: devel-2.x
       file: "{{ user.value.file }}"
       mr_name: "{{ _mr_name }}"
-  when: _sops_prepared is not defined or not _sops_prepared
+  when: not _sops_prepared
 
 - name: Mark SOPS as done
   ansible.builtin.set_fact:
     _sops_prepared: true
-  when: _sops_prepared is not defined or not _sops_prepared
+  when: not _sops_prepared
 
 - name: Create a new access key.
   amazon.aws.iam_access_key:
