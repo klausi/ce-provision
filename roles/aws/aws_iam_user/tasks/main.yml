@@ -3,6 +3,7 @@
   ansible.builtin.set_fact:
     _create_user_list: "{{ aws_iam_user.users | dict2items | selectattr('value.create', 'equalto', true) | list }}"
     _mr_name: "New-sops-changes-{{ ansible_date_time.date }}-{{ _infra_name }}"
+    _sops_prepared: false
 
 - name: Create IAM users.
   ansible.builtin.include_tasks: create_user.yml
@@ -22,4 +23,4 @@
       main_branch: 2.x
       test_branch: devel-2.x
       mr_name: "{{ _mr_name }}"
-  when: _sops_prepared is not defined or not _sops_prepared
+  when: _sops_prepared
