@@ -6,10 +6,6 @@
       user_name: "{{ user.key }}"
     register: _old_access_key
 
-  - name: print old access key.
-    ansible.builtin.debug:
-      var: _old_access_key
-
   - name: Remove old access key.
     amazon.aws.iam_access_key:
       user_name: "{{ user.key }}"
