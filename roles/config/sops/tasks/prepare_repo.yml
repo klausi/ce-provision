@@ -7,8 +7,8 @@
   ansible.builtin.git:
     repo: "{{ sops.repo_url }}"
     dest: /tmp/auto-sops
-    clone: yes
-    update: yes
+    clone: true
+    update: true
 
 - name: Set gitlab branches.
   ansible.builtin.shell: |
