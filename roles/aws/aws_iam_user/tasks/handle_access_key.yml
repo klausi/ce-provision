@@ -1,5 +1,5 @@
 - name: Recreate access keys if user already exist.
-  when: _user_exist.iam_users | length > 0 and user.rotate_key
+  when: _user_exist.iam_users | length > 0 and user.value.rotate_key
   block:
   - name: Fetch Access keys for a user
     amazon.aws.iam_access_key_info:
