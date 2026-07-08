@@ -11,7 +11,7 @@
     loop_var: user
   when:
   - aws_iam_user.users is defined and _create_user_list | length > 0
-  - user.create
+  - user.value.create
 
 - name: Include SOPS create MR.
   ansible.builtin.include_role:
