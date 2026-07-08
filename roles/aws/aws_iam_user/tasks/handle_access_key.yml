@@ -25,7 +25,7 @@
       repo_url: "{{ ce_provision.config_repository }}"
       main_branch: 2.x
       test_branch: devel-2.x
-      file: "{{ user.file }}"
+      file: "{{ user.value.file }}"
       mr_name: "{{ _mr_name }}"
   when: _sops_prepared is not defined or not _sops_prepared
 
@@ -38,7 +38,7 @@
   amazon.aws.iam_access_key:
     user_name: "{{ user.key }}"
     state: present
-    rotate_keys: "{{ user.rotate_key }}"
+    rotate_keys: "{{ user.value.rotate_key }}"
   no_log: true
   register: _iam_access_key
 
@@ -51,7 +51,7 @@
       repo_url: "{{ ce_provision.config_repository }}"
       main_branch: 2.x
       test_branch: devel-2.x
-      file: "{{ user.file }}"
+      file: "{{ user.value.file }}"
       mr_name: "{{ _mr_name }}"
       parents:
         - "_encrypted_aws_credentials_{{ user.key }}"
