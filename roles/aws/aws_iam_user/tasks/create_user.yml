@@ -25,14 +25,14 @@
 
 - name: Check if user exist.
   amazon.aws.iam_user_info:
-    name: "{{ user.name }}"
+    name: "{{ user.key }}"
   register: _user_exist
   failed_when: false
 
-- name: Create an IAM user {{ user.name }}.
+- name: Create an IAM user {{ user.key }}.
   amazon.aws.iam_user:
     profile: "{{ aws_iam_user.aws_profile }}"
-    name: "{{ user.name }}"
+    name: "{{ user.key }}"
     managed_policies: "{{ _combined_policies }}"
     purge_policies: "{{ user.purge_policies | default(true) }}"
     tags: "{{ aws_iam_user.general_tags | combine(user.tags) | default({}) }}"
@@ -40,7 +40,7 @@
   register: _user_result
 
 - name: Wait until IAM is ready.
-  ansible.builtin.command: "aws iam get-user --user-name {{ user.name }} --region {{ _aws_region  }} --profile {{ _infra_name }}"
+  ansible.builtin.command: "aws iam get-user --user-name {{ user.key }} --region {{ _aws_region  }} --profile {{ _infra_name }}"
   register: _iam_result
   changed_when: false
   retries: 10
@@ -55,4 +55,4 @@
 
 - name: Register user results.
   ansible.builtin.set_fact:
-    user: "{{ user | combine({'_result': {user.name: _user_result}}, recursive=True) }}"
+    user: "{{ user | combine({'_result': {user.key: _user_result}}, recursive=True) }}"

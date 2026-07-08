@@ -1,7 +1,7 @@
 ---
 - name: Extract only users with create set to true and set the MR name.
   ansible.builtin.set_fact:
-    _create_user_list: "{{ aws_iam_user.list | selectattr('create', 'equalto', true) | list }}"
+    _create_user_list: "{{ aws_iam_user.users | dict2items | selectattr('create', 'equalto', true) | list }}"
     _mr_name: "New-sops-changes-{{ ansible_date_time.date }}-{{ _infra_name }}"
 
 - name: Create IAM users.
@@ -10,7 +10,7 @@
   loop_control:
     loop_var: user
   when:
-  - aws_iam_user.list is defined and _create_user_list | length > 0
+  - aws_iam_user.users is defined and _create_user_list | length > 0
   - user.create
 
 - name: Include SOPS create MR.

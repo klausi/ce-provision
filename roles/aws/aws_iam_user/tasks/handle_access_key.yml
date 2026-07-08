@@ -3,7 +3,7 @@
   block:
   - name: Fetch Access keys for a user
     amazon.aws.iam_access_key_info:
-      user_name: "{{ user.name }}"
+      user_name: "{{ user.key }}"
     register: _old_access_key
 
   - name: print old access key.
@@ -12,7 +12,7 @@
 
   - name: Remove old access key.
     amazon.aws.iam_access_key:
-      user_name: "{{ user.name }}"
+      user_name: "{{ user.key }}"
       id: "{{ _old_access_key.access_keys[0].access_key_id }}"
       state: absent
 
@@ -36,7 +36,7 @@
 
 - name: Create a new access key.
   amazon.aws.iam_access_key:
-    user_name: "{{ user.name }}"
+    user_name: "{{ user.key }}"
     state: present
     rotate_keys: "{{ user.rotate_key }}"
   no_log: true
@@ -54,7 +54,7 @@
       file: "{{ user.file }}"
       mr_name: "{{ _mr_name }}"
       parents:
-        - "_encrypted_aws_credentials_{{ user.name }}"
+        - "_encrypted_aws_credentials_{{ user.key }}"
         - "{{ _infra_name }}"
       keys:
         - "access_key_id"
