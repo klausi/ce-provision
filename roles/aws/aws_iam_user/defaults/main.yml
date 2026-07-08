@@ -4,13 +4,13 @@ aws_iam_user:
     version: 1.0
   state: present
   list:
-    - name: "example"
+    exampleUser: # this is the name of IAM user
       create: false # if true it can reset users policies
       rotate_key: false # When false the policies will be changed but the key stays
-      parents:
+      parents: # Parent dicts
         - "folder"
         - "subfolder"
-      keys:
+      keys: # Variables in which id and key will be added
         - "access_key_id"
         - "secret_access_key"
       # Pass either names or ARNs for the role.
