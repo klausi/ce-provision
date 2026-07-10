@@ -1,0 +1,28 @@
+- name: Create MR with new keys.
+  ansible.builtin.shell: >
+    exec 3>&1 > /tmp/sops_debug.log 2>&1
+
+    set -x
+
+
+    cd /tmp/auto-sops
+
+
+    git checkout "{{ sops.mr_name }}-MR-{{ sops.main_branch }}"
+
+
+    git push origin HEAD -o merge_request.create -o merge_request.target="{{ sops.main_branch }}"
+
+
+    git checkout "{{ sops.mr_name }}-MR-{{ sops.test_branch }}"
+
+
+    git push origin HEAD -o merge_request.create -o merge_request.target="{{ sops.test_branch }}"
+
+
+    cat /tmp/sops_debug.log >&3
+  register: git_output
+
+- name: Print git output to GitLab logs
+  ansible.builtin.debug:
+    var: git_output.stdout_lines

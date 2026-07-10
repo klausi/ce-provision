@@ -1,0 +1,9 @@
+sops:
+  repo_url: "git@example.codeenigma.com:config/config_repo.git"
+  main_branch: 2.x
+  test_branch: devel-2.x
+  file: "" # Path to file for editing
+  mr_name: "merge-request-name"
+  parents: []
+  keys: []
+  values: []
