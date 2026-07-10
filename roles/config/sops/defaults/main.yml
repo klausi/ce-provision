@@ -1,0 +1,12 @@
+sops:
+  default_repo: false
+  repo_domain: "gitlab.com"
+  repo_group: "conf"
+  repo_name: "project_repository"
+  main_branch: 2.x
+  test_branch: devel-2.x
+  file: "" # Path to file for editing
+  mr_name: "merge-request-name"
+  parents: []
+  keys: []
+  values: []

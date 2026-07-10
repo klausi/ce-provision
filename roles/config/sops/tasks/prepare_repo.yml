@@ -1,0 +1,26 @@
+- name: Remove existing auto-sops directory if it exists.
+  ansible.builtin.file:
+    path: /tmp/auto-sops
+    state: absent
+
+- name: Clone the auto-sops repository.
+  ansible.builtin.git:
+    repo: "{{ sops.repo_url }}"
+    dest: /tmp/auto-sops
+    clone: true
+    update: true
+
+- name: Set gitlab branches.
+  ansible.builtin.shell: |
+    exec 2>&1
+    set -x
+    cd /tmp/auto-sops
+
+    git checkout {{ sops.main_branch }}
+    git pull origin {{ sops.main_branch }}
+    git checkout -B "{{ sops.mr_name }}-MR-{{ sops.main_branch }}"
+
+
+    git checkout {{ sops.test_branch }}
+    git pull origin {{ sops.test_branch }}
+    git checkout -B "{{ sops.mr_name }}-MR-{{ sops.test_branch }}"
