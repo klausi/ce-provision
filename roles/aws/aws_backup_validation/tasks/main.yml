@@ -80,7 +80,7 @@
           to_port: 3306
           cidr_ip: 0.0.0.0/0
 
-- name: Construct AWS instance type dict.
+- name: Set var for newly created SG.
   ansible.builtin.set_fact:
     _restore_testing_sg: "{{ aws_vpc_sg._result['Restore_testing'] }}"
 
