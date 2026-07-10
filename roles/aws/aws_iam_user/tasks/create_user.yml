@@ -29,7 +29,7 @@
   register: _user_exist
   failed_when: false
 
-- name: Create an IAM user {{ user.key }}.
+- name: Create or refresh policies for IAM user {{ user.key }}.
   amazon.aws.iam_user:
     profile: "{{ aws_iam_user.aws_profile }}"
     name: "{{ user.key }}"

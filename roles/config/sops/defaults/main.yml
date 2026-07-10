@@ -1,5 +1,8 @@
 sops:
-  repo_url: "git@example.codeenigma.com:config/config_repo.git"
+  default_repo: false
+  repo_domain: "gitlab.com"
+  repo_group: "conf"
+  repo_name: "project_repository"
   main_branch: 2.x
   test_branch: devel-2.x
   file: "" # Path to file for editing
