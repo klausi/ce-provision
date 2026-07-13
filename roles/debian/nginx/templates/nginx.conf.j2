@@ -34,6 +34,10 @@ http {
                           '$status $body_bytes_sent "$http_referer" '
                           '"$http_user_agent" $request_length';
 
+        log_format log_body '$remote_addr - $remote_user [$time_local] "$request" '
+                            '$status $body_bytes_sent "$http_referer" '
+                            '"$http_user_agent" **body:** "$request_body"';
+
     server_names_hash_bucket_size {{ nginx.http.server_names_hash_bucket_size }};
     # server_name_in_redirect off;
 
