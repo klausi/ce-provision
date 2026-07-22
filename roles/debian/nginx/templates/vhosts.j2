@@ -69,9 +69,11 @@ server {
 {% if domain.ssl is defined and domain.ssl.handling == 'letsencrypt' %}
     # Proxy for certbot (LetsEncrypt)
     location ^~/.well-known/acme-challenge/ {
+{% if domain.ssl.web_server == 'webroot' %}
         root /tmp;
         default_type "text/plain";
         try_files $uri =404;
+{% endif %}
         auth_basic off;
         allow all;
 {% if domain.ssl.web_server | default('standalone') == 'standalone' %}
