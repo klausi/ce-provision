@@ -25,21 +25,20 @@
         - _requirements.schedule.run_after is defined
         - _requirements.schedule.run_after | length > 0
 
-    - name: "Create One-Time Schedule for {{ _requirements.name }} via AWS CLI."
+    - name: "Create One-Time Schedule for {{ _requirements.name }} via AWS CLI"
       ansible.builtin.command: >
         aws scheduler create-schedule
         --name "{{ _requirements.name }}"
         --description "{{ _requirements.description }} (One-Time Execution)"
         --schedule-expression "at({{ _trigger_time }})"
-        --flexible-time-window Mode=OFF
-        --action-after-completion DELETE
+        --flexible-time-window "Mode=OFF"
+        --action-after-completion "DELETE"
         --region "{{ _aws_region }}"
         --target '{
           "Arn": "arn:aws:lambda:{{ _aws_region }}:{{ _acc_id }}:function:{{ _requirements.name }}",
           "RoleArn": "arn:aws:iam::{{ _acc_id }}:role/{{ _requirements.name }}_event"
         }'
-      when:
-        - _requirements.schedule.run_after is defined
+      when: _requirements.schedule.run_after is defined
 
     # Schedule and event are different only with schedule_expression instead of event_pattern
     - name: "Create Schedule {{ _requirements.name }}."
