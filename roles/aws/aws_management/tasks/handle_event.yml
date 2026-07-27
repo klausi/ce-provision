@@ -5,6 +5,7 @@
     aws_iam_role:
       roles:
         - name: "{{ _requirements.name }}_event"
+          state: present
           source: "{{ _requirements.name }}"
           aws_profile: "{{ _aws_profile }}"
           inline_policies:

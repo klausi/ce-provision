@@ -5,6 +5,7 @@
     aws_iam_role:
       roles:
         - name: AWSBackupDefaultServiceRole
+          state: present
           inline_policies:
             name: "PassRole"
             resource: "*"
