@@ -4,7 +4,7 @@
     {
       "Effect": "Allow",
       "Principal": {
-        "Service": "backup.amazonaws.com"
+        "Service": "{{ role.policy_document }}.amazonaws.com"
       },
       "Action": "sts:AssumeRole"
     }
