@@ -36,9 +36,11 @@
         --region "{{ _aws_region }}"
         --target '{
           "Arn": "arn:aws:lambda:{{ _aws_region }}:{{ _acc_id }}:function:{{ _requirements.name }}",
-          "RoleArn": "arn:aws:iam::{{ _acc_id }}:role/{{ _requirements.name }}_event"
+          "RoleArn": "arn:aws:iam::{{ _acc_id }}:role/{{ _requirements.name }}_event",
+          "Input": "{\"target_role\": \"{{ role.name }}\"}"
         }'
-      when: _requirements.schedule.run_after is defined
+      when:
+        - _requirements.schedule.run_after is defined
 
     # Schedule and event are different only with schedule_expression instead of event_pattern
     - name: "Create Schedule {{ _requirements.name }}."
