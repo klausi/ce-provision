@@ -3,15 +3,16 @@
     name: aws/aws_iam_role
   vars:
     aws_iam_role:
-      name: "{{ _requirements.name }}_event"
-      source: "{{ _requirements.name }}"
-      aws_profile: "{{ _aws_profile }}"
-      inline_policies:
-        name: "{{ _requirements.name }}_event"
-        resource: "arn:aws:lambda:{{ _aws_region }}:{{ _acc_id }}:function:{{ _requirements.name }}"
-        action:
-          - "lambda:InvokeFunction"
-      policy_document: "{{ lookup('template', 'event_document_policy.json.j2') }}"
+      roles:
+        - name: "{{ _requirements.name }}_event"
+          source: "{{ _requirements.name }}"
+          aws_profile: "{{ _aws_profile }}"
+          inline_policies:
+            name: "{{ _requirements.name }}_event"
+            resource: "arn:aws:lambda:{{ _aws_region }}:{{ _acc_id }}:function:{{ _requirements.name }}"
+            action:
+              - "lambda:InvokeFunction"
+          policy_document: "{{ lookup('template', 'event_document_policy.json.j2') }}"
 
 # Event pattern can be templated, update _requirements.waiting_for to _requirements.type
 # Event pattern can target certain arn like we have for Aurora testing
