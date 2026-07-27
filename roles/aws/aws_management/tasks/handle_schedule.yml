@@ -51,7 +51,7 @@
         targets:
           - id: "{{ _requirements.name }}"
             arn: "arn:aws:lambda:{{ _aws_region }}:{{ _acc_id }}:function:{{ _requirements.name }}"
-        when: _requirements.schedule.expression is defined
+      when: _requirements.schedule.expression is defined
 
     - name: Update Lambda policies.
       amazon.aws.lambda_policy:
