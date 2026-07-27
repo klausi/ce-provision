@@ -12,17 +12,16 @@
   register: _inline_iam_policy
   when: role.inline_policies.action is defined and role.inline_policies.action | length > 0
 
-- name: Join managed and inline policy.
+- name: Determine combined policies list.
   ansible.builtin.set_fact:
-    _combined_policies: "{{ role.managed_policies + [_inline_iam_policy.policy.arn] }}"
-  when: role.inline_policies.action is defined and role.inline_policies.action | length > 0
+    _combined_policies: >-
+      {{
+        (role.managed_policies | default([], true)) + [_inline_iam_policy.policy.arn]
+        if (role.inline_policies.action is defined and role.inline_policies.action | length > 0)
+        else (role.managed_policies | default([], true))
+      }}
 
-- name: Create combined var if inline policy is not defined or empty.
-  ansible.builtin.set_fact:
-    _combined_policies: "{{ role.managed_policies }}"
-  when: role.inline_policies.action is not defined or role.inline_policies.action | length == 0
-
-- name: Determine and load assume role policy document
+- name: Determine and load assume role policy document.
   ansible.builtin.set_fact:
     _assume_role_policy: >-
       {{
