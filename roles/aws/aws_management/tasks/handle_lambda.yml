@@ -18,6 +18,7 @@
       aws_iam_role:
         roles:
           - name: "{{ _requirements.name }}_lambda"
+            state: present
             source: "{{ _requirements.name }}"
             aws_profile: core
             purge_policies: false
@@ -36,6 +37,7 @@
     aws_iam_role:
       roles:
         - name: "{{ _requirements.name }}_lambda"
+          state: present
           source: "{{ _requirements.name }}"
           aws_profile: "{{ _aws_profile }}"
           managed_policies:
@@ -72,6 +74,7 @@
       aws_iam_role:
         roles:
           - name: "{{ _requirements.name }}_lambda_edge"
+            state: present
             aws_profile: "{{ _aws_profile }}"
             managed_policies:
       #        - arn:aws:iam::aws:policy/AWSLambda_FullAccess

@@ -5,6 +5,7 @@
     aws_iam_role:
       roles:
         - name: "{{ _env_type }}_{{ _schedule.name }}_schedule"
+          state: present
           source: "{{ _schedule.name }}"
           aws_profile: "{{ _aws_profile }}"
           inline_policies:

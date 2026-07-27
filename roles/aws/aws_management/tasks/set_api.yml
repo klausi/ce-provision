@@ -74,6 +74,7 @@
     aws_iam_role:
       roles:
         - name: "api_get_s3"
+          state: present
           managed_policies: "{{ _policies }}"
           inline_policies:
             - "s3:GetObject"
