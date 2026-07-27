@@ -4,7 +4,7 @@
       {
         "Effect": "Allow",
         "Principal": {
-          "AWS": "arn:aws:iam::{{ role.trust_acc }}:user/test"
+          "AWS": "arn:aws:iam::{{ role.trust_acc }}:root"
         },
         "Action": "sts:AssumeRole",
         "Condition": {
