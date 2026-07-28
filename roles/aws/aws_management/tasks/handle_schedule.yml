@@ -6,15 +6,41 @@
         name: aws/aws_iam_role
       vars:
         aws_iam_role:
-          name: "{{ _requirements.name }}_event"
-          source: "{{ _requirements.name }}"
-          aws_profile: "{{ _aws_profile }}"
-          inline_policies:
-            name: "{{ _requirements.name }}_event"
-            resource: "arn:aws:lambda:{{ _aws_region }}:{{ _acc_id }}:function:{{ _requirements.name }}"
-            action:
-              - "lambda:InvokeFunction"
-          policy_document: "{{ lookup('template', 'event_document_policy.json.j2') }}"
+          roles:
+            - name: "{{ _requirements.name }}_event"
+              state: present
+              source: "{{ _requirements.name }}"
+              aws_profile: "{{ _aws_profile }}"
+              inline_policies:
+                name: "{{ _requirements.name }}_event"
+                resource: "arn:aws:lambda:{{ _aws_region }}:{{ _acc_id }}:function:{{ _requirements.name }}"
+                action:
+                  - "lambda:InvokeFunction"
+              policy_document: "{{ lookup('template', 'event_document_policy.json.j2') }}"
+
+    - name: Calculate future execution timestamp for one-time run
+      ansible.builtin.set_fact:
+        _trigger_time: "{{ '%Y-%m-%dT%H:%M:%S' | strftime( (ansible_date_time.epoch | int) + (_requirements.schedule.run_after | int) ) }}"
+      when:
+        - _requirements.schedule.run_after is defined
+        - _requirements.schedule.run_after | length > 0
+
+    - name: "Create One-Time Schedule for {{ _requirements.name }} via AWS CLI"
+      ansible.builtin.command: >
+        aws scheduler create-schedule
+        --name "{{ _requirements.name }}"
+        --description "{{ _requirements.description }} (One-Time Execution)"
+        --schedule-expression "at({{ _trigger_time }})"
+        --flexible-time-window "Mode=OFF"
+        --action-after-completion "DELETE"
+        --region "{{ _aws_region }}"
+        --target '{
+          "Arn": "arn:aws:lambda:{{ _aws_region }}:{{ _acc_id }}:function:{{ _requirements.name }}",
+          "RoleArn": "arn:aws:iam::{{ _acc_id }}:role/{{ _requirements.name }}_event",
+          "Input": "{\"target_role\": \"{{ role.name }}, \"session\": \"deny\"\"}"
+        }'
+      when:
+        - _requirements.schedule.run_after is defined
 
     # Schedule and event are different only with schedule_expression instead of event_pattern
     - name: "Create Schedule {{ _requirements.name }}."
@@ -27,6 +53,7 @@
         targets:
           - id: "{{ _requirements.name }}"
             arn: "arn:aws:lambda:{{ _aws_region }}:{{ _acc_id }}:function:{{ _requirements.name }}"
+      when: _requirements.schedule.expression is defined
 
     - name: Update Lambda policies.
       amazon.aws.lambda_policy:

@@ -3,16 +3,18 @@
     name: aws/aws_iam_role
   vars:
     aws_iam_role:
-      name: "{{ _env_type }}_{{ _schedule.name }}_schedule"
-      source: "{{ _schedule.name }}"
-      aws_profile: "{{ _aws_profile }}"
-      inline_policies:
-        name: "{{ _schedule.name }}_schedule"
-        resource: "arn:aws:ecs:{{ _aws_region }}:{{ _acc_id }}:cluster/{{ _requirements.ecs.cluster_name }}"
-        action:
-            - "ecs:RunTask"
-            - "iam:PassRole"
-      policy_document: "{{ lookup('template', 'scheduler_document_policy.json.j2') }}"
+      roles:
+        - name: "{{ _env_type }}_{{ _schedule.name }}_schedule"
+          state: present
+          source: "{{ _schedule.name }}"
+          aws_profile: "{{ _aws_profile }}"
+          inline_policies:
+            name: "{{ _schedule.name }}_schedule"
+            resource: "arn:aws:ecs:{{ _aws_region }}:{{ _acc_id }}:cluster/{{ _requirements.ecs.cluster_name }}"
+            action:
+                - "ecs:RunTask"
+                - "iam:PassRole"
+          policy_document: "{{ lookup('template', 'scheduler_document_policy.json.j2') }}"
 
 - name: Get task definition info
   community.aws.ecs_taskdefinition_info:
