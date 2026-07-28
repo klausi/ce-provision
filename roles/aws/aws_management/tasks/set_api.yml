@@ -72,12 +72,13 @@
     name: aws/aws_iam_role
   vars:
     aws_iam_role:
-      name: "api_get_s3"
-      aws_profile: "{{ _aws_profile }}"
-      managed_policies: "{{ _policies }}"
-      inline_policies:
-        - "s3:GetObject"
-      policy_document: "{{ lookup('template', 'trust_apigateway.j2') }}"
+      roles:
+        - name: "api_get_s3"
+          state: present
+          managed_policies: "{{ _policies }}"
+          inline_policies:
+            - "s3:GetObject"
+          policy_document: "{{ lookup('template', 'trust_apigateway.j2') }}"
 
 - name: Remove old resources from API Gateway.
   when: _api_index | length > 0

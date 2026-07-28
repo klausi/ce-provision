@@ -3,17 +3,18 @@
     name: aws/aws_iam_role
   vars:
     aws_iam_role:
-      name: AWSBackupDefaultServiceRole
-      aws_profile: "{{ _aws_profile }}"
-      inline_policies:
-        name: "PassRole"
-        resource: "*"
-        action:
-          - "iam:PassRole"
-      policy_document: "{{ lookup('file', 'pass_role_backup.j2') }}"
-      managed_policies:
-        - arn:aws:iam::aws:policy/service-role/AWSBackupServiceRolePolicyForBackup
-        - arn:aws:iam::aws:policy/service-role/AWSBackupServiceRolePolicyForRestores
+      roles:
+        - name: AWSBackupDefaultServiceRole
+          state: present
+          inline_policies:
+            name: "PassRole"
+            resource: "*"
+            action:
+              - "iam:PassRole"
+          policy_document: "{{ lookup('file', 'pass_role_backup.j2') }}"
+          managed_policies:
+            - arn:aws:iam::aws:policy/service-role/AWSBackupServiceRolePolicyForBackup
+            - arn:aws:iam::aws:policy/service-role/AWSBackupServiceRolePolicyForRestores
 
 - name: Get Backup Vault information.
   amazon.aws.backup_vault_info:
