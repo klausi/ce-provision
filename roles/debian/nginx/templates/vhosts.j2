@@ -37,6 +37,9 @@ upstream {{ upstream.name }} {
 # SERVERS
 server {
     listen {{ server.port }}{% if domain.is_default is defined and domain.is_default %} default_server{% endif %}{% if server.ssl %} ssl{% endif %};
+{% if server.enable_ipv6 | default(false) %}
+    listen [::]:{{ server.port }}{% if domain.is_default is defined and domain.is_default %} default_server{% endif %}{% if server.ssl %} ssl{% endif %};
+{% endif %}
 {% if server.ssl and server.http2 is defined and server.http2 %}
     http2 on;
 {% endif %}

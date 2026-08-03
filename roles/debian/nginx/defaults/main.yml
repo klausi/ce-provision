@@ -206,11 +206,13 @@ nginx:
         auth_message: Restricted content
       servers:
         - port: 80
+          enable_ipv6: false
           ssl: false
           https_redirect: true
           # You can inject custom directives into any server block in any vhost here by providing them as a list of strings.
           #custom_directives: []
         - port: 443
+          enable_ipv6: false
           ssl: true
           #http2: true
           https_redirect: false
