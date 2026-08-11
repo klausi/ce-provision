@@ -27,8 +27,8 @@
     family: "{{ aws_ecs.task.family }}"
     network_mode: "{{ aws_ecs.task.network }}"
     launch_type: "{{ aws_ecs.task.launch_type }}"
-    cpu: "{{ aws_ecs.cpu }}"
-    memory: "{{ aws_ecs.memory }}"
+    cpu: "{{ aws_ecs.cpu | string }}"
+    memory: "{{ aws_ecs.memory | string }}"
     region: "{{ aws_ecs.region }}"
     # TODO - need to create IAM role for these 2 options
     execution_role_arn: "{{ aws_iam_role._result['ECSExecution'] }}"
@@ -44,6 +44,10 @@
           - containerPort: "{{ aws_ecs.task.container_internal_port | int }}"
             hostPort: "{{ aws_ecs.task.container_host_port | int }}"
             protocol: "{{ aws_ecs.task.protocol }}"
+        mountPoints:
+          - sourceVolume: "{{ aws_ecs.task.volume_name }}"
+            containerPath: "/usr/share/nginx/html" # Path inside the container
+            readOnly: "{{ aws_ecs.task.readonly_fs }}"
         environment: "{{ aws_ecs.task.container_env_vars }}"
         readonlyRootFilesystem: "{{ aws_ecs.task.readonly_fs }}"
         logConfiguration:
