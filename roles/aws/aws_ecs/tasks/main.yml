@@ -18,7 +18,7 @@
     # task_role_arn: ""
     state: present
     containers:
-      - name: "{{ environment_id }}"
+      - name: "{{ aws_ecs.name }}"
         image: "{{ app_image_path }}"
         cpu: "{{ aws_ecs.task.cpu | int }}"
         memory: "{{ aws_ecs.task.memory | int }}"
