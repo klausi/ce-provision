@@ -1,0 +1,77 @@
+- name: Ensure the ECS Cluster exists.
+  community.aws.ecs_cluster:
+    name: "{{ aws_ecs.name }}"
+    region: "{{ aws_ecs.region }}"
+    state: present
+  register: _ecs_cluster_output
+
+- name: Register Task Definition.
+  community.aws.ecs_taskdefinition:
+    family: "{{ aws_ecs.task.family }}"
+    network_mode: "{{ aws_ecs.task.network }}"
+    launch_type: "{{ aws_ecs.task.launch_type }}"
+    cpu: "{{ aws_ecs.cpu }}"
+    memory: "{{ aws_ecs.memory }}"
+    region: "{{ aws_ecs.region }}"
+    # TODO - need to create IAM role for these 2 options
+    # execution_role_arn: ""
+    # task_role_arn: ""
+    state: present
+    containers:
+      - name: "{{ environment_id }}"
+        image: "{{ app_image_path }}"
+        cpu: "{{ aws_ecs.task.cpu | int }}"
+        memory: "{{ aws_ecs.task.memory | int }}"
+        essential: true
+        portMappings:
+          - containerPort: "{{ container_internal_port | int }}"
+            hostPort: "{{ container_host_port | int }}"
+            protocol: "{{ aws_ecs.task.protocol }}"
+        environment: "{{ container_env_vars }}"
+        readonlyRootFilesystem: "{{ aws_ecs.task.readonly_fs }}"
+        logConfiguration:
+          logDriver: "awslogs"
+          options:
+            awslogs-group: "/ecs/{{ aws_ecs.task.log_name }}"
+            awslogs-region: "{{ aws_region }}"
+            awslogs-stream-prefix: "{{ aws_ecs.task.log_prefix }}"
+    volumes:
+      - name: "{{ aws_ecs.task.volume_name }}"
+        efsVolumeConfiguration:
+          fileSystemId: "{{ aws_ecs.task.efs_id }}"
+          rootDirectory: "{{ aws_ecs.task.efs_path }}"
+          transitEncryption: "ENABLED"
+  register: _task_def_output
+
+- name: Deploy as an ECS Service.
+  community.aws.ecs_service:
+    name: "service-{{ environment_id }}"
+    cluster: "{{ aws_ecs.name }}"
+    task_definition: "{{ _task_def_output.taskdefinition.taskDefinitionArn }}"
+    launch_type: "{{ aws_ecs.task.launch_type }}"
+    desired_count: "{{ aws_ecs.task_count }}"
+    region: "{{ aws_ecs.task.aws_region }}"
+    state: present
+    network_configuration:
+      awsvpcConfiguration:
+        subnets: "{{ aws_ecs.task.target_subnets }}"
+        securityGroups: "{{ aws_ecs.task.target_security_groups }}"
+        assignPublicIp: "ENABLED"
+  when: aws_ecs.run_as == "service"
+
+- name: Launch as an individual standalone Task instance
+  ansible.builtin.command: >
+    aws ecs run-task
+    --cluster "{{ aws_ecs.name }}"
+    --launch-type "{{ aws_ecs.task.launch_type }}"
+    --task-definition "{{ _task_def_output.taskdefinition.taskDefinitionArn }}"
+    --region "{{ aws_ecs.aws_region }}"
+    --network-configuration '{
+      "awsvpcConfiguration": {
+        "subnets": {{ aws_ecs.task.target_subnets | to_json }},
+        "securityGroups": {{ aws_ecs.task.target_security_groups | to_json }},
+        "assignPublicIp": "ENABLED"
+      }
+    }'
+  register: _standalone_task_output
+  when: aws_ecs.run_as == "task"

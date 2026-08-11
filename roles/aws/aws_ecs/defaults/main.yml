@@ -1,0 +1,36 @@
+aws_ecs:
+  aws_region: "{{ _aws_region }}"
+  name: "cluster-name"
+  image: "nginx"
+  cpu: 512
+  memory: 1024
+  run_as: "service" # Can be service or task
+  task_count: 1 # Required if run_as is set to service
+  task:
+    family: "task_definiion_name"
+    network: "awsvpc"
+    launch_type: "FARGATE" # Supports EC2 or FARGATE
+    cpu: 512
+    memory: 1024
+    container_name: "container-test-1"
+    # --- NETWORK CONFIGURATION (Required for Fargate / awsvpc) ---
+    target_subnets:
+      - "subnet-12345abcdef"
+      - "subnet-67890abcdef"
+    target_security_groups:
+      - "sg-1234567890abcdef"
+    app_image_path: "nginx:latest"
+    container_internal_port: 80
+    container_host_port: 80
+    protocol: tcp
+    log_name: "task_log"
+    log_prefix: "ecs"
+    volume_name: "volume_name"
+    readonly_fs: false
+    container_env_vars:
+      - { name: "APP_ENV", value: "production" }
+      - { name: "DEBUG_MODE", value: "false" }
+
+    # --- CORE PERSISTENT STORAGE MAPPING ---
+    efs_id: "fs-0123456789abcdef0"
+    efs_path: "/usr/share/nginx/html"
