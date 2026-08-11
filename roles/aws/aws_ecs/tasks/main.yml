@@ -19,7 +19,7 @@
     state: present
     containers:
       - name: "{{ aws_ecs.name }}"
-        image: "{{ app_image_path }}"
+        image: "{{ aws_ecs.image }}"
         cpu: "{{ aws_ecs.task.cpu | int }}"
         memory: "{{ aws_ecs.task.memory | int }}"
         essential: true
