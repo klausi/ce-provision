@@ -31,7 +31,7 @@
     memory: "{{ aws_ecs.memory | string }}"
     region: "{{ aws_ecs.region }}"
     # TODO - need to create IAM role for these 2 options
-    execution_role_arn: "{{ aws_iam_role._result['ECSExecution'].arn }}"
+    execution_role_arn: "{{ aws_iam_role._result['ECSExecution'].iam_role.arn }}"
     # task_role_arn: ""
     state: present
     containers:
