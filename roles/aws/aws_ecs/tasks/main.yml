@@ -5,6 +5,23 @@
     state: present
   register: _ecs_cluster_output
 
+- name: Create IAM role for ECS task execution.
+  ansible.builtin.include_role:
+    name: aws/aws_iam_role
+  vars:
+    aws_iam_role:
+      roles:
+        - name: "ECSExecution"
+          state: present
+          tags:
+            Ansible: managed
+            Infra: "{{ _infra_name }}"
+            Billing: "{{ _aws_billing_type }}"
+            Env: "{{ _env_type }}"
+          managed_policies:
+            - "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
+          policy_document: ecs-tasks
+
 - name: Register Task Definition.
   community.aws.ecs_taskdefinition:
     family: "{{ aws_ecs.task.family }}"
@@ -14,7 +31,7 @@
     memory: "{{ aws_ecs.memory }}"
     region: "{{ aws_ecs.region }}"
     # TODO - need to create IAM role for these 2 options
-    # execution_role_arn: ""
+    execution_role_arn: "{{ aws_iam_role._result['ECSExecution'] }}"
     # task_role_arn: ""
     state: present
     containers:
