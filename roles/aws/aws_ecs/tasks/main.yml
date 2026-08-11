@@ -24,16 +24,16 @@
         memory: "{{ aws_ecs.task.memory | int }}"
         essential: true
         portMappings:
-          - containerPort: "{{ container_internal_port | int }}"
-            hostPort: "{{ container_host_port | int }}"
+          - containerPort: "{{ aws_ecs.task.container_internal_port | int }}"
+            hostPort: "{{ aws_ecs.task.container_host_port | int }}"
             protocol: "{{ aws_ecs.task.protocol }}"
-        environment: "{{ container_env_vars }}"
+        environment: "{{ aws_ecs.task.container_env_vars }}"
         readonlyRootFilesystem: "{{ aws_ecs.task.readonly_fs }}"
         logConfiguration:
           logDriver: "awslogs"
           options:
             awslogs-group: "/ecs/{{ aws_ecs.task.log_name }}"
-            awslogs-region: "{{ aws_region }}"
+            awslogs-region: "{{ aws_ecs.region }}"
             awslogs-stream-prefix: "{{ aws_ecs.task.log_prefix }}"
     volumes:
       - name: "{{ aws_ecs.task.volume_name }}"
