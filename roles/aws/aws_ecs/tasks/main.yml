@@ -75,8 +75,8 @@
     state: present
     network_configuration:
       subnets: "{{ aws_ecs.task.target_subnets }}"
-      securityGroups: "{{ aws_ecs.task.target_security_groups }}"
-      assignPublicIp: "{{ aws_ecs.assign_ip }}"
+      security_groups: "{{ aws_ecs.task.target_security_groups }}"
+      assign_public_ip: "{{ aws_ecs.assign_ip }}"
   when: aws_ecs.run_as == "service"
 
 - name: Launch as an individual standalone Task instance
