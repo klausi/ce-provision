@@ -92,10 +92,13 @@
             name: "ecr_read_permissions"
             resource: "*"
             action:
-            - ecr:GetAuthorizationToken
-            - ecr:BatchCheckLayerAvailability
-            - ecr:GetDownloadUrlForLayer
-            - ecr:BatchGetImage
+            - "ecr:GetAuthorizationToken"
+            - "ecr:BatchCheckLayerAvailability"
+            - "ecr:GetDownloadUrlForLayer"
+            - "ecr:BatchGetImage"
+            - "elasticfilesystem:ClientWrite"
+            - "elasticfilesystem:ClientRootAccess"
+            - "elasticfilesystem:ClientMount"
           policy_document: ecs-tasks
 
 - name: Register Task Definition.
