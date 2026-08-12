@@ -71,7 +71,7 @@
     task_definition: "{{ _task_def_output.taskdefinition.taskDefinitionArn }}"
     launch_type: "{{ aws_ecs.task.launch_type }}"
     desired_count: "{{ aws_ecs.task_count }}"
-    region: "{{ aws_ecs.task.aws_region }}"
+    region: "{{ aws_ecs.task.region }}"
     state: present
     network_configuration:
       awsvpcConfiguration:
@@ -86,7 +86,7 @@
     --cluster "{{ aws_ecs.name }}"
     --launch-type "{{ aws_ecs.task.launch_type }}"
     --task-definition "{{ _task_def_output.taskdefinition.taskDefinitionArn }}"
-    --region "{{ aws_ecs.aws_region }}"
+    --region "{{ aws_ecs.region }}"
     --network-configuration '{
       "awsvpcConfiguration": {
         "subnets": {{ aws_ecs.task.target_subnets | to_json }},
