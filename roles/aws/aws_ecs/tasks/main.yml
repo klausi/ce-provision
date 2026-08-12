@@ -5,6 +5,11 @@
     state: present
   register: _ecs_cluster_output
 
+- name: Create Log group for ECS.
+  amazon.aws.cloudwatchlogs_log_group:
+    state: present
+    log_group_name: "/ecs/{{ aws_ecs.task.log_name }}"
+
 - name: Create IAM role for ECS task execution.
   ansible.builtin.include_role:
     name: aws/aws_iam_role
@@ -79,7 +84,7 @@
       assign_public_ip: "{{ aws_ecs.assign_ip }}"
   when: aws_ecs.run_as == "service"
 
-- name: Launch as an individual standalone Task instance
+- name: Launch as an individual standalone Task instance.
   ansible.builtin.command: >
     aws ecs run-task
     --cluster "{{ aws_ecs.name }}"
