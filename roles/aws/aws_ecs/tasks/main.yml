@@ -162,9 +162,9 @@
         efsVolumeConfiguration:
           fileSystemId: "{{ aws_ecs.task.efs_id }}"
           rootDirectory: "{{ aws_ecs.task.efs_path }}"
-          transitEncryption: "ENABLED"
-          authorizationConfig:
-            iam: "ENABLED"
+          transitEncryption: "DISABLED"
+          #authorizationConfig:
+          #  iam: "ENABLED"
   register: _task_def_output
 
 - name: Deploy as an ECS Service.
