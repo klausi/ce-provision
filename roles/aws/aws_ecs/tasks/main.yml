@@ -101,6 +101,29 @@
             - "elasticfilesystem:ClientMount"
           policy_document: ecs-tasks
 
+- name: Create IAM role for ECS task.
+  ansible.builtin.include_role:
+    name: aws/aws_iam_role
+  vars:
+    aws_iam_role:
+      roles:
+        - name: "ECSTaskRole"
+          state: present
+          tags:
+            Ansible: managed
+            Infra: "{{ _infra_name }}"
+            Billing: "{{ _aws_billing_type }}"
+            Env: "{{ _env_type }}"
+          managed_policies: []
+          inline_policies:
+            name: "efs_permissions"
+            resource: "*"
+            action:
+            - "elasticfilesystem:ClientWrite"
+            - "elasticfilesystem:ClientRootAccess"
+            - "elasticfilesystem:ClientMount"
+          policy_document: ecs-tasks
+
 - name: Register Task Definition.
   community.aws.ecs_taskdefinition:
     family: "{{ aws_ecs.task.family }}"
@@ -109,9 +132,8 @@
     cpu: "{{ aws_ecs.cpu | string }}"
     memory: "{{ aws_ecs.memory | string }}"
     region: "{{ aws_ecs.region }}"
-    # TODO - need to create IAM role for these 2 options
     execution_role_arn: "{{ aws_iam_role._result['ECSExecution'].iam_role.arn }}"
-    # task_role_arn: ""
+    task_role_arn: "{{ aws_iam_role._result['ECSTaskRole'].iam_role.arn }}"
     state: present
     containers:
       - name: "{{ aws_ecs.name }}"
