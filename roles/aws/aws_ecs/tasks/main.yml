@@ -76,6 +76,14 @@
             Env: "{{ _env_type }}"
           managed_policies:
             - "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
+          inline_policies:
+            name: "ecr_read_permissions"
+            resource: "*"
+            action:
+            - ecr:GetAuthorizationToken
+            - ecr:BatchCheckLayerAvailability
+            - ecr:GetDownloadUrlForLayer
+            - ecr:BatchGetImage
           policy_document: ecs-tasks
 
 - name: Register Task Definition.
