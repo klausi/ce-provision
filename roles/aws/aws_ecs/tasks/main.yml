@@ -18,20 +18,48 @@
       "tag:Name": "{{ _infra_name }}"
   register: vpc_info
 
-- name: Create Interface Endpoint for CloudWatch Logs
-  amazon.aws.ec2_vpc_endpoint:
-    region: "{{ aws_ecs.region }}"
-    vpc_id: "{{ vpc_info.vpcs[0].id }}"
-    vpc_endpoint_type: "Interface"
-    service: "com.amazonaws.{{ aws_ecs.region }}.logs"
-    vpc_endpoint_subnets: "{{ aws_ecs.task.target_subnets }}"
-    vpc_endpoint_security_groups: "{{ aws_ecs.task.target_security_groups }}"
-    tags:
-      Name: "ecs-cloudwatch-logs-endpoint"
-      Environment: "test"
-    state: present
-  register: logs_vpc_endpoint
+- name: Create VPC endpoints.
   when: not aws_ecs.assign_ip
+  block:
+  - name: Create Interface Endpoint for CloudWatch Logs
+    amazon.aws.ec2_vpc_endpoint:
+      region: "{{ aws_ecs.region }}"
+      vpc_id: "{{ vpc_info.vpcs[0].id }}"
+      vpc_endpoint_type: "Interface"
+      service: "com.amazonaws.{{ aws_ecs.region }}.logs"
+      vpc_endpoint_subnets: "{{ aws_ecs.task.target_subnets }}"
+      vpc_endpoint_security_groups: "{{ aws_ecs.task.target_security_groups }}"
+      tags:
+        Name: "ecs-cloudwatch-logs-endpoint"
+        Environment: "test"
+      state: present
+    register: logs_vpc_endpoint
+
+  - name: Create ECR API Interface Endpoint
+    amazon.aws.ec2_vpc_endpoint:
+      region: "{{ aws_ecs.region }}"
+      vpc_id: "{{ vpc_info.vpcs[0].id }}"
+      vpc_endpoint_type: "Interface"
+      service: "com.amazonaws.{{ aws_ecs.region }}.ecr.api"
+      vpc_endpoint_subnets: "{{ aws_ecs.task.target_subnets }}"
+      vpc_endpoint_security_groups: "{{ aws_ecs.task.target_security_groups }}"
+      tags:
+        Name: "ecs-ecr-api-endpoint"
+        Environment: "test"
+      state: present
+
+  - name: Create ECR DKR Interface Endpoint
+    amazon.aws.ec2_vpc_endpoint:
+      region: "{{ aws_ecs.region }}"
+      vpc_id: "{{ vpc_info.vpcs[0].id }}"
+      vpc_endpoint_type: "Interface"
+      service: "com.amazonaws.{{ aws_ecs.region }}.ecr.dkr"
+      vpc_endpoint_subnets: "{{ aws_ecs.task.target_subnets }}"
+      vpc_endpoint_security_groups: "{{ aws_ecs.task.target_security_groups }}"
+      tags:
+        Name: "ecs-ecr-dkr-endpoint"
+        Environment: "test"
+      state: present
 
 - name: Create IAM role for ECS task execution.
   ansible.builtin.include_role:
