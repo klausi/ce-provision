@@ -7,6 +7,7 @@ aws_ecs:
   run_as: "service" # Can be service or task
   task_count: 1 # Required if run_as is set to service
   assign_ip: false
+  route_tables: [] # Required when in private network and fetching from ECR
   task:
     family: "task_definiion_name"
     network: "awsvpc"

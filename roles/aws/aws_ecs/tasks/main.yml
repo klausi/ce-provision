@@ -61,6 +61,18 @@
         Environment: "test"
       state: present
 
+  - name: Create S3 Gateway Endpoint
+    amazon.aws.ec2_vpc_endpoint:
+      region: "{{ aws_ecs.region }}"
+      vpc_id: "{{ vpc_info.vpcs[0].id }}"
+      vpc_endpoint_type: "Gateway"
+      service: "com.amazonaws.{{ aws_ecs.region }}.s3"
+      route_table_ids: "{{ aws_ecs.route_tables }}"
+      tags:
+        Name: "ecs-s3-gateway-endpoint"
+        Environment: "test"
+      state: present
+
 - name: Create IAM role for ECS task execution.
   ansible.builtin.include_role:
     name: aws/aws_iam_role
