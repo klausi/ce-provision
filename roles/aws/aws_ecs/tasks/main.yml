@@ -71,7 +71,7 @@
     task_definition: "{{ _task_def_output.taskdefinition.taskDefinitionArn }}"
     launch_type: "{{ aws_ecs.task.launch_type }}"
     desired_count: "{{ aws_ecs.task_count }}"
-    region: "{{ aws_ecs.task.region }}"
+    region: "{{ aws_ecs.region }}"
     state: present
     network_configuration:
       awsvpcConfiguration:
