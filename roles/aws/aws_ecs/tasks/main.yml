@@ -24,10 +24,8 @@
     vpc_id: "{{ vpc_info.vpcs[0].id }}"
     vpc_endpoint_type: "Interface"
     service: "com.amazonaws.{{ aws_ecs.region }}.logs"
-    # Must be enabled so tasks resolve logs.<region>.amazonaws.com to private IPs
-    private_dns_enabled: true
-    subnet_ids: "{{ aws_ecs.task.target_subnets }}"
-    security_group_ids: "{{ aws_ecs.task.target_security_groups }}"
+    vpc_endpoint_subnets: "{{ aws_ecs.task.target_subnets }}"
+    vpc_endpoint_security_groups: "{{ aws_ecs.task.target_security_groups }}"
     tags:
       Name: "ecs-cloudwatch-logs-endpoint"
       Environment: "test"
