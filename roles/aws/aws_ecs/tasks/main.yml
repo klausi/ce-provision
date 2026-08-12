@@ -11,6 +11,30 @@
     log_group_name: "/ecs/{{ aws_ecs.task.log_name }}"
     region: "{{ aws_ecs.region }}"
 
+- name: Get VPC information by Name tag.
+  amazon.aws.ec2_vpc_net_info:
+    region: "{{ aws_ecs.region }}"
+    filters:
+      "tag:Name": "{{ _infra_name }}"
+  register: vpc_info
+
+- name: Create Interface Endpoint for CloudWatch Logs
+  amazon.aws.ec2_vpc_endpoint:
+    region: "{{ aws_ecs.region }}"
+    vpc_id: "{{ vpc_info.vpcs[0].id }}"
+    vpc_endpoint_type: "Interface"
+    service: "com.amazonaws.{{ aws_ecs.region }}.logs"
+    # Must be enabled so tasks resolve logs.<region>.amazonaws.com to private IPs
+    private_dns_enabled: true
+    subnet_ids: "{{ aws_ecs.task.target_subnets }}"
+    security_group_ids: "{{ aws_ecs.task.target_security_groups }}"
+    tags:
+      Name: "ecs-cloudwatch-logs-endpoint"
+      Environment: "test"
+    state: present
+  register: logs_vpc_endpoint
+  when: not aws_ecs.assign_ip
+
 - name: Create IAM role for ECS task execution.
   ansible.builtin.include_role:
     name: aws/aws_iam_role
