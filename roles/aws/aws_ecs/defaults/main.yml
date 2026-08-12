@@ -6,6 +6,7 @@ aws_ecs:
   memory: 1024
   run_as: "service" # Can be service or task
   task_count: 1 # Required if run_as is set to service
+  assign_ip: false
   task:
     family: "task_definiion_name"
     network: "awsvpc"

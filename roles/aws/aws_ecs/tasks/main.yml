@@ -74,10 +74,9 @@
     region: "{{ aws_ecs.region }}"
     state: present
     network_configuration:
-      awsvpcConfiguration:
-        subnets: "{{ aws_ecs.task.target_subnets }}"
-        securityGroups: "{{ aws_ecs.task.target_security_groups }}"
-        assignPublicIp: "ENABLED"
+      subnets: "{{ aws_ecs.task.target_subnets }}"
+      securityGroups: "{{ aws_ecs.task.target_security_groups }}"
+      assignPublicIp: "{{ aws_ecs.assign_ip }}"
   when: aws_ecs.run_as == "service"
 
 - name: Launch as an individual standalone Task instance
@@ -91,7 +90,7 @@
       "awsvpcConfiguration": {
         "subnets": {{ aws_ecs.task.target_subnets | to_json }},
         "securityGroups": {{ aws_ecs.task.target_security_groups | to_json }},
-        "assignPublicIp": "ENABLED"
+        "assignPublicIp": {{ aws_ecs.assign_ip }}
       }
     }'
   register: _standalone_task_output
