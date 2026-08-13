@@ -181,7 +181,7 @@
             containerPath: "{{ aws_ecs.efs.path }}"
             readOnly: "{{ aws_ecs.efs.readonly }}"
         environment: "{{ aws_ecs.task.container_env_vars }}"
-        readonlyRootFilesystem: "{{ aws_ecs.ecs.readonly }}"
+        readonlyRootFilesystem: "{{ aws_ecs.efs.readonly }}"
         logConfiguration:
           logDriver: "awslogs"
           options:
