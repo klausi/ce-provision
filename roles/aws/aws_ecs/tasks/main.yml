@@ -155,23 +155,6 @@
     _efs_ap_id: "{{ (_ap_created.stdout | from_json).AccessPointId }}"
   when: (_ap_lookup.stdout | from_json).AccessPoints | length == 0
 
-- name: Create EFS Access Point for Nginx Container
-  amazon.aws.efs_access_point:
-    region: "{{ aws_ecs.region }}"
-    file_system_id: "{{ aws_ecs.efs.id }}"
-    name: "{{ aws_ecs.efs.ap_name }}"
-    root_directory:
-      path: "{{ aws_ecs.efs.path }}"
-      creation_info:
-        owner_uid: "{{ aws_ecs.efs.user.uid }}"       # UID for nginx user (or 0 for root)
-        owner_gid: "{{ aws_ecs.efs.user.gid }}"       # GID for nginx user (or 0 for root)
-        permissions: "0755"
-    posix_user:
-      uid: "{{ aws_ecs.efs.user.uid }}"
-      gid: "{{ aws_ecs.efs.user.gid }}"
-    state: present
-  register: efs_ap
-
 - name: Register Task Definition.
   community.aws.ecs_taskdefinition:
     family: "{{ aws_ecs.task.family }}"
