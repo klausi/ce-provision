@@ -21,18 +21,23 @@ aws_ecs:
       - "subnet-67890abcdef"
     target_security_groups:
       - "sg-1234567890abcdef"
-    app_image_path: "nginx:latest"
     container_internal_port: 80
     container_host_port: 80
     protocol: tcp
     log_name: "task_log"
     log_prefix: "ecs"
     volume_name: "volume_name"
-    readonly_fs: false
     container_env_vars:
       - { name: "APP_ENV", value: "production" }
       - { name: "DEBUG_MODE", value: "false" }
 
-    # --- CORE PERSISTENT STORAGE MAPPING ---
-    efs_id: "fs-0123456789abcdef0"
-    efs_path: "/usr/share/nginx/html"
+  # --- CORE PERSISTENT STORAGE MAPPING ---
+  efs:
+    id: "fs-0123456789abcdef0"
+    ap_name: "access-point-name"
+    path: "/usr/share/nginx/html"
+    transit_encryption: "ENABLED" # Can be DISABLED
+    readonly: false
+    user:
+      uid: 101
+      gid: 101
