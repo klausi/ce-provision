@@ -178,10 +178,10 @@
             protocol: "{{ aws_ecs.task.protocol }}"
         mountPoints:
           - sourceVolume: "{{ aws_ecs.task.volume_name }}"
-            containerPath: "/usr/share/nginx/html" # Path inside the container
+            containerPath: "{{ aws_ecs.efs.path }}"
             readOnly: "{{ aws_ecs.efs.readonly }}"
         environment: "{{ aws_ecs.task.container_env_vars }}"
-        readonlyRootFilesystem: "{{ aws_ecs.task.readonly_fs }}"
+        readonlyRootFilesystem: "{{ aws_ecs.ecs.readonly }}"
         logConfiguration:
           logDriver: "awslogs"
           options:
@@ -192,7 +192,7 @@
       - name: "{{ aws_ecs.task.volume_name }}"
         efsVolumeConfiguration:
           fileSystemId: "{{ aws_ecs.efs.id }}"
-          transitEncryption: "DISABLED"
+          transitEncryption: "{{ aws_ecs.efs.transit_encryption }}"
           authorizationConfig:
             accessPointId: "{{ _efs_ap_id }}"
             iam: "ENABLED"
