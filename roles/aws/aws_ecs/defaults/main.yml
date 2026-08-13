@@ -2,8 +2,8 @@ aws_ecs:
   region: "{{ _aws_region }}"
   name: "cluster-name"
   image: "nginx"
-  cpu: 512
-  memory: 1024
+  cpu: "512" # This needs to be string not int
+  memory: "1024" # This needs to be string not int
   run_as: "service" # Can be service or task
   task_count: 1 # Required if run_as is set to service
   assign_ip: false

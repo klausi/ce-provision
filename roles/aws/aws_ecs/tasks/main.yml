@@ -124,6 +124,37 @@
             - "elasticfilesystem:ClientMount"
           policy_document: ecs-tasks
 
+- name: Check for existing EFS Access Point.
+  ansible.builtin.command: >
+    aws efs describe-access-points
+    --file-system-id {{ aws_ecs.efs.id }}
+    --region {{ aws_ecs.region }}
+  register: _ap_lookup
+  changed_when: false
+
+- name: Set existing Access Point ID fact
+  ansible.builtin.set_fact:
+    _efs_ap_id: "{{ (_ap_lookup.stdout | from_json).AccessPoints[0].AccessPointId }}"
+  when: (_ap_lookup.stdout | from_json).AccessPoints | length > 0
+
+# 3. Create Access Point if none exists
+- name: Create EFS Access Point via AWS CLI
+  ansible.builtin.command: >
+    aws efs create-access-point
+    --file-system-id {{ aws_ecs.efs.id }}
+    --posix-user Uid={{ aws_ecs.efs.user.uid }},Gid={{ aws_ecs.efs.user.gid }}
+    --root-directory Path="{{ aws_ecs.efs.path }}",CreationInfo="{OwnerUid={{ aws_ecs.efs.user.uid }},OwnerGid={{ aws_ecs.efs.user.gid }},Permissions=0755}"
+    --tags Key=Name,Value="{{ aws_ecs.efs.ap_name }}"
+    --region {{ aws_ecs.region }}
+  register: _ap_created
+  when: (_ap_lookup.stdout | from_json).AccessPoints | length == 0
+
+# 4. Set Access Point ID from CLI output
+- name: Set newly created Access Point ID fact
+  ansible.builtin.set_fact:
+    _efs_ap_id: "{{ (_ap_created.stdout | from_json).AccessPointId }}"
+  when: (_ap_lookup.stdout | from_json).AccessPoints | length == 0
+
 - name: Create EFS Access Point for Nginx Container
   amazon.aws.efs_access_point:
     region: "{{ aws_ecs.region }}"
@@ -180,7 +211,7 @@
           fileSystemId: "{{ aws_ecs.efs.id }}"
           transitEncryption: "DISABLED"
           authorizationConfig:
-            accessPointId: "{{ efs_ap.access_point.access_point_id }}"
+            accessPointId: "{{ _efs_ap_id }}"
             iam: "ENABLED"
   register: _task_def_output
 
