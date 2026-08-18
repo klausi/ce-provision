@@ -62,3 +62,4 @@
       repo_domain: "{{ aws_iam_role.repo_domain }}"
       repo_group: "functions"
       function_list: "{{ role.functions }}"
+  when: role.session_time is defined
