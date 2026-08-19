@@ -37,7 +37,7 @@
         --target '{
           "Arn": "arn:aws:lambda:{{ _aws_region }}:{{ _acc_id }}:function:{{ _requirements.name }}",
           "RoleArn": "arn:aws:iam::{{ _acc_id }}:role/{{ _requirements.name }}_event",
-          "Input": "{\"target_role\": \"{{ role.name }}, \"session\": \"deny\"\"}"
+          "Input": "{\"target_role\": \"{{ role.name }}\", \"session\": \"deny\"}"
         }'
       when:
         - _requirements.schedule.run_after is defined
