@@ -15,7 +15,6 @@ aws_ecs:
     cpu: 512
     memory: 1024
     container_name: "container-test-1"
-    # --- NETWORK CONFIGURATION (Required for Fargate / awsvpc) ---
     target_subnets:
       - "subnet-12345abcdef"
       - "subnet-67890abcdef"
@@ -30,8 +29,6 @@ aws_ecs:
     container_env_vars:
       - { name: "APP_ENV", value: "production" }
       - { name: "DEBUG_MODE", value: "false" }
-
-  # --- CORE PERSISTENT STORAGE MAPPING ---
   efs:
     id: "fs-0123456789abcdef0"
     ap_name: "access-point-name"
