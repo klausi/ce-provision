@@ -43,7 +43,7 @@
   register: _aws_iam_role_result
 
 - name: Wait until IAM is ready.
-  ansible.builtin.command:  "aws iam get-role --role-name {{ role.name }} --region {{ _aws_region  }} --profile {{ _infra_name }}"
+  ansible.builtin.command:  "aws iam get-role --role-name {{ role.name }} --region {{ _aws_region  }} --profile {{ _aws_profile }}"
   register: _iam_result
   changed_when: false
   retries: 10
