@@ -1,7 +1,7 @@
-- name: Recreate access keys if user already exist.
+- name: Remove old access key if rotate_key is true.
   when: _user_exist.iam_users | length > 0 and user.value.rotate_key
   block:
-  - name: Fetch Access keys for a user
+  - name: Fetch old Access key.
     amazon.aws.iam_access_key_info:
       user_name: "{{ user.key }}"
     register: _old_access_key
@@ -12,7 +12,7 @@
       id: "{{ _old_access_key.access_keys[0].access_key_id }}"
       state: absent
 
-- name: Include SOPS prepare repo
+- name: Include SOPS prepare repo.
   ansible.builtin.include_role:
     name: "config/sops"
     tasks_from: "prepare_repo.yml"
@@ -25,7 +25,7 @@
       mr_name: "{{ _mr_name }}"
   when: not _sops_prepared
 
-- name: Mark SOPS as done
+- name: Mark SOPS as done.
   ansible.builtin.set_fact:
     _sops_prepared: true
   when: not _sops_prepared
