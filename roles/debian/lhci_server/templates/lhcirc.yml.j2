@@ -1,0 +1,17 @@
+ci:
+  server:
+    port: {{ lhci_server.port }}
+    storage:
+      storageMethod: sql
+      sqlDialect: sqlite
+      sqlDatabasePath: /home/node/db/lhci.sqlite
+{% if lhci_server.basic_auth.username is defined and lhci_server.basic_auth.username != "" %}
+    basicAuth:
+      username: "{{ lhci_server.basic_auth.username }}"
+      password: "{{ lhci_server.basic_auth.password }}"
+{% endif %}
+  wizard:
+    storage:
+      storageMethod: sql
+      sqlDialect: sqlite
+      sqlDatabasePath: /home/node/db/lhci.sqlite

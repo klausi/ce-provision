@@ -1,0 +1,26 @@
+FROM node:26-alpine
+
+RUN apk add --no-cache \
+    sqlite \
+    && \
+    # Remove package manager cache
+    rm -rf /var/cache/apk/* \
+    /tmp/* \
+    /usr/share/man \
+    /usr/share/doc
+
+# Install dependencies.
+ENV NODE_ENV=production
+RUN npm install -g @lhci/cli @lhci/server sqlite3
+
+# Prepare the environment.
+RUN mkdir -p /home/node/db
+COPY lhcirc.yml /home/node/lhcirc.yml
+COPY backup.sh /home/node/backup.sh
+RUN chmod +x /home/node/backup.sh
+RUN mkdir /home/node/backups
+RUN chown -R node:node /home/node
+USER node
+WORKDIR /home/node
+
+ENTRYPOINT ["lhci", "server", "--config", "/home/node/lhcirc.yml"]
