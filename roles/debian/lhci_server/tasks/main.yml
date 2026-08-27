@@ -1,0 +1,138 @@
+---
+- name: Ensure we have Docker CE.
+  ansible.builtin.include_role:
+    name: debian/docker_ce
+  when: lhci_server.install_docker
+
+- name: Ensure we have the docker python module installed.
+  ansible.builtin.include_role:
+    name: debian/python_pip_packages
+  vars:
+    python_pip_packages:
+      packages:
+        - name: docker
+          state: present
+        - name: requests
+          state: present
+  when: lhci_server.install_python_docker
+
+- name: Remove build directory if it exists.
+  ansible.builtin.file:
+    state: absent
+    path: "{{ lhci_server.build_dir }}"
+  become: true
+
+- name: Create build directory.
+  ansible.builtin.file:
+    path: "{{ lhci_server.build_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Generate main configuration.
+  ansible.builtin.template:
+    src: "{{ item }}"
+    dest: "{{ lhci_server.build_dir }}/{{ item | basename | regex_replace('[.]j2$', '') }}"
+    mode: "0644"
+  with_fileglob: "{{ role_path }}/templates/*.j2"
+  loop_control:
+    loop_var: item
+
+- name: Get checksum of configuration file.
+  ansible.builtin.stat:
+    path: "{{ lhci_server.build_dir }}/lhcirc.yml"
+    get_checksum: true
+  register: _lhci_server_config_stat
+
+- name: Check if we have an existing container for checksum.
+  community.docker.docker_container_info:
+    name: ce-deploy-lhci-server-{{ _lhci_server_config_stat.stat.checksum }}
+  register: _lhci_server_container
+
+- name: New or changed configuration detected.
+  ansible.builtin.debug:
+    msg: "No existing container found for checksum {{ _lhci_server_config_stat.stat.checksum }}. (Re)building image."
+  when: not _lhci_server_container.exists
+
+- name: List running containers.
+  community.docker.docker_host_info:
+    containers: true
+    containers_filters:
+      label:
+        - lhci-server={{ lhci_server.name }}
+  register: _lhci_server_docker_host_info
+  when: not _lhci_server_container.exists
+
+- name: Stop running containers.
+  community.docker.docker_container:
+    name: "{{ container.Names[0] }}"
+    state: stopped
+    force_kill: true
+  loop: "{{ _lhci_server_docker_host_info.containers }}"
+  loop_control:
+    loop_var: container
+  when: not _lhci_server_container.exists
+
+- name: Remove existing docker objects.
+  community.docker.docker_prune:
+    builder_cache: true
+    containers: true
+    images: true
+    volumes: false
+    builder_cache_filters:
+      label:
+        - lhci-server={{ lhci_server.name }}
+    images_filters:
+      label:
+        - lhci-server={{ lhci_server.name }}
+      dangling: false
+    containers_filters:
+      label:
+        - lhci-server={{ lhci_server.name }}
+  when: not _lhci_server_container.exists
+
+- name: Build docker image.
+  community.docker.docker_image_build:
+    name: lhci-server-{{ lhci_server.name }}
+    labels:
+      lhci-server: "{{ lhci_server.name }}"
+    path: "{{ lhci_server.build_dir }}"
+    network: host
+
+- name: Define our volumes.
+  ansible.builtin.set_fact:
+    _lhci_server_volumes:
+      - "lhci-server-{{ lhci_server.name }}-db:/home/node/db"
+
+- name: Add backup volume.
+  ansible.builtin.set_fact:
+    _lhci_server_volumes: "{{ _lhci_server_volumes + [lhci_server.backup.dir ~ ':/home/node/backups'] }}"
+  when: lhci_server.backup.dir != ""
+
+- name: Create backup directory on host if it doesn't exist.
+  ansible.builtin.file:
+    path: "{{ lhci_server.backup.dir }}"
+    state: directory
+    mode: "0755"
+  when: lhci_server.backup.dir != ""
+
+- name: Start LHCI server.
+  community.docker.docker_container:
+    name: ce-deploy-lhci-server-{{ _lhci_server_config_stat.stat.checksum }}
+    image: lhci-server-{{ lhci_server.name }}
+    hostname: lhci-server-{{ lhci_server.name }}
+    restart_policy: always
+    published_ports:
+      - "{{ lhci_server.port }}:{{ lhci_server.port }}"
+    detach: true
+    network_mode: bridge
+    labels:
+      lhci-server: "{{ lhci_server.name }}"
+    auto_remove: false
+    volumes: "{{ _lhci_server_volumes }}"
+
+- name: Add backup cron job.
+  ansible.builtin.cron:
+    name: "lhci-server-{{ lhci_server.name }}-backup"
+    job: "docker exec ce-deploy-lhci-server-{{ _lhci_server_config_stat.stat.checksum }} /home/node/backup.sh"
+    special_time: "{{ lhci_server.backup.cron_schedule }}"
+  when: lhci_server.backup.dir != ""
