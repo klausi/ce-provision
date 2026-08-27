@@ -11,13 +11,13 @@ lhci_server:
   backup:
     # Directory on the host machine to store the backups. Make sure this directory exists and is writable by the user running the container.
     dir: "/home/{{ user_deploy.username }}/backups/lhci-server/{{ lhci_server.name }}"
-    # Cron schedule for the backup. "daily", "hourly", "monthly", "weekly"
-    cron_schedule: "daily"
+    # Timer schedule for the backup. See https://www.freedesktop.org/software/systemd/man/systemd.time.html
+    schedule: "*-*-* 00:00:00"
   # User to run the LHCI server as. This user must exist on the host machine and have permission to run Docker commands.
   user:
     username: "{{ user_deploy.username }}"
     group: "{{ user_deploy.username }}"
   # Temp dir for building the server.
-  build_dir: "/tmp/ce-provision-lhci-server-build"
+  build_dir: "/var/tmp/ce-provision-lhci-server-build"
   install_docker: true
   install_python_docker: true

@@ -130,9 +130,13 @@
     auto_remove: false
     volumes: "{{ _lhci_server_volumes }}"
 
-- name: Add backup cron job.
-  ansible.builtin.cron:
-    name: "lhci-server-{{ lhci_server.name }}-backup"
-    job: "docker exec ce-deploy-lhci-server-{{ _lhci_server_config_stat.stat.checksum }} /home/node/backup.sh"
-    special_time: "{{ lhci_server.backup.cron_schedule }}"
+- name: Set up a systemd timer for DB backup.
+  ansible.builtin.include_role:
+    name: contrib/systemd_timers
+  vars:
+    timers:
+      "lhci-server-{{ lhci_server.name }}-backup":
+        timer_precommand: "docker exec -u 0:0 ce-deploy-lhci-server-{{ _lhci_server_config_stat.stat.checksum }} chown -R node:node /home/node/backups"
+        timer_command: "docker exec ce-deploy-lhci-server-{{ _lhci_server_config_stat.stat.checksum }} /home/node/backup.sh"
+        timer_OnCalendar: "{{ lhci_server.backup.schedule }}"
   when: lhci_server.backup.dir != ""
