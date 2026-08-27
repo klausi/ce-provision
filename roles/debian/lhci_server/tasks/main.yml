@@ -4,18 +4,6 @@
     name: debian/docker_ce
   when: lhci_server.install_docker
 
-- name: Ensure we have the docker python module installed.
-  ansible.builtin.include_role:
-    name: debian/python_pip_packages
-  vars:
-    python_pip_packages:
-      packages:
-        - name: docker
-          state: present
-        - name: requests
-          state: present
-  when: lhci_server.install_python_docker
-
 - name: Remove build directory if it exists.
   ansible.builtin.file:
     state: absent
