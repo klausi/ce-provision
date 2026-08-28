@@ -1,0 +1,8 @@
+#!/bin/sh
+
+SOURCE_FILE="/home/node/db/lhci.sqlite"
+BACKUP_DIR="/home/node/backups"
+BACKUP_FILE="$BACKUP_DIR/$(date +%Y%m%d%H%M%S)-lhci.sqlite.bak"
+IFS="
+"
+eval "sqlite3 \"$SOURCE_FILE\" \".backup $BACKUP_FILE\""

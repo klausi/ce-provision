@@ -77,6 +77,7 @@
        - [Jitsi](/roles/debian/jitsi)
        - [LDAP Server](/roles/debian/ldap_server)
        - [LHCI](/roles/debian/lhci)
+       - [LHCI Server](/roles/debian/lhci_server)
        - [LiteLLM](/roles/debian/litellm)
        - [Mailpit](/roles/debian/mailpit)
        - [Mount sync](/roles/debian/mount_sync)
