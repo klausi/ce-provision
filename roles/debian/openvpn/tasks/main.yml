@@ -275,6 +275,24 @@
     line: auth-user-pass
   when: openvpn.auth_user_pass
 
+- name: Set default cipher in client-template.txt.
+  ansible.builtin.lineinfile:
+    path: /etc/openvpn/server/client-template.txt
+    regexp: '^cipher'
+    line: "cipher {{ openvpn.cipher }}"
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Set default tls-cipher in client-template.txt.
+  ansible.builtin.lineinfile:
+    path: /etc/openvpn/server/client-template.txt
+    regexp: '^tls-cipher'
+    line: "tls-cipher {{ openvpn.tls_cipher }}"
+    owner: root
+    group: root
+    mode: '0644'
+
 # Installation complete - provide user information
 - name: Service notice.
   ansible.builtin.debug:
