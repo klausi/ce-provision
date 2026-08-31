@@ -71,7 +71,7 @@
     name: debian/python_pip_packages
   vars:
     python_pip_packages:
-      venv_path: "{{ _venv_path }}"  # variables in _init role
+      venv_path: "{{ _venv_path }}" # variables in _init role
       venv_command: "{{ _venv_command }}"
       venv_install_username: "{{ _venv_install_username }}"
       packages:
@@ -90,7 +90,7 @@
     name: debian/python_pip_packages
   vars:
     python_pip_packages:
-      venv_path: "{{ _venv_path }}"  # variables in _init role
+      venv_path: "{{ _venv_path }}" # variables in _init role
       venv_command: "{{ _venv_command }}"
       venv_install_username: "{{ _venv_install_username }}"
       packages:
@@ -123,6 +123,13 @@
   when:
     - not _letsencrypt_cert.stat.exists
     - _ssl_services | length > 0
+
+- name: Run pre_commands if defined.
+  ansible.builtin.command: "{{ item }}"
+  with_items: "{{ ssl.pre_commands }}"
+  when:
+    - not _letsencrypt_cert.stat.exists
+    - ssl.pre_commands | length > 0
 
 - name: Clean up _letsencrypt_domain_string variable.
   ansible.builtin.set_fact:
@@ -158,6 +165,13 @@
   when:
     - not _letsencrypt_cert.stat.exists
     - _ssl_services | length > 0
+
+- name: Run post_commands if defined.
+  ansible.builtin.command: "{{ item }}"
+  with_items: "{{ ssl.post_commands }}"
+  when:
+    - not _letsencrypt_cert.stat.exists
+    - ssl.post_commands | length > 0
 
 - name: Create the certbot renewal script.
   ansible.builtin.template:
