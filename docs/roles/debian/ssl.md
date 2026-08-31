@@ -121,6 +121,9 @@ ssl:
   # List of services to reload:
   reload: []
   reload_command: restart # use 'reload' if you do not want to restart, but in most cases a full restart is required to load a new cert.
+  # A list of commands to run before and after the renewal process starts. This is useful if you need to stop a service that is not managed by systemd.
+  pre_commands: []
+  post_commands: []
   # Location of Certbot installation and components for LetsEncrypt.
   # These are usually set in the _init role using _venv_path, _venv_command and _venv_install_username but can be overridden.
   #letsencrypt:
