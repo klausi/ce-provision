@@ -22,7 +22,9 @@ openvpn:
   script_install_path: "/home/{{ user_provision.username }}"
   # "install --multi-client --subnet-ipv4 10.8.0.0 --dns custom --dns-primary 10.8.0.1 --cipher AES-256-GCM"
   # see https://github.com/angristan/openvpn-install/tree/master#install-options
-  install_options: "install"
+  install_options: "install --cipher AES-256-GCM --cc-cipher TLS-ECDHE-ECDSA-WITH-AES-256-GCM-SHA384"
+  cipher: AES-256-GCM
+  tls_cipher: TLS-ECDHE-ECDSA-WITH-AES-256-GCM-SHA384
   fqdn: "" # fully qualified domain name of VPN server for use in client config, uses IP address if empty.
   allow_floating_client_ip: true # allow for ISP address change with DHCP (option float)
   # Provide a path to a directory, such as /etc/openvpn/client, to configure a directory where OpenVPN can look up default client configs.
