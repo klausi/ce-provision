@@ -71,7 +71,7 @@
     name: debian/python_pip_packages
   vars:
     python_pip_packages:
-      venv_path: "{{ _venv_path }}"  # variables in _init role
+      venv_path: "{{ _venv_path }}" # variables in _init role
       venv_command: "{{ _venv_command }}"
       venv_install_username: "{{ _venv_install_username }}"
       packages:
@@ -90,7 +90,7 @@
     name: debian/python_pip_packages
   vars:
     python_pip_packages:
-      venv_path: "{{ _venv_path }}"  # variables in _init role
+      venv_path: "{{ _venv_path }}" # variables in _init role
       venv_command: "{{ _venv_command }}"
       venv_install_username: "{{ _venv_install_username }}"
       packages:
@@ -113,6 +113,12 @@
     path: "{{ ssl_facts[_ssl_domains[0]].certificate }}" # it's sufficient to check the first domain for a SAN cert
   register: _letsencrypt_cert
 
+- name: Check if we need to build/rebuild the certificate.
+  ansible.builtin.set_fact:
+    _letsencrypt_cert_needs_rebuild: true
+  when:
+    - (not _letsencrypt_cert.stat.exists) or ssl.replace_existing
+
 - name: Stop services listening on port 80.
   ansible.builtin.service:
     name: "{{ ssl_service }}"
@@ -121,8 +127,15 @@
   loop_control:
     loop_var: ssl_service
   when:
-    - not _letsencrypt_cert.stat.exists
+    - _letsencrypt_cert_needs_rebuild
     - _ssl_services | length > 0
+
+- name: Run pre_commands if defined.
+  ansible.builtin.command: "{{ item }}"
+  with_items: "{{ ssl.pre_commands }}"
+  when:
+    - _letsencrypt_cert_needs_rebuild
+    - ssl.pre_commands | length > 0
 
 - name: Clean up _letsencrypt_domain_string variable.
   ansible.builtin.set_fact:
@@ -134,18 +147,18 @@
   with_items: "{{ _ssl_domains }}"
   loop_control:
     loop_var: certificate_domain
-  when: not _letsencrypt_cert.stat.exists
+  when: _letsencrypt_cert_needs_rebuild
 
 - name: Register certificate bypassing web server if needed - standalone.
   ansible.builtin.command: "{{ _venv_path }}/bin/certbot {{ ssl.certbot_register_command }} --cert-name {{ ssl_facts[_ssl_domains[0]].domain }} --http-01-port {{ ssl.http_01_port }} -m {{ _le_email }} --{{ _ssl_web_server }}{{ _letsencrypt_domain_string }}"
   when:
-    - not _letsencrypt_cert.stat.exists
+    - _letsencrypt_cert_needs_rebuild
     - ssl.web_server == "standalone"
 
 - name: Register certificate bypassing web server if needed - webroot.
   ansible.builtin.command: "{{ _venv_path }}/bin/certbot certonly --webroot -w /tmp --cert-name {{ ssl_facts[_ssl_domains[0]].domain }} {{ _letsencrypt_domain_string }} -m {{ _le_email }} --non-interactive --agree-tos"
   when:
-    - not _letsencrypt_cert.stat.exists
+    - _letsencrypt_cert_needs_rebuild
     - ssl.web_server == "webroot"
 
 - name: Restart services.
@@ -156,8 +169,15 @@
   loop_control:
     loop_var: ssl_service
   when:
-    - not _letsencrypt_cert.stat.exists
+    - _letsencrypt_cert_needs_rebuild
     - _ssl_services | length > 0
+
+- name: Run post_commands if defined.
+  ansible.builtin.command: "{{ item }}"
+  with_items: "{{ ssl.post_commands }}"
+  when:
+    - _letsencrypt_cert_needs_rebuild
+    - ssl.post_commands | length > 0
 
 - name: Create the certbot renewal script.
   ansible.builtin.template:
