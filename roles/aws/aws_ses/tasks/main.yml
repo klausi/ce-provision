@@ -1,37 +1,118 @@
 ---
-- name: "Ensure {{ _ses_domain }} domain identity exists."
-  community.aws.ses_identity:
-    profile: "{{ _aws_profile }}"
-    identity: "{{ _ses_domain }}"
-    state: present
-    region: "{{ _aws_region }}"
+- name: Identity setup and DNS verification.
   delegate_to: localhost
+  become: false
+  block:
+    - name: "Ensure {{ aws_ses.domain }} domain identity exists."
+      community.aws.ses_identity:
+        profile: "{{ _aws_profile | default(omit) }}"
+        identity: "{{ aws_ses.domain }}"
+        state: present
+        region: "{{ aws_ses.region }}"
 
-- name: Gather AWS account ID if it isn't already set.
-  amazon.aws.aws_caller_info:
-    profile: "{{ _aws_profile }}"
-  delegate_to: localhost
-  register: aws_account_id
+    - name: Gather AWS account ID if it isn't already set.
+      amazon.aws.aws_caller_info:
+        profile: "{{ _aws_profile | default(omit) }}"
+      register: aws_account_id
 
-- name: Add sending authorization policy to domain identity.
-  community.aws.ses_identity_policy:
-    identity: "{{ _ses_domain }}"
-    policy_name: AWSses
-    policy: "{{ lookup('template', 'ses.json.j2') }}"
-    state: present
-    region: "{{ _aws_region }}"
+    - name: Fetch SES domain CNAME.
+      ansible.builtin.command: "aws ses verify-domain-dkim --domain {{ aws_ses.domain }} --region {{ aws_ses.region }}"
+      register: ses_dkim_attributes
 
-- name: Fetch SES domain CNAME.
-  ansible.builtin.command: "aws ses verify-domain-dkim --domain {{ _ses_domain }} --region {{ _aws_region }}"
-  register: ses_dkim_attributes
+    - name: Add a DNS records in Route 53 for validation.
+      amazon.aws.route53:
+        state: present
+        zone: "{{ aws_ses.domain }}"
+        record: "{{ item }}._domainkey.{{ aws_ses.domain }}"
+        profile: "core"
+        type: CNAME
+        ttl: 300
+        value: "{{ item }}.dkim.amazonses.com"
+      loop: "{{ ses_dkim_attributes.stdout | from_json | json_query('DkimTokens') }}"
 
-- name: Add a DNS records in Route 53 for validation.
-  amazon.aws.route53:
-    state: present
-    zone: "{{ _ses_domain }}"
-    record: "{{ item }}._domainkey.{{ _ses_domain }}"
-    profile: "core"
-    type: CNAME
-    ttl: 300
-    value: "{{ item }}.dkim.amazonses.com"
-  loop: "{{ ses_dkim_attributes.stdout | from_json | json_query('DkimTokens') }}"
+
+    - name: Check if the smtp user already exists.
+      amazon.aws.iam_user_info:
+        user_name: "{{ aws_ses.iam_username }}"
+        profile: "{{ _aws_profile | default(omit) }}"
+      register: _aws_ses_username
+      failed_when: false
+
+    - name: Create aws SES IAM user if it doesn't exist.
+      amazon.aws.iam_user:
+        name: "{{ aws_ses.iam_username }}"
+        state: present
+        profile: "{{ _aws_profile | default(omit) }}"
+      when: not _aws_ses_username.iam_users
+
+    - name: Attach SES SendRawEmail policy to the IAM user.
+      amazon.aws.iam_policy:
+        policy_name: AmazonSesSendingAccess
+        iam_name: "{{ aws_ses.iam_username }}"
+        iam_type: user
+        policy_json: "{{ lookup('template', 'aws_ses.json.j2') }}"
+        profile: "{{ _aws_profile | default(omit) }}"
+      when: not _aws_ses_username.iam_users
+
+    - name: Create access key for SMTP user.
+      amazon.aws.iam_access_key:
+        user_name: "{{ aws_ses.iam_username }}"
+        state: present
+        profile: "{{ _aws_profile | default(omit) }}"
+      register: _aws_ses_access_key
+      when: not _aws_ses_username.iam_users
+
+    - name: Add python script that convers AWS secret access key to SES SMTP password.
+      ansible.builtin.template:
+        src: templates/python_conversion.py
+        dest: /tmp/python_conversion.py
+
+    - name: Debug access key structure.
+      ansible.builtin.debug:
+        var: _aws_ses_access_key
+
+    - name: Execute python script for conversion.
+      ansible.builtin.command: >
+        /home/controller/ce-python/bin/python3 /tmp/python_conversion.py
+        "{{ _aws_ses_access_key }}"
+        "{{ aws_ses.region }}"
+      register: _secret_access_key_converted
+
+    - name: Set SMTP credentials as facts.
+      ansible.builtin.set_fact:
+        _aws_ses_smtp_username: "{{ _aws_ses_access_key.access_key.access_key_id }}"
+        _aws_ses_smtp_password: "{{ _secret_access_key_converted }}"
+      when: not _aws_ses_username.iam_users
+
+    - name: Check if the account at specific region is in the sandbox mode.
+      ansible.builtin.command:
+        cmd: aws sesv2 get-account --profile "{{ aws_ses.aws_profile }}" --region "{{ aws_ses.sandbox_region }}" --query 'ProductionAccessEnabled' --output json
+      register: _sandbox_status
+      changed_when: false
+
+    - name: Remove sandbox mode from account.
+      ansible.builtin.command:
+        cmd: >
+          aws sesv2 put-account-details
+          --profile "{{ aws_ses.aws_profile }}"
+          --region "{{ aws_ses.sandbox_region }}"
+          --production-access-enabled
+          --mail-type TRANSACTIONAL
+          --website-url "{{aws_ses.website_url }}"
+          --contact-language EN
+      when: not (_sandbox_status.stdout | trim | from_json)
+
+- name: Update Postfix SMTP credentials.
+  ansible.builtin.template:
+    src: sasl_passwd.j2
+    dest: /etc/postfix/sasl_passwd
+    owner: root
+    group: root
+    mode: '0600'
+  when: _aws_ses_smtp_username is defined
+  notify: postfix_reload
+
+- name: Run postmap on sasl_passwd.
+  ansible.builtin.command: postmap /etc/postfix/sasl_passwd
+  when: _aws_ses_smtp_username is defined
+  notify: postfix_reload
