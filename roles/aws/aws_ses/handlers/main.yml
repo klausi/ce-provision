@@ -1,0 +1,5 @@
+---
+- name: postfix_reload
+  ansible.builtin.service:
+    name: postfix
+    state: reloaded
