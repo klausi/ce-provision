@@ -113,6 +113,10 @@
     path: "{{ ssl_facts[_ssl_domains[0]].certificate }}" # it's sufficient to check the first domain for a SAN cert
   register: _letsencrypt_cert
 
+- name: Set default for rebuilding marksr.
+  ansible.builtin.set_fact:
+    _letsencrypt_cert_needs_rebuild: false
+
 - name: Check if we need to build/rebuild the certificate.
   ansible.builtin.set_fact:
     _letsencrypt_cert_needs_rebuild: true
