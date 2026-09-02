@@ -25,6 +25,7 @@ ssl:
     6XoQQlb5mYuLKCzAZws9uceeVH+z
     -----END PRIVATE KEY-----
   # Set this to true to have Ansible replace the existing certificate.
+  # Needed when adding additional domains to an existing certificate.
   replace_existing: false
 
   # For "letsencrypt" handling.
