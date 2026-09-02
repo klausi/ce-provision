@@ -93,7 +93,8 @@ ldap_server:
   #   olcTLSCertificateKeyFile:  /etc/letsencrypt/live/{{ _domain_name }}/privkey.pem
   ssl: # @see the 'ssl' role - does nothing by default.
     replace_existing: false
-    domain: "{{ _domain_name }}"
+    domains:
+      - "{{ _domain_name }}"
     handling: "unmanaged"
     key: ""
     cert: ""
