@@ -69,6 +69,7 @@
        - [Fluent-bit](/roles/debian/fluent_bit)
        - [Frontail](/roles/debian/frontail)
        - [Gitlab](/roles/debian/gitlab)
+       - [Gitlab extra vhost](/roles/debian/gitlab_extra_vhost)
        - [Gitlab Runner](/roles/debian/gitlab_runner)
        - [GPG Key](/roles/debian/gpg_key)
        - [HA Proxy](/roles/debian/haproxy)

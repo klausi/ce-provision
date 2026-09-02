@@ -1,2 +1,7 @@
-_ses_domain: codeenigma.uk
-region: "{{ _aws_region }}"
+aws_ses:
+  domain: "example.com"
+  region: "{{ _aws_region }}"
+  iam_username: ses-smtp-user-main
+  sandbox_region: eu-west-1
+  aws_profile: "{{ _aws_profile }}"
+  website_url: "https://{{ website_name }}"

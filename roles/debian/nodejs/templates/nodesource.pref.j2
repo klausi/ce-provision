@@ -1,3 +1,9 @@
+{% if nodejs.exact_package_version is defined %}
+Package: nodejs
+Pin: version {{ nodejs.exact_package_version }}
+Pin-Priority: 1001
+
+{% endif %}
 Package: *
 Pin: origin deb.nodesource.com
-Pin-Priority: 1001
+Pin-Priority: 500
