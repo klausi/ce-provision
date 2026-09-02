@@ -42,8 +42,7 @@ build-docs:
       /usr/bin/git config --global --add safe.directory "$CI_PROJECT_DIR"
       /bin/sh "$CI_PROJECT_DIR/contribute/toc.sh"
       if ! /usr/bin/git diff --quiet; then
-        /usr/bin/git add docs/
-        /usr/bin/git add roles/
+        /usr/bin/git add docs/ roles/
         /usr/bin/git reset docs/roles/contrib/
         /usr/bin/git commit -m "ci: auto-generate documentation [skip ci]" --allow-empty
         /usr/bin/git push origin "HEAD:${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME}"
