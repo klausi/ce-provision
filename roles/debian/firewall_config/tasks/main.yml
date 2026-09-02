@@ -114,6 +114,12 @@
       service docker restart
   when: firewall_config.restart_docker
 
+- name: Restart docker service.
+  ansible.builtin.service:
+    name: docker
+    state: restarted
+  when: firewall_config.restart_docker
+
 - name: Install Firewall Drift check
   when: firewall_config.check_firewall_drift
   block:
