@@ -1,0 +1,22 @@
+aws_iam_user:
+  aws_profile: "{{ _aws_profile }}"
+  general_tags:
+    version: 1.0
+  state: present
+  users:
+    exampleUser: # this is the name of IAM user
+      create: false # if true it can reset users policies
+      rotate_key: false # When false the policies will be changed but the key stays
+      parents: # Parent dicts
+        - "folder"
+        - "subfolder"
+      keys: # Variables in which id and key will be added
+        - "access_key_id"
+        - "secret_access_key"
+      # Pass either names or ARNs for the role.
+      managed_policies: []
+      inline_policies:
+        name: "example_inline_polcy" # Name of inline policy
+        resource: "*"
+        action: []
+      purge_policies: true # set to false if you want to add policies to an existing role

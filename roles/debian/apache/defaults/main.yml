@@ -28,6 +28,8 @@ apache:
   log_stream_name: example
   # We can only have one backend, due to the way we use "common" templates.
   # Moving this per domain means instead having templates per project type.
+  # For TCP: "127.0.0.1:90{{ php.version[-1] | replace('.', '') }}"
+  # For unix socket: "unix:/run/php/php{{ php.version[-1] | replace('.','') }}-fpm.sock|fcgi://localhost"
   php_fastcgi_backend: "127.0.0.1:90{{ php.version[-1] | replace('.', '') }}"
   limit_request_body: "734003200" #700M
   timeout: 120
@@ -47,7 +49,8 @@ apache:
       project_type: "flat"
       ssl: # @see the 'ssl' role.
         replace_existing: false
-        domain: "{{ _domain_name }}"
+        domains:
+          - "{{ _domain_name }}"
         handling: selfsigned
         # Sample LetsEncrypt config, because include_role will not merge defaults these all need providing:
         # handling: letsencrypt

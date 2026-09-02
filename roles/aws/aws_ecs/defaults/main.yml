@@ -1,0 +1,40 @@
+aws_ecs:
+  region: "{{ _aws_region }}"
+  name: "cluster-name"
+  image: "nginx"
+  cpu: "512" # This needs to be string not int
+  memory: "1024" # This needs to be string not int
+  run_as: "service" # Can be service or task
+  task_count: 1 # Required if run_as is set to service
+  assign_ip: false
+  route_tables: [] # Required when in private network and fetching from ECR
+  task:
+    family: "task_definiion_name"
+    network: "awsvpc"
+    launch_type: "FARGATE" # Supports EC2 or FARGATE
+    cpu: 512
+    memory: 1024
+    container_name: "container-test-1"
+    target_subnets:
+      - "subnet-12345abcdef"
+      - "subnet-67890abcdef"
+    target_security_groups:
+      - "sg-1234567890abcdef"
+    container_internal_port: 80
+    container_host_port: 80
+    protocol: tcp
+    log_name: "task_log"
+    log_prefix: "ecs"
+    volume_name: "volume_name"
+    container_env_vars:
+      - { name: "APP_ENV", value: "production" }
+      - { name: "DEBUG_MODE", value: "false" }
+  efs:
+    id: "fs-0123456789abcdef0"
+    ap_name: "access-point-name"
+    path: "/usr/share/nginx/html"
+    transit_encryption: "ENABLED" # Can be DISABLED
+    readonly: false
+    user:
+      uid: 101
+      gid: 101

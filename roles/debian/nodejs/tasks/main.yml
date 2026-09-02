@@ -115,7 +115,11 @@
 
 - name: Ensure NodeJS and Yarn are installed.
   ansible.builtin.apt:
-    pkg: ["nodejs", "yarn"]
+    pkg:
+      - "{{ 'nodejs=' + nodejs.exact_package_version if nodejs.exact_package_version is defined else 'nodejs' }}"
+      - "yarn"
+    allow_downgrades: true
+    update_cache: true
     state: present
 
 - name: Install global npm packages.

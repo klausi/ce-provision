@@ -56,3 +56,15 @@
       - docker-compose-plugin
     state: present
   when: docker_ce.docker_compose
+
+- name: Ensure we have the Docker python module installed.
+  ansible.builtin.include_role:
+    name: debian/python_pip_packages
+  vars:
+    python_pip_packages:
+      packages:
+        - name: docker
+          state: present
+        - name: requests
+          state: present
+  when: docker_ce.python_docker

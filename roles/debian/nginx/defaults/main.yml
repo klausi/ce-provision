@@ -119,6 +119,12 @@ nginx:
     fastcgi_buffers: "8 256k"
     cache_behavior_private: "add_header Cache-Control \"private, max-age=604800\""
     cache_behavior_public: "add_header Cache-Control \"public, max-age=604800\""
+    # Custom headers are currently for drupal10 template
+   #custom_headers:
+   #  Strict-Transport-Security: 'max-age=31536000; includeSubDomains'
+   #  X-Content-Type-Options: 'nosniff'
+   #  X-Frame-Options: 'SAMEORIGIN'
+   #  Referrer-Policy: 'strict-origin-when-cross-origin'
     proxy_host: localhost
     proxy_port: 8443
     # Set a custom port for Let's Encrypt to bind to during the initial certificate run
@@ -161,6 +167,12 @@ nginx:
       error_log: "/var/log/nginx/error.log"
       error_log_level: "notice"
       access_log_format: "main"
+      # Log redaction maps - mask sensitive data in access logs (e.g., webhook tokens) - overrides access_log_format
+      # Example:
+      # redaction_maps:
+      #   - pattern: "~^/webhooks/[^/]+"
+      #     replacement: "/webhooks/REDACTED"
+      redaction_maps: []
       # Server specific log stream (Cloudwatch),
       log_stream_name: example
       webroot: "/var/www/html"
@@ -194,11 +206,13 @@ nginx:
         auth_message: Restricted content
       servers:
         - port: 80
+          enable_ipv6: false
           ssl: false
           https_redirect: true
           # You can inject custom directives into any server block in any vhost here by providing them as a list of strings.
           #custom_directives: []
         - port: 443
+          enable_ipv6: false
           ssl: true
           #http2: true
           https_redirect: false

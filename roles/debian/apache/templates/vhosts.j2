@@ -66,8 +66,8 @@ Include "/etc/apache2/conf-available/{{ domain.project_type }}.conf"
 {% endif %}
 {% if server.ssl %}
   SSLEngine on
-  SSLCertificateFile {{ ssl_facts[domain.ssl.domain].certificate }}
-  SSLCertificateKeyFile {{ ssl_facts[domain.ssl.domain].key }}
+  SSLCertificateFile {{ ssl_facts[_ssl_domains[0]].certificate }}
+  SSLCertificateKeyFile {{ ssl_facts[_ssl_domains[0]].key }}
 {% endif %}
   ErrorLog {{ domain.error_log }}
   CustomLog {{ domain.access_log }} combined

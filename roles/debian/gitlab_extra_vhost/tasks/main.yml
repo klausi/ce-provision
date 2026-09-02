@@ -1,0 +1,73 @@
+---
+- name: Set the current date time for backup name.
+  ansible.builtin.set_fact:
+    _current_datetime: "{{ lookup('pipe', 'date +%Y%m%d%H%M%S') }}"
+
+- name: Backup the extras vhosts to an adjacent directory.
+  ansible.builtin.copy:
+    remote_src: true
+    src: "/etc/gitlab/nginx/sites-enabled"
+    dest: "/etc/gitlab/nginx/sites-enabled-backup-{{ _current_datetime }}"
+    owner: "{{ gitlab.linux_user }}"
+    group: "{{ gitlab.linux_group }}"
+    mode: "0644"
+
+- name: Generate GitLab extra vhost configuration
+  ansible.builtin.template:
+    src: "{{ gitlab_extra_vhost.template_path }}"
+    dest: "/etc/gitlab/nginx/sites-enabled/{{ gitlab_extra_vhost.domain_name }}.conf"
+    owner: "{{ gitlab.linux_user }}"
+    group: "{{ gitlab.linux_group }}"
+    mode: "0644"
+
+- name: Generate NGINX configuration.
+  ansible.builtin.command: gitlab-ctl reconfigure
+
+- name: Test NGINX configuration.
+  ansible.builtin.command: /opt/gitlab/embedded/sbin/nginx -p /var/opt/gitlab/nginx -t
+  register: _nginx_test_result
+  failed_when: false
+
+- name: Handle successful NGINX config.
+  when: _nginx_test_result.rc == 0
+  block:
+    - name: Restart NGINX if configuration test passed.
+      ansible.builtin.command: gitlab-ctl restart nginx
+
+    - name: Remove backup of previous NGINX config if test passed.
+      ansible.builtin.file:
+        path: "/etc/gitlab/nginx/sites-enabled-backup-{{ _current_datetime }}"
+        state: absent
+
+- name: Handle failed NGINX config.
+  when: _nginx_test_result.rc != 0
+  block:
+    - name: Show failed config file.
+      ansible.builtin.shell: |
+        set -o pipefail
+        printf '%s\n' "{{ _nginx_test_result.stderr }}" | grep -oP 'in \K/.*(?=:\d+$)' | xargs -r -I{} sh -c 'echo "===== {} ====="; cat -n "{}"; echo'
+      args:
+        executable: /bin/bash
+      register: _nginx_failed_config
+      failed_when: false
+      changed_when: false
+
+    - name: Display failed config file.
+      ansible.builtin.debug:
+        msg: "{{ _nginx_failed_config.stdout }}"
+
+    - name: Restore previous NGINX config.
+      ansible.builtin.copy:
+        remote_src: true
+        src: "/etc/gitlab/nginx/sites-enabled-backup-{{ _current_datetime }}"
+        dest: "/etc/gitlab/nginx/sites-enabled"
+        owner: "{{ gitlab.linux_user }}"
+        group: "{{ gitlab.linux_group }}"
+        mode: "0644"
+
+    - name: Regenerate NGINX configuration.
+      ansible.builtin.command: gitlab-ctl reconfigure
+
+    - name: Fail the playbook after restore.
+      ansible.builtin.fail:
+        msg: "NGINX configuration test failed. Previous configuration was restored."

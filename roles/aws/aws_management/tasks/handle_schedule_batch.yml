@@ -1,0 +1,61 @@
+- name: "Create a role and attach policies for schedule {{ _schedule.name }}."
+  ansible.builtin.include_role:
+    name: aws/aws_iam_role
+  vars:
+    aws_iam_role:
+      roles:
+        - name: "{{ _env_type }}_{{ _schedule.name }}_schedule"
+          state: present
+          source: "{{ _schedule.name }}"
+          aws_profile: "{{ _aws_profile }}"
+          inline_policies:
+            name: "{{ _schedule.name }}_schedule"
+            resource: "arn:aws:ecs:{{ _aws_region }}:{{ _acc_id }}:cluster/{{ _requirements.ecs.cluster_name }}"
+            action:
+                - "ecs:RunTask"
+                - "iam:PassRole"
+          policy_document: "{{ lookup('template', 'scheduler_document_policy.json.j2') }}"
+
+- name: Get task definition info
+  community.aws.ecs_taskdefinition_info:
+    task_definition: "{{ _requirements.ecs.task_definiton }}"
+    region: "{{ _aws_region }}"
+  register: _task_definition
+
+- name: Get subnet list for ECS task.
+  amazon.aws.ec2_vpc_subnet_info:
+    filters:
+      "tag:Env": "{{ _env_type }}"
+    region: "{{ _aws_region }}"
+  register: _subnets_info
+
+- name: Transform SGs into list of IDs.
+  ansible.builtin.set_fact:
+    _subnets: "{{ _subnets + [item.id] }}"
+  loop: "{{ _subnets_info.subnets }}"
+
+- name: Split command into list.
+  ansible.builtin.set_fact:
+    _command_list: "{{ _schedule.command | split(' ') }}"
+
+- name: Create target file from template.
+  ansible.builtin.template:
+    src: ecs_target.json.j2
+    dest: /tmp/ecs_target.json
+
+- name: Replace single quotes with double quotes.
+  ansible.builtin.shell: |
+    sed -i "s/'/\"/g" /tmp/ecs_target.json
+
+- name: "Check if Schedule {{ _schedule.name }} exist."
+  ansible.builtin.shell: "aws scheduler list-schedules --query \"Schedules[?Name=='{{ _schedule.name }}']\" --region {{ _aws_region }} --profile {{ _infra_name }}"
+  register: _list_of_schedules
+  failed_when: false
+
+- name: "Update Schedule {{ _schedule.name }}."
+  ansible.builtin.shell: "aws scheduler update-schedule --flexible-time-window '{\"Mode\":\"OFF\"}' --name \"{{ _schedule.name }}\" --schedule-expression \"{{ _schedule.expression }}\" --region {{ _aws_region }} --target file:///tmp/ecs_target.json --profile {{ _infra_name }}"
+  when: (_list_of_schedules.stdout | from_json | length) > 0
+
+- name: "Create Schedule {{ _schedule.name }}."
+  ansible.builtin.shell: "aws scheduler create-schedule --flexible-time-window '{\"Mode\":\"OFF\"}' --name \"{{ _schedule.name }}\" --schedule-expression \"{{ _schedule.expression }}\" --region {{ _aws_region }} --target file:///tmp/ecs_target.json --profile {{ _infra_name }}"
+  when: (_list_of_schedules.stdout | from_json | length) == 0

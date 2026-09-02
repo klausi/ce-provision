@@ -1,36 +1,73 @@
-- name: "Create a role and attach policies for event {{ _requirements.name }}."
-  ansible.builtin.include_role:
-    name: aws/aws_iam_role
-  vars:
-    aws_iam_role:
-      name: "{{ _requirements.name }}_event"
-      source: "{{ _requirements.name }}"
-      aws_profile: "{{ _aws_profile }}"
-      inline_policies:
-        name: "{{ _requirements.name }}_event"
-        resource: "arn:aws:lambda:{{ _aws_region }}:{{ _acc_id }}:function:{{ _requirements.name }}"
-        action:
-          - "lambda:InvokeFunction"
-      policy_document: "{{ lookup('template', 'event_document_policy.json.j2') }}"
+- name: Set schedule if lambda is defined.
+  when: _requirements.lambda is defined
+  block:
+    - name: "Create a role and attach policies for event {{ _requirements.name }}."
+      ansible.builtin.include_role:
+        name: aws/aws_iam_role
+      vars:
+        aws_iam_role:
+          roles:
+            - name: "{{ _requirements.name }}_event"
+              state: present
+              source: "{{ _requirements.name }}"
+              aws_profile: "{{ _aws_profile }}"
+              inline_policies:
+                name: "{{ _requirements.name }}_event"
+                resource: "arn:aws:lambda:{{ _aws_region }}:{{ _acc_id }}:function:{{ _requirements.name }}"
+                action:
+                  - "lambda:InvokeFunction"
+              policy_document: "{{ lookup('template', 'event_document_policy.json.j2') }}"
 
-# Schedule and event are different only with schedule_expression instead of event_pattern
-- name: "Create Schedule {{ _requirements.name }}."
-  amazon.aws.cloudwatchevent_rule:
-    name: "{{ _requirements.name }}"
-    description: "Run validation reporting."
-    region: "{{ _aws_region }}"
-    role_arn: "arn:aws:iam::{{ _acc_id }}:role/{{ _requirements.name }}_event"
-    schedule_expression: "{{ _requirements.schedule.expression }}"
-    targets:
-      - id: "{{ _requirements.name }}"
-        arn: "arn:aws:lambda:{{ _aws_region }}:{{ _acc_id }}:function:{{ _requirements.name }}"
+    - name: Calculate future execution timestamp for one-time run
+      ansible.builtin.set_fact:
+        _trigger_time: "{{ '%Y-%m-%dT%H:%M:%S' | strftime( (ansible_date_time.epoch | int) + (_requirements.schedule.run_after | int) ) }}"
+      when:
+        - _requirements.schedule.run_after is defined
+        - _requirements.schedule.run_after | length > 0
 
-- name: Update Lambda policies.
-  amazon.aws.lambda_policy:
-    state: present
-    function_name: "{{ _requirements.name }}"
-    statement_id: "{{ _requirements.name }}"
-    action: lambda:InvokeFunction
-    principal: events.amazonaws.com
-    source_arn:  "arn:aws:events:{{ _aws_region }}:{{ _acc_id }}:rule/{{ _requirements.name }}"
-    region: "{{ _aws_region }}"
+    - name: "Create One-Time Schedule for {{ _requirements.name }} via AWS CLI"
+      ansible.builtin.command: >
+        aws scheduler create-schedule
+        --name "{{ _requirements.name }}"
+        --description "{{ _requirements.description }} (One-Time Execution)"
+        --schedule-expression "at({{ _trigger_time }})"
+        --flexible-time-window "Mode=OFF"
+        --action-after-completion "DELETE"
+        --region "{{ _aws_region }}"
+        --target '{
+          "Arn": "arn:aws:lambda:{{ _aws_region }}:{{ _acc_id }}:function:{{ _requirements.name }}",
+          "RoleArn": "arn:aws:iam::{{ _acc_id }}:role/{{ _requirements.name }}_event",
+          "Input": "{\"target_role\": \"{{ role.name }}\", \"session\": \"deny\"}"
+        }'
+      when:
+        - _requirements.schedule.run_after is defined
+
+    # Schedule and event are different only with schedule_expression instead of event_pattern
+    - name: "Create Schedule {{ _requirements.name }}."
+      amazon.aws.cloudwatchevent_rule:
+        name: "{{ _requirements.name }}"
+        description: "{{ _requirements.description }}"
+        region: "{{ _aws_region }}"
+        role_arn: "arn:aws:iam::{{ _acc_id }}:role/{{ _requirements.name }}_event"
+        schedule_expression: "{{ _requirements.schedule.expression }}"
+        targets:
+          - id: "{{ _requirements.name }}"
+            arn: "arn:aws:lambda:{{ _aws_region }}:{{ _acc_id }}:function:{{ _requirements.name }}"
+      when: _requirements.schedule.expression is defined
+
+    - name: Update Lambda policies.
+      amazon.aws.lambda_policy:
+        state: present
+        function_name: "{{ _requirements.name }}"
+        statement_id: "{{ _requirements.name }}"
+        action: lambda:InvokeFunction
+        principal: events.amazonaws.com
+        source_arn:  "arn:aws:events:{{ _aws_region }}:{{ _acc_id }}:rule/{{ _requirements.name }}"
+        region: "{{ _aws_region }}"
+
+- name: Set schedule if ECS is defined.
+  ansible.builtin.include_tasks: handle_schedule_batch.yml
+  loop: "{{ _requirements.schedule.batch }}"
+  loop_control:
+    loop_var: _schedule
+  when: _requirements.ecs is defined and _requirements.schedule.batch is defined
