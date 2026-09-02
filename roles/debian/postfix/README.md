@@ -10,7 +10,6 @@ Full TLS SMTP support is optional by enabling SSL.
 ## Default variables
 ```yaml
 ---
-
 postfix:
   disable_syslog: true
   hostname: "{{ ansible_fqdn }}" # if you set this to something else you may have to create PTR records to avoid bouncing

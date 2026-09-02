@@ -33,4 +33,32 @@ If the tokens for a project got lost, the only way to retrieve them is through t
 3. Invoke the wizard and follow the prompts: `lhci wizard --config /home/node/lhcirc.yml`
 
 <!--ROLEVARS-->
+## Default variables
+```yaml
+lhci_server:
+  # Port to expose the LHCI server on. Make sure this port is not already in use on the host machine.
+  port: 9001
+  # Base name for the container. Used if several servers are running on the same host.
+  name: "example"
+  # Basic auth built-in authentication for the LHCI server.
+  basic_auth:
+    username: ""
+    password: ""
+  # This is used to backup the SQLite database of the LHCI server.
+  backup:
+    # Directory on the host machine to store the backups. Make sure this directory exists and is writable by the user running the container.
+    dir: "/home/{{ user_deploy.username }}/backups/lhci-server/{{ lhci_server.name }}"
+    # Timer schedule for the backup. See https://www.freedesktop.org/software/systemd/man/systemd.time.html
+    schedule: "*-*-* 00:00:00"
+  # User to run the LHCI server as. This user must exist on the host machine and have permission to run Docker commands.
+  user:
+    username: "{{ user_deploy.username }}"
+    group: "{{ user_deploy.username }}"
+  # Temp dir for building the server.
+  build_dir: "/var/tmp/ce-provision-lhci-server-build"
+  # Whether to install Docker on the host machine. If set to false, it is assumed that Docker is already installed and configured.
+  install_docker: true
+
+```
+
 <!--ENDROLEVARS-->

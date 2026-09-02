@@ -31,7 +31,8 @@
   vars:
     ssl:
       replace_existing: false
-      domain: "{{ jenkins.server_name }}"
+      domains:
+        - "{{ jenkins.server_name }}"
       services: []
 
 - name: Check if we have an existing keystore.
