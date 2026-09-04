@@ -74,7 +74,7 @@
     name: debian/ssl
   when: gitlab.ssl.enabled
   vars:
-    ssl: "{{ gitlab.ssl | combine({'domain': gitlab.server_name}) }}"
+    ssl: "{{ gitlab.ssl | combine({'domains': [gitlab.server_name]}) }}"
 
 - name: Copy Gitlab configuration file.
   ansible.builtin.template:
