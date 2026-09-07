@@ -73,8 +73,8 @@ If you are using Nginx or Apache you can set the `ssl.web_server` for each domai
 ```yaml
 ---
 ssl:
-  domains: # you can provide multiple domains if you need
-    - www.example.com
+  domains: [] # you can provide multiple domains if you need, e.g.:
+  #   - www.example.com
   # Handling for certs, can be one of:
   # - letsencrypt: Generates individual LetsEncrypt certificate using the HTTP challenge
   # - selfsigned: Generates self-signed certificates
