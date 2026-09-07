@@ -65,7 +65,6 @@ fluent_bit:
   loki_host: "{{ grafana_server_private_ip | default('localhost', true) }}" # https://docs.fluentbit.io/manual/data-pipeline/outputs/loki
   configuration: ""
   apt_origin: "n=${distro_codename},site=packages.fluentbit.io"
-
 ```
 
 <!--ENDROLEVARS-->
