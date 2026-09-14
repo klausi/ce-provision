@@ -1107,7 +1107,7 @@ nginx['custom_nginx_config'] = "include /etc/gitlab/nginx/sites-enabled/*.conf;\
 # nginx['gzip_types'] = [ "text/plain", "text/css", "application/x-javascript", "text/xml", "application/xml", "application/xml+rss", "text/javascript", "application/json" ]
 # nginx['keepalive_timeout'] = 65
 # nginx['cache_max_size'] = '5000m'
-# nginx['server_names_hash_bucket_size'] = 64
+nginx['server_names_hash_bucket_size'] = 128
 ##! These paths have proxy_request_buffering disabled
 # nginx['request_buffering_off_path_regex'] = "\.git/git-receive-pack$|\.git/info/refs?service=git-receive-pack$|\.git/gitlab-lfs/objects|\.git/info/lfs/objects/batch$"
 

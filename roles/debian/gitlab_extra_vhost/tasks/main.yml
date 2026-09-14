@@ -3,6 +3,17 @@
   ansible.builtin.set_fact:
     _current_datetime: "{{ lookup('pipe', 'date +%Y%m%d%H%M%S') }}"
 
+- name: Create nginx and sites-enabled directories.
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - /etc/gitlab/nginx
+    - /etc/gitlab/nginx/sites-enabled
+
 - name: Backup the extras vhosts to an adjacent directory.
   ansible.builtin.copy:
     remote_src: true
